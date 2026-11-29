@@ -3534,6 +3534,36 @@
       "decisionIds": [],
       "createdAt": "2026-11-22T17:31:29.830Z",
       "updatedAt": "2026-11-22T17:31:29.830Z"
+    },
+    {
+      "id": "rec-20261129-001",
+      "title": "Test typecheck burn-down, batch 2: doctor's untyped findCheck and intelligence fixtures missing defaulted ledger fields",
+      "summary": "After phase 357 core's test-typecheck baseline holds 48 files (256 errors). tests/doctor/run.test.ts's 70 TS2339 errors all come from findCheck(checks: { name: string }[]) returning { name: string }; a generic findCheck<T extends { name: string }> clears all 70 (prototyped 2026-11-29). Eleven tests/intelligence files fail only because ledger fixtures typed as the parsed output omit fields the Zod schemas default (Decision.supersedes, RecommendationLedger.archived): 89 errors. Fix both, then remove the 12 files from core's tsconfig.test.json exclude and the ratchet BASELINE, cap 48 -> 36.",
+      "source": "manual",
+      "status": "converted",
+      "readiness": "ready-for-cadence-spec",
+      "priority": "medium",
+      "leverageScore": 5,
+      "riskScore": 5,
+      "confidence": 0.7,
+      "decayState": "fresh",
+      "affectedAreas": [
+        "testing",
+        "typecheck"
+      ],
+      "affectedFiles": [
+        "packages/core/tests/doctor/run.test.ts",
+        "packages/core/tsconfig.test.json"
+      ],
+      "suggestedBackendAction": "cadence milestone propose",
+      "evidenceIds": [
+        "ev-20261129-001"
+      ],
+      "assumptionIds": [],
+      "decisionIds": [],
+      "createdAt": "2026-11-29T20:46:15.536Z",
+      "updatedAt": "2026-11-29T20:46:16.030Z",
+      "convertedToPhaseId": "358-typecheck-burn-down-doctor-and-intelligence-fixtures"
     }
   ],
   "archived": [
@@ -13113,11 +13143,11 @@
         "dec-20261129-001"
       ],
       "convertedToPhaseId": "357-typecheck-burn-down-declare-the-scripts-tests-import",
-      "createdAt": "2026-11-27T23:40:41.492Z",
-      "updatedAt": "2026-11-29T15:25:46.830Z",
       "shippedRef": "phase 357 (thomas-powers-jr/cadence#625)",
       "archivedAt": "2026-11-29T15:25:46.830Z",
-      "archiveReason": "shipped"
+      "archiveReason": "shipped",
+      "createdAt": "2026-11-27T23:40:41.492Z",
+      "updatedAt": "2026-11-29T15:25:46.830Z"
     }
   ]
 }

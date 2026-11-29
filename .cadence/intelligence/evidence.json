@@ -3460,6 +3460,13 @@
       "kind": "note",
       "summary": "2026-11-27 measurement with core's test config and no excludes: 62 files / 289 errors; TS7016 appears in 14 files (18 errors), 9 of them TS7016-only.",
       "createdAt": "2026-11-27T23:40:41.492Z"
+    },
+    {
+      "id": "ev-20261129-001",
+      "recommendationId": "rec-20261129-001",
+      "kind": "note",
+      "summary": "2026-11-29 measurement with core's test config and no excludes: 48 files / 256 errors; doctor/run.test.ts 70 -> 0 with a generic findCheck; 11 intelligence files whose only errors name supersedes or archived (89).",
+      "createdAt": "2026-11-29T20:46:15.536Z"
     }
   ]
 }

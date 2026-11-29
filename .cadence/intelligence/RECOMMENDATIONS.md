@@ -1960,3 +1960,19 @@ Two known shapes outside phase 348's four, reported rather than fixed (dec-20261
 - next: cadence milestone propose
 
 On the v1.76.0 release the publish step succeeded at 17:15:30 UTC, but npm did not show cadence-core 1.76.0 until 17:26:36, about 11 minutes later. The release-integrity step polls 40 times at 15s (585s) and failed at 17:25:30, so the Release run is red although all five packages, the tag and the GitHub release are present. The other four packages appeared within about a minute. Decide whether to lengthen the wait (for example 80 attempts), back off instead of flat polling, or make a propagation timeout a distinct, clearly named outcome that tells the operator to verify by hand.
+
+## rec-20261129-001 — Test typecheck burn-down, batch 2: doctor's untyped findCheck and intelligence fixtures missing defaulted ledger fields
+
+- status: converted
+- ready: ready-for-cadence-spec
+- priority: medium
+- leverage: 5/10
+- risk: 5/10
+- confidence: 70%
+- decay: fresh
+- areas: testing, typecheck
+- files: packages/core/tests/doctor/run.test.ts, packages/core/tsconfig.test.json
+- evidence: 2026-11-29 measurement with core's test config and no excludes: 48 files / 256 errors; doctor/run.test.ts 70 -> 0 with a generic findCheck; 11 intelligence files whose only errors name supersedes or archived (89).
+- next: cadence milestone propose
+
+After phase 357 core's test-typecheck baseline holds 48 files (256 errors). tests/doctor/run.test.ts's 70 TS2339 errors all come from findCheck(checks: { name: string }[]) returning { name: string }; a generic findCheck<T extends { name: string }> clears all 70 (prototyped 2026-11-29). Eleven tests/intelligence files fail only because ledger fixtures typed as the parsed output omit fields the Zod schemas default (Decision.supersedes, RecommendationLedger.archived): 89 errors. Fix both, then remove the 12 files from core's tsconfig.test.json exclude and the ratchet BASELINE, cap 48 -> 36.
