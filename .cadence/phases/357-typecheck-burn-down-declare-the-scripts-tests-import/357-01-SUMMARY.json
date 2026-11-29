@@ -1,0 +1,141 @@
+{
+  "schemaVersion": 2,
+  "draftId": "357-01",
+  "completedAt": "2026-11-29T15:25:39.251Z",
+  "acResults": [
+    {
+      "id": "AC-1",
+      "pass": true,
+      "evidence": "executed"
+    },
+    {
+      "id": "AC-2",
+      "pass": true,
+      "evidence": "executed"
+    },
+    {
+      "id": "AC-3",
+      "pass": true,
+      "evidence": "executed"
+    },
+    {
+      "id": "AC-4",
+      "pass": true,
+      "evidence": "executed"
+    }
+  ],
+  "gates": [
+    {
+      "gate": "draft-read",
+      "status": "ran"
+    },
+    {
+      "gate": "structural-verifier",
+      "status": "ran"
+    },
+    {
+      "gate": "boundary-scan",
+      "status": "ran"
+    },
+    {
+      "gate": "task-verify-required",
+      "status": "ran"
+    },
+    {
+      "gate": "build-test-must-pass",
+      "status": "ran"
+    },
+    {
+      "gate": "test-coverage",
+      "status": "ran"
+    },
+    {
+      "gate": "interactive-verdict",
+      "status": "skipped",
+      "skipReason": "not requested (no --deep / --interactive, not in gate set)"
+    },
+    {
+      "gate": "deep-verify",
+      "status": "skipped",
+      "skipReason": "not requested (no --deep / --interactive, not in gate set)"
+    },
+    {
+      "gate": "code-review",
+      "status": "skipped",
+      "skipReason": "not in the active tier × profile gate set"
+    },
+    {
+      "gate": "security-audit",
+      "status": "skipped",
+      "skipReason": "not in the active tier × profile gate set"
+    }
+  ],
+  "taskResults": [
+    {
+      "id": "T1",
+      "status": "DONE",
+      "notes": "Four scripts/*.d.mts written by a dispatched implementer (no any; unknown only for raw parsed input); main thread re-verified: parity test 5/5 (failed first), core typecheck 0 errors, publish-proof.d.mts read against the .mjs. Residual batch errors left for T2: check-lockfile-overrides.test.ts:362 TS2345, release-integrity.test.ts:247/283/326 TS2352.",
+      "execution": "dispatch",
+      "isolation": "none",
+      "modelClass": "standard"
+    },
+    {
+      "id": "T2",
+      "status": "DONE",
+      "notes": "Ratchet test updated first (BASELINE -14, cap 48, 353 literals and titles, new 357-01/AC-2 and AC-3 tests) and failed on the real config; then the 14 batch paths left core's exclude. Residual fixes, type-only: check-lockfile-overrides.test.ts reason 'as const'; release-integrity.test.ts three spawnSync casts via unknown. No declaration needed changing. turbo typecheck --force 11/11; tests/docs + tests/scripts 81 files / 533 tests green.",
+      "execution": "inline",
+      "isolation": "none"
+    },
+    {
+      "id": "T3",
+      "status": "DONE",
+      "notes": "Doc test (AC-4) failed first, then passes; ROADMAP and MILESTONES entries; no changeset. All 79 doc-test files green.",
+      "execution": "inline",
+      "isolation": "none"
+    }
+  ],
+  "decisions": [],
+  "deferred": [],
+  "skillAudit": {
+    "required": [
+      "phase-build"
+    ],
+    "invoked": [],
+    "provenance": [
+      {
+        "skill": "phase-build",
+        "source": "pack:cadence/core-skills"
+      }
+    ]
+  },
+  "coverageScheme": "phase-qualified",
+  "coverageMode": "assertion",
+  "gateBypasses": [
+    {
+      "gate": "skill-audit",
+      "flag": "--allow-skill-audit-miss",
+      "reason": "required skill(s) not invoked: phase-build; host hooks were not observed when task(s) T1, T2, T3 were recorded, so a skill invoked in that session would not have been recorded",
+      "severity": "warn"
+    }
+  ],
+  "stateAtSettle": {
+    "loopPositionBeforeSettle": "BUILD",
+    "revision": 1,
+    "sessionSubagentSpawns": 0
+  },
+  "assurance": {
+    "verifierRollup": [],
+    "evidenceTally": {
+      "ai-verified": 0,
+      "executed": 4,
+      "assertion": 0,
+      "mention": 0,
+      "unverified": 0
+    },
+    "overall": "mixed"
+  },
+  "contentHash": {
+    "algorithm": "sha256",
+    "value": "8b8d9bbb2b88c3ad47017e69b9e96ae532aa87da108e1bca07f647fa26a3d448"
+  }
+}
