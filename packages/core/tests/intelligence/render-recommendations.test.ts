@@ -35,7 +35,7 @@ function mkRec(overrides: Partial<Recommendation> = {}): Recommendation {
 }
 
 function mkLedger(recs: Recommendation[]): RecommendationLedger {
-  return { schemaVersion: 1, recommendations: recs };
+  return { archived: [], schemaVersion: 1, recommendations: recs };
 }
 
 describe('renderRecommendationsMd link bullets (Slice 12)', () => {
@@ -152,9 +152,9 @@ describe('renderRecommendationsMd status-aware link bullets (Slice 15)', () => {
     const decLedger: IntelligenceDecisionLedger = {
       schemaVersion: 1,
       decisions: [
-        { id: 'dec-1', recommendationId: 'rec-1', title: 'a', rationale: 'r', status: 'active', decidedAt: '2026-05-20T00:00:00.000Z' },
-        { id: 'dec-2', recommendationId: 'rec-1', title: 'b', rationale: 'r', status: 'superseded', decidedAt: '2026-05-20T00:00:00.000Z' },
-        { id: 'dec-3', recommendationId: 'rec-1', title: 'c', rationale: 'r', status: 'rescinded', decidedAt: '2026-05-20T00:00:00.000Z' },
+        { supersedes: [], id: 'dec-1', recommendationId: 'rec-1', title: 'a', rationale: 'r', status: 'active', decidedAt: '2026-05-20T00:00:00.000Z' },
+        { supersedes: [], id: 'dec-2', recommendationId: 'rec-1', title: 'b', rationale: 'r', status: 'superseded', decidedAt: '2026-05-20T00:00:00.000Z' },
+        { supersedes: [], id: 'dec-3', recommendationId: 'rec-1', title: 'c', rationale: 'r', status: 'rescinded', decidedAt: '2026-05-20T00:00:00.000Z' },
       ],
     };
     const md = renderRecommendationsMd(
@@ -176,7 +176,7 @@ describe('renderRecommendationsMd status-aware link bullets (Slice 15)', () => {
     const decLedger: IntelligenceDecisionLedger = {
       schemaVersion: 1,
       decisions: [
-        { id: 'dec-1', recommendationId: 'rec-1', title: 'a', rationale: 'r', status: 'active', decidedAt: '2026-05-20T00:00:00.000Z' },
+        { supersedes: [], id: 'dec-1', recommendationId: 'rec-1', title: 'a', rationale: 'r', status: 'active', decidedAt: '2026-05-20T00:00:00.000Z' },
       ],
     };
     const md = renderRecommendationsMd(

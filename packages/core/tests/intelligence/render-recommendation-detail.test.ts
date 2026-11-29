@@ -43,7 +43,7 @@ function mkAs(p: Partial<Assumption> = {}): Assumption {
 }
 
 function mkDec(p: Partial<IntelligenceDecision> = {}): IntelligenceDecision {
-  return {
+  return { supersedes: [],
     id: 'dec-1',
     recommendationId: 'rec-1',
     title: 'a decision',

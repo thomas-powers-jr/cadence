@@ -1430,6 +1430,10 @@ changeset (example/test-only change, no published-package surface).*
   declarations with an export-parity test, and the 14 test files they had
   kept out of the test typecheck now compile, shrinking core's ratchet
   baseline from 62 to 48 files (rec-20261127-001).
+- **Phase 358** — typecheck burn-down, batch 2: a generic `findCheck` in
+  the doctor test and the schema-defaulted `supersedes` / `archived` fields
+  written out in 11 intelligence fixtures let 12 more test files compile,
+  shrinking core's ratchet baseline from 48 to 36 files (rec-20261129-001).
 
 
 

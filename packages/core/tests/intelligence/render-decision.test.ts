@@ -16,7 +16,7 @@ describe('renderDecisionsMd (Slice 8 + Slice 13 / AC-5 + AC-6)', () => {
     const ledger: IntelligenceDecisionLedger = {
       schemaVersion: 1,
       decisions: [
-        {
+        { supersedes: [],
           id: 'dec-20260520-001',
           recommendationId: 'rec-1',
           title: 'use postgres',
@@ -39,7 +39,7 @@ describe('renderDecisionsMd (Slice 8 + Slice 13 / AC-5 + AC-6)', () => {
     const ledger: IntelligenceDecisionLedger = {
       schemaVersion: 1,
       decisions: [
-        {
+        { supersedes: [],
           id: 'dec-20260520-001',
           title: 'top-level decision',
           rationale: 'no rec',
@@ -58,7 +58,7 @@ describe('renderDecisionsMd (Slice 8 + Slice 13 / AC-5 + AC-6)', () => {
     const ledger: IntelligenceDecisionLedger = {
       schemaVersion: 1,
       decisions: [
-        {
+        { supersedes: [],
           id: 'dec-1',
           title: 'old',
           rationale: 'r',
@@ -77,7 +77,7 @@ describe('renderDecisionsMd (Slice 8 + Slice 13 / AC-5 + AC-6)', () => {
     const ledger: IntelligenceDecisionLedger = {
       schemaVersion: 1,
       decisions: [
-        {
+        { supersedes: [],
           id: 'dec-1',
           title: 'withdrawn',
           rationale: 'r',
@@ -96,9 +96,9 @@ describe('renderDecisionsMd (Slice 8 + Slice 13 / AC-5 + AC-6)', () => {
     const ledger: IntelligenceDecisionLedger = {
       schemaVersion: 1,
       decisions: [
-        { id: 'd-a', title: 'a', rationale: 'r', status: 'active', decidedAt: '2026-05-20T00:00:00.000Z' },
-        { id: 'd-s', title: 's', rationale: 'r', status: 'superseded', decidedAt: '2026-05-20T00:00:00.000Z' },
-        { id: 'd-r', title: 'r', rationale: 'r', status: 'rescinded', decidedAt: '2026-05-20T00:00:00.000Z' },
+        { supersedes: [], id: 'd-a', title: 'a', rationale: 'r', status: 'active', decidedAt: '2026-05-20T00:00:00.000Z' },
+        { supersedes: [], id: 'd-s', title: 's', rationale: 'r', status: 'superseded', decidedAt: '2026-05-20T00:00:00.000Z' },
+        { supersedes: [], id: 'd-r', title: 'r', rationale: 'r', status: 'rescinded', decidedAt: '2026-05-20T00:00:00.000Z' },
       ],
     };
     const md = renderDecisionsMd(ledger);
@@ -114,8 +114,8 @@ describe('renderDecisionsMd (Slice 8 + Slice 13 / AC-5 + AC-6)', () => {
     const ledger: IntelligenceDecisionLedger = {
       schemaVersion: 1,
       decisions: [
-        { id: 'd-2', title: 'second', rationale: 'r', status: 'active', decidedAt: '2026-05-20T01:00:00.000Z' },
-        { id: 'd-1', title: 'first', rationale: 'r', status: 'active', decidedAt: '2026-05-20T00:00:00.000Z' },
+        { supersedes: [], id: 'd-2', title: 'second', rationale: 'r', status: 'active', decidedAt: '2026-05-20T01:00:00.000Z' },
+        { supersedes: [], id: 'd-1', title: 'first', rationale: 'r', status: 'active', decidedAt: '2026-05-20T00:00:00.000Z' },
       ],
     };
     const md = renderDecisionsMd(ledger);
@@ -129,8 +129,8 @@ describe('renderDecisionsMd (Slice 8 + Slice 13 / AC-5 + AC-6)', () => {
     const ledger: IntelligenceDecisionLedger = {
       schemaVersion: 1,
       decisions: [
-        { id: 'dec-1', title: 'old', rationale: 'r', status: 'superseded', decidedAt: '2026-05-20T00:00:00.000Z', supersededBy: 'dec-2' },
-        { id: 'dec-2', title: 'new', rationale: 'r', status: 'active', decidedAt: '2026-05-20T01:00:00.000Z' },
+        { supersedes: [], id: 'dec-1', title: 'old', rationale: 'r', status: 'superseded', decidedAt: '2026-05-20T00:00:00.000Z', supersededBy: 'dec-2' },
+        { supersedes: [], id: 'dec-2', title: 'new', rationale: 'r', status: 'active', decidedAt: '2026-05-20T01:00:00.000Z' },
       ],
     };
     const md = renderDecisionsMd(ledger);
@@ -141,7 +141,7 @@ describe('renderDecisionsMd (Slice 8 + Slice 13 / AC-5 + AC-6)', () => {
     const ledger: IntelligenceDecisionLedger = {
       schemaVersion: 1,
       decisions: [
-        { id: 'dec-1', title: 'old', rationale: 'r', status: 'superseded', decidedAt: '2026-05-20T00:00:00.000Z', supersededBy: 'dec-bogus' },
+        { supersedes: [], id: 'dec-1', title: 'old', rationale: 'r', status: 'superseded', decidedAt: '2026-05-20T00:00:00.000Z', supersededBy: 'dec-bogus' },
       ],
     };
     const md = renderDecisionsMd(ledger);
@@ -152,7 +152,7 @@ describe('renderDecisionsMd (Slice 8 + Slice 13 / AC-5 + AC-6)', () => {
     const ledger: IntelligenceDecisionLedger = {
       schemaVersion: 1,
       decisions: [
-        { id: 'dec-1', title: 'old', rationale: 'r', status: 'superseded', decidedAt: '2026-05-20T00:00:00.000Z' },
+        { supersedes: [], id: 'dec-1', title: 'old', rationale: 'r', status: 'superseded', decidedAt: '2026-05-20T00:00:00.000Z' },
       ],
     };
     const md = renderDecisionsMd(ledger);

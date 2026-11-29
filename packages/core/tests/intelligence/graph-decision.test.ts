@@ -6,7 +6,7 @@ import type {
 import { buildDecisionGraph } from '../../src/intelligence/graph-decision.js';
 
 function mkDec(partial: Partial<IntelligenceDecision> & { id: string }): IntelligenceDecision {
-  return {
+  return { supersedes: [],
     id: partial.id,
     title: partial.title ?? `title-${partial.id}`,
     rationale: partial.rationale ?? `rationale-${partial.id}`,

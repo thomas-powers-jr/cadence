@@ -1,0 +1,50 @@
+{
+  "draftId": "358-01",
+  "tasks": {
+    "T1": {
+      "status": "DONE",
+      "notes": "Edits taken from the DRAFT reviewer's scratch prototype and proven insertion-only on the main thread: 86 changed lines, each adding supersedes: [] / archived: [], the generic findCheck, or context.test.ts's status 'active' as const. tests/doctor + tests/intelligence 70 files / 890 tests green; scratch compile of the 12 files 0 errors.",
+      "touchedFiles": [
+        "packages/core/tests/doctor/run.test.ts",
+        "packages/core/tests/intelligence/compute-intelligence-audit.test.ts",
+        "packages/core/tests/intelligence/compute-intelligence-stats.test.ts",
+        "packages/core/tests/intelligence/context.test.ts",
+        "packages/core/tests/intelligence/graph-decision.test.ts",
+        "packages/core/tests/intelligence/recommendation-promote.test.ts",
+        "packages/core/tests/intelligence/render-decision-graph.test.ts",
+        "packages/core/tests/intelligence/render-decision.test.ts",
+        "packages/core/tests/intelligence/render-recommendation-detail.test.ts",
+        "packages/core/tests/intelligence/render-recommendations.test.ts",
+        "packages/core/tests/intelligence/store-decision-transition.test.ts",
+        "packages/core/tests/intelligence/store-recommendation-transition.test.ts"
+      ],
+      "updatedAt": "2026-11-29T23:55:24.179Z",
+      "execution": "inline",
+      "isolation": "none",
+      "hooksObserved": false
+    },
+    "T2": {
+      "status": "DONE",
+      "notes": "Ratchet test updated first (BASELINE -12, cap 36, 353 literals and titles to 36/37, 357 tests retitled without a count, BASELINE comment names both batches, new 358-01/AC-1 and AC-2 tests) and failed on the real config; then the 12 paths left core's exclude (36 remain). turbo typecheck --force 11/11; ratchet test 14/14.",
+      "touchedFiles": [
+        "packages/core/tests/docs/test-typecheck-ratchet.test.ts",
+        "packages/core/tsconfig.test.json"
+      ],
+      "updatedAt": "2026-11-29T23:56:22.974Z",
+      "execution": "inline",
+      "isolation": "none",
+      "hooksObserved": false
+    },
+    "T3": {
+      "status": "DONE",
+      "notes": "Doc test (AC-3) failed first, then passes; ROADMAP and MILESTONES entries; no changeset. All 80 doc-test files green.",
+      "touchedFiles": [
+        "packages/core/tests/docs/typecheck-burn-down-batch2-docs.test.ts"
+      ],
+      "updatedAt": "2026-11-29T23:57:03.196Z",
+      "execution": "inline",
+      "isolation": "none",
+      "hooksObserved": false
+    }
+  }
+}
