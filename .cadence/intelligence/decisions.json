@@ -2008,6 +2008,15 @@
       "status": "active",
       "decidedAt": "2026-11-27T23:36:50.628Z",
       "supersedes": []
+    },
+    {
+      "id": "dec-20261129-001",
+      "recommendationId": "rec-20261127-001",
+      "title": "Settle phase 357 past the skill-audit miss",
+      "rationale": "The operator approved --allow-skill-audit-miss on 2026-11-29 via an explicit question. Host hooks do not fire in this cloud session, so no skill invocation is recorded; T1 was built by a dispatched implementer and re-verified on the main thread, T2-T3 inline, each test-first, followed by a fresh-context whole-branch review (nothing blocking; its fixes folded in) and a forced full pipeline (28/28 tasks, 0 cached, core 567 test files). The session's container was replaced before settle: node_modules, dist and the gitignored state.json were rebuilt with pnpm install/build, cadence onboard and a re-approve of the unchanged DRAFT; the committed PROGRESS.json (T1-T3 DONE) was untouched.",
+      "status": "active",
+      "decidedAt": "2026-11-29T15:22:05.312Z",
+      "supersedes": []
     }
   ]
 }
