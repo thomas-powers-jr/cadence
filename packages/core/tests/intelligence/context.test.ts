@@ -165,8 +165,8 @@ describe('synthesizeContextPacket', () => {
   it('phase decisions tie to selected recs; handoff carries all decisions', () => {
     const recs = [mkRec({ id: 'rec-a', status: 'candidate', leverageScore: 5 })];
     const decisions: IntelligenceDecision[] = [
-      { id: 'dec-1', recommendationId: 'rec-a', title: 'tied', rationale: 'r', status: 'active', decidedAt: NOW.toISOString() },
-      { id: 'dec-2', title: 'untied', rationale: 'r', status: 'active', decidedAt: NOW.toISOString() },
+      { supersedes: [], id: 'dec-1', recommendationId: 'rec-a', title: 'tied', rationale: 'r', status: 'active', decidedAt: NOW.toISOString() },
+      { supersedes: [], id: 'dec-2', title: 'untied', rationale: 'r', status: 'active', decidedAt: NOW.toISOString() },
     ];
     const phase = synthesizeContextPacket(
       'phase',
@@ -335,7 +335,7 @@ describe('synthesizeContextPacket — review scope (Slice 7)', () => {
     };
   }
   function mkDec(p: Partial<IntelligenceDecision> = {}): IntelligenceDecision {
-    return {
+    return { supersedes: [],
       id: 'dec-x',
       title: 't',
       rationale: 'r',
@@ -544,7 +544,7 @@ describe('synthesizeContextPacket — agent scope (Slice 7)', () => {
     };
   }
   function mkDec(p: Partial<IntelligenceDecision> = {}): IntelligenceDecision {
-    return {
+    return { supersedes: [],
       id: 'dec-x',
       title: 't',
       rationale: 'r',
@@ -754,7 +754,7 @@ describe('byte-stability regression — phase + handoff frozen (Slice 7 / AC-5)'
       { id: 'as-1', recommendationId: 'rec-a', text: 'open one', status: 'open' as const, createdAt: isoNow },
     ],
     decisions: [
-      { id: 'dec-1', recommendationId: 'rec-a', title: 'tied', rationale: 'r', status: 'active', decidedAt: isoNow },
+      { id: 'dec-1', recommendationId: 'rec-a', title: 'tied', rationale: 'r', status: 'active' as const, decidedAt: isoNow, supersedes: [] },
     ],
     backend: noBackend,
   };

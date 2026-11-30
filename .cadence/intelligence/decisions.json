@@ -2017,6 +2017,15 @@
       "status": "active",
       "decidedAt": "2026-11-29T15:22:05.312Z",
       "supersedes": []
+    },
+    {
+      "id": "dec-20261130-001",
+      "recommendationId": "rec-20261129-001",
+      "title": "Settle phase 358 past the skill-audit miss",
+      "rationale": "The operator approved --allow-skill-audit-miss on 2026-11-30 via an explicit question. Host hooks do not fire in this cloud session, so no skill invocation is recorded; T1's edits came from the DRAFT reviewer's scratch prototype and were proven insertion-only on the main thread, T2-T3 were built inline, test-first, followed by a fresh-context whole-branch review (nothing blocking; its nit folded in) and a forced full pipeline (28/28 tasks, 0 cached, core 568 test files).",
+      "status": "active",
+      "decidedAt": "2026-11-30T01:21:04.603Z",
+      "supersedes": []
     }
   ]
 }

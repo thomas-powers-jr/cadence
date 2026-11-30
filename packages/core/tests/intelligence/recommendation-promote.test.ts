@@ -33,7 +33,7 @@ function mkRec(
   };
 }
 
-const mkLedger = (recs: Recommendation[]): RecommendationLedger => ({
+const mkLedger = (recs: Recommendation[]): RecommendationLedger => ({ archived: [],
   schemaVersion: 1,
   recommendations: recs,
 });

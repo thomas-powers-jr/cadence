@@ -48,7 +48,7 @@ function mkRec(
 }
 
 function mkLedger(recs: Recommendation[]): RecommendationLedger {
-  return { schemaVersion: 1, recommendations: recs };
+  return { archived: [], schemaVersion: 1, recommendations: recs };
 }
 
 describe('applyRecommendationTransition (Slice 34.1 pure helper)', () => {

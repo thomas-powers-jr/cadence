@@ -54,7 +54,7 @@ function mkMilestone(overrides: Partial<IntelligenceMilestone> = {}): Intelligen
   };
 }
 
-const emptyRec: RecommendationLedger = { schemaVersion: 1, recommendations: [] };
+const emptyRec: RecommendationLedger = { archived: [], schemaVersion: 1, recommendations: [] };
 const emptyEv: EvidenceLedger = { schemaVersion: 1, evidence: [] };
 const emptyAs: AssumptionLedger = { schemaVersion: 1, assumptions: [] };
 const emptyDec: IntelligenceDecisionLedger = { schemaVersion: 1, decisions: [] };
@@ -69,7 +69,7 @@ describe('computeIntelligenceAudit (Slice 19)', () => {
   });
 
   it('AC-2: broken assumption link enumerated', () => {
-    const recL: RecommendationLedger = {
+    const recL: RecommendationLedger = { archived: [],
       schemaVersion: 1,
       recommendations: [mkRec({ id: 'rec-1', assumptionIds: ['as-1', 'as-missing'] })],
     };
@@ -90,7 +90,7 @@ describe('computeIntelligenceAudit (Slice 19)', () => {
   });
 
   it('AC-3: broken decision + evidence links symmetric', () => {
-    const recL: RecommendationLedger = {
+    const recL: RecommendationLedger = { archived: [],
       schemaVersion: 1,
       recommendations: [
         mkRec({
@@ -123,8 +123,8 @@ describe('computeIntelligenceAudit (Slice 19)', () => {
     const decL: IntelligenceDecisionLedger = {
       schemaVersion: 1,
       decisions: [
-        { id: 'dec-orphan', recommendationId: 'rec-missing', title: 'a', rationale: 'r', status: 'active', decidedAt: '2026-05-20T00:00:00.000Z' },
-        { id: 'dec-untied', title: 'b', rationale: 'r', status: 'active', decidedAt: '2026-05-20T00:00:00.000Z' },
+        { supersedes: [], id: 'dec-orphan', recommendationId: 'rec-missing', title: 'a', rationale: 'r', status: 'active', decidedAt: '2026-05-20T00:00:00.000Z' },
+        { supersedes: [], id: 'dec-untied', title: 'b', rationale: 'r', status: 'active', decidedAt: '2026-05-20T00:00:00.000Z' },
       ],
     };
     const r = computeIntelligenceAudit(emptyRec, emptyEv, emptyAs, decL);
@@ -148,7 +148,7 @@ describe('computeIntelligenceAudit (Slice 19)', () => {
   });
 
   it('AC-7: multi-finding ordering — rec walk first, then orphan walks (as, dec, ev)', () => {
-    const recL: RecommendationLedger = {
+    const recL: RecommendationLedger = { archived: [],
       schemaVersion: 1,
       recommendations: [mkRec({ id: 'rec-1', assumptionIds: ['as-missing'] })],
     };
@@ -161,7 +161,7 @@ describe('computeIntelligenceAudit (Slice 19)', () => {
     const decL: IntelligenceDecisionLedger = {
       schemaVersion: 1,
       decisions: [
-        { id: 'dec-orphan', recommendationId: 'rec-missing-rec', title: 'a', rationale: 'r', status: 'active', decidedAt: '2026-05-20T00:00:00.000Z' },
+        { supersedes: [], id: 'dec-orphan', recommendationId: 'rec-missing-rec', title: 'a', rationale: 'r', status: 'active', decidedAt: '2026-05-20T00:00:00.000Z' },
       ],
     };
     const evL: EvidenceLedger = {
@@ -184,7 +184,7 @@ describe('computeIntelligenceAudit (Slice 19)', () => {
       const decL: IntelligenceDecisionLedger = {
         schemaVersion: 1,
         decisions: [
-          { id: 'dec-1', title: 'a', rationale: 'r', status: 'active', decidedAt: '2026-05-20T00:00:00.000Z' },
+          { supersedes: [], id: 'dec-1', title: 'a', rationale: 'r', status: 'active', decidedAt: '2026-05-20T00:00:00.000Z' },
         ],
       };
       const r = computeIntelligenceAudit(emptyRec, emptyEv, emptyAs, decL);
@@ -195,8 +195,8 @@ describe('computeIntelligenceAudit (Slice 19)', () => {
       const decL: IntelligenceDecisionLedger = {
         schemaVersion: 1,
         decisions: [
-          { id: 'dec-1', title: 'a', rationale: 'r', status: 'superseded', decidedAt: '2026-05-20T00:00:00.000Z', supersededBy: 'dec-2' },
-          { id: 'dec-2', title: 'b', rationale: 'r', status: 'active', decidedAt: '2026-05-20T00:00:00.000Z' },
+          { supersedes: [], id: 'dec-1', title: 'a', rationale: 'r', status: 'superseded', decidedAt: '2026-05-20T00:00:00.000Z', supersededBy: 'dec-2' },
+          { supersedes: [], id: 'dec-2', title: 'b', rationale: 'r', status: 'active', decidedAt: '2026-05-20T00:00:00.000Z' },
         ],
       };
       const r = computeIntelligenceAudit(emptyRec, emptyEv, emptyAs, decL);
@@ -207,7 +207,7 @@ describe('computeIntelligenceAudit (Slice 19)', () => {
       const decL: IntelligenceDecisionLedger = {
         schemaVersion: 1,
         decisions: [
-          { id: 'dec-1', title: 'a', rationale: 'r', status: 'superseded', decidedAt: '2026-05-20T00:00:00.000Z', supersededBy: 'dec-missing' },
+          { supersedes: [], id: 'dec-1', title: 'a', rationale: 'r', status: 'superseded', decidedAt: '2026-05-20T00:00:00.000Z', supersededBy: 'dec-missing' },
         ],
       };
       const r = computeIntelligenceAudit(emptyRec, emptyEv, emptyAs, decL);
@@ -223,8 +223,8 @@ describe('computeIntelligenceAudit (Slice 19)', () => {
       const decL: IntelligenceDecisionLedger = {
         schemaVersion: 1,
         decisions: [
-          { id: 'dec-1', title: 'a', rationale: 'r', status: 'superseded', decidedAt: '2026-05-20T00:00:00.000Z', supersededBy: 'dec-x' },
-          { id: 'dec-2', title: 'b', rationale: 'r', status: 'superseded', decidedAt: '2026-05-20T00:00:00.000Z', supersededBy: 'dec-y' },
+          { supersedes: [], id: 'dec-1', title: 'a', rationale: 'r', status: 'superseded', decidedAt: '2026-05-20T00:00:00.000Z', supersededBy: 'dec-x' },
+          { supersedes: [], id: 'dec-2', title: 'b', rationale: 'r', status: 'superseded', decidedAt: '2026-05-20T00:00:00.000Z', supersededBy: 'dec-y' },
         ],
       };
       const r = computeIntelligenceAudit(emptyRec, emptyEv, emptyAs, decL);
@@ -236,9 +236,9 @@ describe('computeIntelligenceAudit (Slice 19)', () => {
       const decL: IntelligenceDecisionLedger = {
         schemaVersion: 1,
         decisions: [
-          { id: 'dec-1', title: 'a', rationale: 'r', status: 'superseded', decidedAt: '2026-05-20T00:00:00.000Z', supersededBy: 'dec-2' }, // valid
-          { id: 'dec-2', title: 'b', rationale: 'r', status: 'active', decidedAt: '2026-05-20T00:00:00.000Z' },
-          { id: 'dec-3', title: 'c', rationale: 'r', status: 'superseded', decidedAt: '2026-05-20T00:00:00.000Z', supersededBy: 'dec-missing' }, // stale
+          { supersedes: [], id: 'dec-1', title: 'a', rationale: 'r', status: 'superseded', decidedAt: '2026-05-20T00:00:00.000Z', supersededBy: 'dec-2' }, // valid
+          { supersedes: [], id: 'dec-2', title: 'b', rationale: 'r', status: 'active', decidedAt: '2026-05-20T00:00:00.000Z' },
+          { supersedes: [], id: 'dec-3', title: 'c', rationale: 'r', status: 'superseded', decidedAt: '2026-05-20T00:00:00.000Z', supersededBy: 'dec-missing' }, // stale
         ],
       };
       const r = computeIntelligenceAudit(emptyRec, emptyEv, emptyAs, decL);
@@ -260,7 +260,7 @@ describe('computeIntelligenceAudit (Slice 19)', () => {
 
   describe('Slice 34.2: stale-converted-phase finding kind', () => {
     it('clean ledger (no convertedToPhaseId anywhere) → no findings', () => {
-      const recL: RecommendationLedger = {
+      const recL: RecommendationLedger = { archived: [],
         schemaVersion: 1,
         recommendations: [mkRec({ id: 'rec-1' })],
       };
@@ -269,7 +269,7 @@ describe('computeIntelligenceAudit (Slice 19)', () => {
     });
 
     it('rec.convertedToPhaseId present + phase id IN existingPhaseIds → no finding', () => {
-      const recL: RecommendationLedger = {
+      const recL: RecommendationLedger = { archived: [],
         schemaVersion: 1,
         recommendations: [
           mkRec({
@@ -287,7 +287,7 @@ describe('computeIntelligenceAudit (Slice 19)', () => {
     });
 
     it('rec.convertedToPhaseId present + phase id NOT in set → one finding', () => {
-      const recL: RecommendationLedger = {
+      const recL: RecommendationLedger = { archived: [],
         schemaVersion: 1,
         recommendations: [
           mkRec({
@@ -311,7 +311,7 @@ describe('computeIntelligenceAudit (Slice 19)', () => {
     });
 
     it('multiple stale refs surface one finding each', () => {
-      const recL: RecommendationLedger = {
+      const recL: RecommendationLedger = { archived: [],
         schemaVersion: 1,
         recommendations: [
           mkRec({ id: 'rec-1', status: 'converted', convertedToPhaseId: 'phase-A' }),
@@ -327,7 +327,7 @@ describe('computeIntelligenceAudit (Slice 19)', () => {
     });
 
     it('rec WITHOUT convertedToPhaseId is ignored even when set is empty (no false positives)', () => {
-      const recL: RecommendationLedger = {
+      const recL: RecommendationLedger = { archived: [],
         schemaVersion: 1,
         recommendations: [mkRec({ id: 'rec-1', status: 'candidate' })],
       };
@@ -344,7 +344,7 @@ describe('computeIntelligenceAudit (Slice 19)', () => {
     it('pre-Slice-34.2 callers (4-arg signature) still work — existingPhaseIds defaults to empty set', () => {
       // A rec with convertedToPhaseId but 4-arg call → all converted refs surface as stale
       // (correct default: without phase-existence info, can't claim refs are valid).
-      const recL: RecommendationLedger = {
+      const recL: RecommendationLedger = { archived: [],
         schemaVersion: 1,
         recommendations: [
           mkRec({ id: 'rec-1', status: 'converted', convertedToPhaseId: '34.1-x' }),
@@ -355,7 +355,7 @@ describe('computeIntelligenceAudit (Slice 19)', () => {
     });
 
     it('mixed-kind report: stale-converted-phase + stale-supersededby coexist', () => {
-      const recL: RecommendationLedger = {
+      const recL: RecommendationLedger = { archived: [],
         schemaVersion: 1,
         recommendations: [
           mkRec({ id: 'rec-1', status: 'converted', convertedToPhaseId: 'missing-phase' }),
@@ -364,7 +364,7 @@ describe('computeIntelligenceAudit (Slice 19)', () => {
       const decL: IntelligenceDecisionLedger = {
         schemaVersion: 1,
         decisions: [
-          { id: 'dec-1', title: 't', rationale: 'r', status: 'superseded',
+          { supersedes: [], id: 'dec-1', title: 't', rationale: 'r', status: 'superseded',
             decidedAt: '2026-05-20T00:00:00.000Z', supersededBy: 'dec-missing' },
         ],
       };
@@ -377,7 +377,7 @@ describe('computeIntelligenceAudit (Slice 19)', () => {
 
   describe('Phase 220 T6: orphan-milestone', () => {
     it('milestone referencing a LIVE rec id → no finding', () => {
-      const recL: RecommendationLedger = {
+      const recL: RecommendationLedger = { archived: [],
         schemaVersion: 1,
         recommendations: [mkRec({ id: 'rec-1' })],
       };

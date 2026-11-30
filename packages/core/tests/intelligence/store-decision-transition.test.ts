@@ -48,7 +48,7 @@ async function seedRecAndDecision(
 describe('applyDecisionTransition (Slice 13 / AC-1)', () => {
   it('supersede: active → superseded (decidedAt + other fields preserved)', () => {
     const ledger = mkLedger([
-      {
+      { supersedes: [],
         id: 'dec-1',
         recommendationId: 'rec-1',
         title: 'D1',
@@ -56,7 +56,7 @@ describe('applyDecisionTransition (Slice 13 / AC-1)', () => {
         status: 'active',
         decidedAt: '2026-05-20T00:00:00.000Z',
       },
-      {
+      { supersedes: [],
         id: 'dec-2',
         title: 'D2',
         rationale: 'r2',
@@ -84,7 +84,7 @@ describe('applyDecisionTransition (Slice 13 / AC-1)', () => {
 
   it('rescind: active → rescinded', () => {
     const ledger = mkLedger([
-      {
+      { supersedes: [],
         id: 'dec-1',
         title: 'D1',
         rationale: 'r',
@@ -100,7 +100,7 @@ describe('applyDecisionTransition (Slice 13 / AC-1)', () => {
 
   it('reactivate: superseded → active', () => {
     const ledger = mkLedger([
-      {
+      { supersedes: [],
         id: 'dec-1',
         title: 'D1',
         rationale: 'r',
@@ -116,7 +116,7 @@ describe('applyDecisionTransition (Slice 13 / AC-1)', () => {
 
   it('reactivate: rescinded → active', () => {
     const ledger = mkLedger([
-      {
+      { supersedes: [],
         id: 'dec-1',
         title: 'D1',
         rationale: 'r',
@@ -148,7 +148,7 @@ describe('applyDecisionTransition refusals (AC-2 + AC-3)', () => {
     'wrong source status %s -> %s refused',
     (status, action, expectedError) => {
       const ledger = mkLedger([
-        {
+        { supersedes: [],
           id: 'dec-1',
           title: 'D',
           rationale: 'r',
@@ -219,9 +219,9 @@ describe('runDecisionTransition no-write-on-failure (AC-4)', () => {
 describe('applyDecisionTransition --by (Slice 28)', () => {
   const baseLedger = (): IntelligenceDecisionLedger =>
     mkLedger([
-      { id: 'dec-1', title: 'D1', rationale: 'r', status: 'active', decidedAt: '2026-05-20T00:00:00.000Z' },
-      { id: 'dec-2', title: 'D2', rationale: 'r', status: 'active', decidedAt: '2026-05-20T01:00:00.000Z' },
-      { id: 'dec-3', title: 'D3', rationale: 'r', status: 'active', decidedAt: '2026-05-20T02:00:00.000Z' },
+      { supersedes: [], id: 'dec-1', title: 'D1', rationale: 'r', status: 'active', decidedAt: '2026-05-20T00:00:00.000Z' },
+      { supersedes: [], id: 'dec-2', title: 'D2', rationale: 'r', status: 'active', decidedAt: '2026-05-20T01:00:00.000Z' },
+      { supersedes: [], id: 'dec-3', title: 'D3', rationale: 'r', status: 'active', decidedAt: '2026-05-20T02:00:00.000Z' },
     ]);
 
   it('AC-1: supersede without --by works as Slice 13 (no supersededBy persisted)', () => {
@@ -252,8 +252,8 @@ describe('applyDecisionTransition --by (Slice 28)', () => {
 
   it('AC-5: cycle dec-1→dec-2 then supersede dec-2 --by dec-1 refused', () => {
     const ledger = mkLedger([
-      { id: 'dec-1', title: 'D1', rationale: 'r', status: 'superseded', decidedAt: '2026-05-20T00:00:00.000Z', supersededBy: 'dec-2' },
-      { id: 'dec-2', title: 'D2', rationale: 'r', status: 'active', decidedAt: '2026-05-20T01:00:00.000Z' },
+      { supersedes: [], id: 'dec-1', title: 'D1', rationale: 'r', status: 'superseded', decidedAt: '2026-05-20T00:00:00.000Z', supersededBy: 'dec-2' },
+      { supersedes: [], id: 'dec-2', title: 'D2', rationale: 'r', status: 'active', decidedAt: '2026-05-20T01:00:00.000Z' },
     ]);
     const res = applyDecisionTransition(ledger, 'dec-2', 'supersede', 'dec-1');
     expect(res.ok).toBe(false);
@@ -263,9 +263,9 @@ describe('applyDecisionTransition --by (Slice 28)', () => {
 
   it('AC-6: longer cycle dec-1→dec-2→dec-3 then supersede dec-3 --by dec-1 refused with full chain', () => {
     const ledger = mkLedger([
-      { id: 'dec-1', title: 'D1', rationale: 'r', status: 'superseded', decidedAt: '2026-05-20T00:00:00.000Z', supersededBy: 'dec-2' },
-      { id: 'dec-2', title: 'D2', rationale: 'r', status: 'superseded', decidedAt: '2026-05-20T01:00:00.000Z', supersededBy: 'dec-3' },
-      { id: 'dec-3', title: 'D3', rationale: 'r', status: 'active', decidedAt: '2026-05-20T02:00:00.000Z' },
+      { supersedes: [], id: 'dec-1', title: 'D1', rationale: 'r', status: 'superseded', decidedAt: '2026-05-20T00:00:00.000Z', supersededBy: 'dec-2' },
+      { supersedes: [], id: 'dec-2', title: 'D2', rationale: 'r', status: 'superseded', decidedAt: '2026-05-20T01:00:00.000Z', supersededBy: 'dec-3' },
+      { supersedes: [], id: 'dec-3', title: 'D3', rationale: 'r', status: 'active', decidedAt: '2026-05-20T02:00:00.000Z' },
     ]);
     const res = applyDecisionTransition(ledger, 'dec-3', 'supersede', 'dec-1');
     expect(res.ok).toBe(false);
@@ -275,8 +275,8 @@ describe('applyDecisionTransition --by (Slice 28)', () => {
 
   it('AC-7: reactivate clears supersededBy', () => {
     const ledger = mkLedger([
-      { id: 'dec-1', title: 'D1', rationale: 'r', status: 'superseded', decidedAt: '2026-05-20T00:00:00.000Z', supersededBy: 'dec-2' },
-      { id: 'dec-2', title: 'D2', rationale: 'r', status: 'active', decidedAt: '2026-05-20T01:00:00.000Z' },
+      { supersedes: [], id: 'dec-1', title: 'D1', rationale: 'r', status: 'superseded', decidedAt: '2026-05-20T00:00:00.000Z', supersededBy: 'dec-2' },
+      { supersedes: [], id: 'dec-2', title: 'D2', rationale: 'r', status: 'active', decidedAt: '2026-05-20T01:00:00.000Z' },
     ]);
     const res = applyDecisionTransition(ledger, 'dec-1', 'reactivate');
     expect(res.ok).toBe(true);
@@ -288,8 +288,8 @@ describe('applyDecisionTransition --by (Slice 28)', () => {
   describe('Slice 31: supersedes inverse-link derivation', () => {
     it('AC-8: supersede --by D2 on D1 → D2.supersedes contains D1', () => {
       const ledger = mkLedger([
-        { id: 'dec-1', title: 'D1', rationale: 'r', status: 'active', decidedAt: '2026-05-20T00:00:00.000Z' },
-        { id: 'dec-2', title: 'D2', rationale: 'r', status: 'active', decidedAt: '2026-05-20T01:00:00.000Z' },
+        { supersedes: [], id: 'dec-1', title: 'D1', rationale: 'r', status: 'active', decidedAt: '2026-05-20T00:00:00.000Z' },
+        { supersedes: [], id: 'dec-2', title: 'D2', rationale: 'r', status: 'active', decidedAt: '2026-05-20T01:00:00.000Z' },
       ]);
       const res = applyDecisionTransition(ledger, 'dec-1', 'supersede', 'dec-2');
       expect(res.ok).toBe(true);
@@ -313,9 +313,9 @@ describe('applyDecisionTransition --by (Slice 28)', () => {
 
     it('AC-8: converging supersession (D1→D3 then D2→D3) → D3.supersedes=[D1, D2]', () => {
       const ledger = mkLedger([
-        { id: 'dec-1', title: 'D1', rationale: 'r', status: 'active', decidedAt: '2026-05-20T00:00:00.000Z' },
-        { id: 'dec-2', title: 'D2', rationale: 'r', status: 'active', decidedAt: '2026-05-20T01:00:00.000Z' },
-        { id: 'dec-3', title: 'D3', rationale: 'r', status: 'active', decidedAt: '2026-05-20T02:00:00.000Z' },
+        { supersedes: [], id: 'dec-1', title: 'D1', rationale: 'r', status: 'active', decidedAt: '2026-05-20T00:00:00.000Z' },
+        { supersedes: [], id: 'dec-2', title: 'D2', rationale: 'r', status: 'active', decidedAt: '2026-05-20T01:00:00.000Z' },
+        { supersedes: [], id: 'dec-3', title: 'D3', rationale: 'r', status: 'active', decidedAt: '2026-05-20T02:00:00.000Z' },
       ]);
       const first = applyDecisionTransition(ledger, 'dec-1', 'supersede', 'dec-3');
       if (!first.ok) throw new Error('expected ok');

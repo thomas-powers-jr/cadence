@@ -4840,6 +4840,39 @@ callback parameters implicitly `any` and one downstream TS2339. Tier
     or a `.mjs`) invalidates neither core's cached `typecheck` nor its
     cached `test` locally (CI runs uncached).
 
+### Phase 358 — typecheck burn-down: doctor and intelligence fixtures (rec-20261129-001)
+
+**Objective.** Second burn-down batch for the test-typecheck baseline.
+Measured on 2026-11-29 with core's `tsconfig.test.json` and no exclusions
+(48 files, 256 errors), two causes accounted for 12 files and 159 errors:
+`tests/doctor/run.test.ts`'s `findCheck(checks: { name: string }[], …)`
+returned `{ name: string }`, so its 70 reads of `.severity` / `.detail` /
+`.remediation` failed (TS2339); and 11 `tests/intelligence` files typed
+ledger fixtures as the parsed shape while omitting fields the Zod schemas
+fill by default (`supersedes` on decisions, `archived` on the
+recommendation ledger), 89 errors. Tier `standard`. Only test files change.
+
+**As built.**
+- T1: a generic `findCheck<T extends { name: string }>` in the doctor test,
+  and the defaulted fields written out with their default value (`[]`) in
+  the 11 intelligence files (before the `...p` spread in fixture helpers),
+  plus `status: 'active' as const` on one widened literal in
+  `context.test.ts`. The edits came from the DRAFT reviewer's scratch
+  prototype and were proven insertion-only on the main thread (86 changed
+  lines). The DRAFT's `z.input` fallback was dropped at review: a fixture
+  typed as the schema's input re-creates the same error at an output-typed
+  call site, and no test needed the field absent.
+- T2: the 12 files left core's `exclude` and the ratchet's `BASELINE`,
+  which now holds **36** entries with `BASELINE_CAP` lowered from 48 to 36
+  (phase 353's count-bearing tests updated, phase 357's retitled without a
+  count, new `358-01/AC-1` and `AC-2` tests).
+- T3: a doc-content test; no changeset (test-only).
+- Known limits, documented rather than fixed:
+  - `tests/intelligence/store.test.ts` has the same defaulted-field error
+    plus three TS2739 and one TS2532, and stays in the baseline;
+  - each batch updates the earlier phases' count literals in the ratchet
+    test.
+
 ### Phase 237 — Invariant promotion from recurring findings *(sketch — contingent)*
 
 **Gate to entry.** Phase 236 settled and has produced enough routed findings for

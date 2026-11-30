@@ -54,7 +54,7 @@ function mkMilestone(overrides: Partial<IntelligenceMilestone> = {}): Intelligen
   };
 }
 
-const emptyRec: RecommendationLedger = { schemaVersion: 1, recommendations: [] };
+const emptyRec: RecommendationLedger = { archived: [], schemaVersion: 1, recommendations: [] };
 const emptyEv: EvidenceLedger = { schemaVersion: 1, evidence: [] };
 const emptyAs: AssumptionLedger = { schemaVersion: 1, assumptions: [] };
 const emptyDec: IntelligenceDecisionLedger = { schemaVersion: 1, decisions: [] };
@@ -115,7 +115,7 @@ describe('computeIntelligenceStats (Slice 18)', () => {
   });
 
   it('AC-2: partitions assumptions/decisions/evidence by status/kind', () => {
-    const recL: RecommendationLedger = { schemaVersion: 1, recommendations: [] };
+    const recL: RecommendationLedger = { archived: [], schemaVersion: 1, recommendations: [] };
     const evL: EvidenceLedger = {
       schemaVersion: 1,
       evidence: [
@@ -137,8 +137,8 @@ describe('computeIntelligenceStats (Slice 18)', () => {
     const decL: IntelligenceDecisionLedger = {
       schemaVersion: 1,
       decisions: [
-        { id: 'dec-1', recommendationId: 'rec-x', title: 'a', rationale: 'r', status: 'active', decidedAt: '2026-05-20T00:00:00.000Z' },
-        { id: 'dec-2', title: 'b', rationale: 'r', status: 'superseded', decidedAt: '2026-05-20T00:00:00.000Z' },
+        { supersedes: [], id: 'dec-1', recommendationId: 'rec-x', title: 'a', rationale: 'r', status: 'active', decidedAt: '2026-05-20T00:00:00.000Z' },
+        { supersedes: [], id: 'dec-2', title: 'b', rationale: 'r', status: 'superseded', decidedAt: '2026-05-20T00:00:00.000Z' },
       ],
     };
     const s = computeIntelligenceStats(recL, evL, asL, decL);
@@ -156,9 +156,9 @@ describe('computeIntelligenceStats (Slice 18)', () => {
     const decL: IntelligenceDecisionLedger = {
       schemaVersion: 1,
       decisions: [
-        { id: 'dec-1', recommendationId: 'rec-x', title: 'tied', rationale: 'r', status: 'active', decidedAt: '2026-05-20T00:00:00.000Z' },
-        { id: 'dec-2', title: 'untied a', rationale: 'r', status: 'active', decidedAt: '2026-05-20T00:00:00.000Z' },
-        { id: 'dec-3', title: 'untied b', rationale: 'r', status: 'active', decidedAt: '2026-05-20T00:00:00.000Z' },
+        { supersedes: [], id: 'dec-1', recommendationId: 'rec-x', title: 'tied', rationale: 'r', status: 'active', decidedAt: '2026-05-20T00:00:00.000Z' },
+        { supersedes: [], id: 'dec-2', title: 'untied a', rationale: 'r', status: 'active', decidedAt: '2026-05-20T00:00:00.000Z' },
+        { supersedes: [], id: 'dec-3', title: 'untied b', rationale: 'r', status: 'active', decidedAt: '2026-05-20T00:00:00.000Z' },
       ],
     };
     const s = computeIntelligenceStats(emptyRec, emptyEv, emptyAs, decL);
@@ -166,7 +166,7 @@ describe('computeIntelligenceStats (Slice 18)', () => {
   });
 
   it('AC-4: broken links counted per dangling reference', () => {
-    const recL: RecommendationLedger = {
+    const recL: RecommendationLedger = { archived: [],
       schemaVersion: 1,
       recommendations: [
         mkRec({
@@ -190,7 +190,7 @@ describe('computeIntelligenceStats (Slice 18)', () => {
   });
 
   it('AC-5: perRec partitions linked subjects by status; broken refs excluded', () => {
-    const recL: RecommendationLedger = {
+    const recL: RecommendationLedger = { archived: [],
       schemaVersion: 1,
       recommendations: [
         mkRec({
@@ -211,8 +211,8 @@ describe('computeIntelligenceStats (Slice 18)', () => {
     const decL: IntelligenceDecisionLedger = {
       schemaVersion: 1,
       decisions: [
-        { id: 'dec-a', recommendationId: 'rec-1', title: 'a', rationale: 'r', status: 'active', decidedAt: '2026-05-20T00:00:00.000Z' },
-        { id: 'dec-s', recommendationId: 'rec-1', title: 'b', rationale: 'r', status: 'superseded', decidedAt: '2026-05-20T00:00:00.000Z' },
+        { supersedes: [], id: 'dec-a', recommendationId: 'rec-1', title: 'a', rationale: 'r', status: 'active', decidedAt: '2026-05-20T00:00:00.000Z' },
+        { supersedes: [], id: 'dec-s', recommendationId: 'rec-1', title: 'b', rationale: 'r', status: 'superseded', decidedAt: '2026-05-20T00:00:00.000Z' },
       ],
     };
     const s = computeIntelligenceStats(recL, emptyEv, asL, decL);

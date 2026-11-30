@@ -1491,6 +1491,13 @@ The operator approved --allow-skill-audit-miss on 2026-11-27 ('settle'). Host ho
 
 The operator approved --allow-skill-audit-miss on 2026-11-29 via an explicit question. Host hooks do not fire in this cloud session, so no skill invocation is recorded; T1 was built by a dispatched implementer and re-verified on the main thread, T2-T3 inline, each test-first, followed by a fresh-context whole-branch review (nothing blocking; its fixes folded in) and a forced full pipeline (28/28 tasks, 0 cached, core 567 test files). The session's container was replaced before settle: node_modules, dist and the gitignored state.json were rebuilt with pnpm install/build, cadence onboard and a re-approve of the unchanged DRAFT; the committed PROGRESS.json (T1-T3 DONE) was untouched.
 
+### dec-20261130-001 — Settle phase 358 past the skill-audit miss
+
+- recommendation: rec-20261129-001
+- decided: 2026-11-30T01:21:04.603Z
+
+The operator approved --allow-skill-audit-miss on 2026-11-30 via an explicit question. Host hooks do not fire in this cloud session, so no skill invocation is recorded; T1's edits came from the DRAFT reviewer's scratch prototype and were proven insertion-only on the main thread, T2-T3 were built inline, test-first, followed by a fresh-context whole-branch review (nothing blocking; its nit folded in) and a forced full pipeline (28/28 tasks, 0 cached, core 568 test files).
+
 ## Superseded
 
 ### dec-20260730-002 — Finding identity uses an anchor-derived content hash; no fingerprint primitive is extracted from Deja

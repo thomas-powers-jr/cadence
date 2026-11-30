@@ -33,7 +33,7 @@ async function writeCoverageMode(root: string, coverageMode: 'assertion' | 'ment
   await writeFile(path, JSON.stringify(raw, null, 2));
 }
 
-function findCheck(checks: { name: string }[], name: string) {
+function findCheck<T extends { name: string }>(checks: T[], name: string): T | undefined {
   return checks.find((c) => c.name === name);
 }
 
