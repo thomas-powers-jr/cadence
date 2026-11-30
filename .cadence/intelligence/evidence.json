@@ -3467,6 +3467,13 @@
       "kind": "note",
       "summary": "2026-11-29 measurement with core's test config and no excludes: 48 files / 256 errors; doctor/run.test.ts 70 -> 0 with a generic findCheck; 11 intelligence files whose only errors name supersedes or archived (89).",
       "createdAt": "2026-11-29T20:46:15.536Z"
+    },
+    {
+      "id": "ev-20261130-001",
+      "recommendationId": "rec-20261130-001",
+      "kind": "note",
+      "summary": "2026-11-30 measurement with core's test config and no excludes: 36 files / 97 errors; 11 files whose only errors name the defaulted fields name or diffCapBytes (38 errors).",
+      "createdAt": "2026-11-30T23:48:23.174Z"
     }
   ]
 }
