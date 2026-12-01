@@ -1873,7 +1873,7 @@
       "title": "skillAudit.required proves a skill was invoked SOMETIME in this checkout, not during the phase being settled — state.skillAudit.invoked is deduped, append-only and never reset",
       "summary": "state.skillAudit.invoked has exactly one writer (hooks/handlers.ts:494-495): it returns early if the skill is already present (dedup, so a skill is recorded at most once ever) and otherwise appends with a FIFO cap of 100 DISTINCT skills. Nothing in packages/core/src ever clears it — settle only reads it into SUMMARY (services/settle.ts:1488). Consequence: once a required skill is invoked once in a given .cadence/state.json, skillAudit.required is satisfied permanently in that checkout; eviction would need 100 distinct skill names, which realistically never occurs. The check therefore proves 'this skill appears in this checkout's invocation history', not 'this phase invoked it'. Scope is bounded, not total: each git worktree holds a private .cadence/, so a phase built in a fresh worktree does start from an empty list and must genuinely invoke the skill. The exposure is phases built in a long-lived checkout — which includes the primary checkout. This matters because it is the premise under which a pack or config declares skillAudit.required expecting per-phase enforcement; the declaration is still worth making (it is the only way SUMMARY.skillAudit.provenance is ever non-empty), but it should not be described as proving every phase ran through the required skill. Fixing it is a mechanism change — per-phase invocation tracking, e.g. a phase-scoped invoked set or a draftApprovedAt watermark — deliberately out of scope for the phase that declares the requirement.",
       "source": "manual",
-      "status": "candidate",
+      "status": "converted",
       "readiness": "ready-for-cadence-spec",
       "priority": "high",
       "leverageScore": 5,
@@ -1907,7 +1907,8 @@
       ],
       "scoutId": "scout-20260917-expansion-1",
       "createdAt": "2026-09-17T23:31:37.050Z",
-      "updatedAt": "2026-10-30T19:55:24.478Z"
+      "updatedAt": "2026-12-01T21:53:53.795Z",
+      "convertedToPhaseId": "362-phase-scoped-skill-audit"
     },
     {
       "id": "rec-20260917-008",
@@ -13325,11 +13326,11 @@
       "evidenceIds": [],
       "assumptionIds": [],
       "decisionIds": [],
-      "createdAt": "2026-07-26T21:37:14.232Z",
-      "updatedAt": "2026-12-01T18:53:21.083Z",
       "shippedRef": "phase 361 (PR #629): concepts.md 'Settle-time boundary scan (outside the matrix)' section and the 15-gate total (AC-8, AC-10)",
       "archivedAt": "2026-12-01T18:53:21.083Z",
-      "archiveReason": "shipped"
+      "archiveReason": "shipped",
+      "createdAt": "2026-07-26T21:37:14.232Z",
+      "updatedAt": "2026-12-01T18:53:21.083Z"
     }
   ]
 }

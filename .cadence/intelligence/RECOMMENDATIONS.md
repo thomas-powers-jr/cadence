@@ -1044,7 +1044,7 @@ Phase 311 closed only the --allow-skill-audit-miss third of rec-20260917-004. Th
 
 ## rec-20260917-006 — skillAudit.required proves a skill was invoked SOMETIME in this checkout, not during the phase being settled — state.skillAudit.invoked is deduped, append-only and never reset
 
-- status: candidate
+- status: converted
 - ready: ready-for-cadence-spec
 - priority: high
 - leverage: 5/10
