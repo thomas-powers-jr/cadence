@@ -16,7 +16,7 @@ const codes = (config: Parameters<typeof buildExplanation>[0], ctx: ExplainConte
 describe('buildExplanation — config-semantic warnings (AC-2)', () => {
   // AC-2: anthropic provider + missing key → provider-no-key; present key → none.
   it('AC-2: provider-no-key fires for anthropic without ANTHROPIC_API_KEY', () => {
-    const config = { ...defaultConfig, verifier: { provider: 'anthropic' as const } };
+    const config = { ...defaultConfig, verifier: { provider: 'anthropic' as const, diffCapBytes: 262144 } };
     expect(codes(config, { ...cleanCtx, anthropicKeyPresent: false })).toContain('provider-no-key');
     expect(codes(config, cleanCtx)).not.toContain('provider-no-key');
   });
@@ -24,7 +24,7 @@ describe('buildExplanation — config-semantic warnings (AC-2)', () => {
   // AC-2: the provider-no-key message for anthropic distinguishes a Claude Code
   // login from the ANTHROPIC_API_KEY the provider actually requires.
   it('AC-2: provider-no-key message for anthropic states a Claude Code login does not satisfy it', () => {
-    const config = { ...defaultConfig, verifier: { provider: 'anthropic' as const } };
+    const config = { ...defaultConfig, verifier: { provider: 'anthropic' as const, diffCapBytes: 262144 } };
     const warnings = buildExplanation(config, { ...cleanCtx, anthropicKeyPresent: false }).warnings;
     const warning = warnings.find((w) => w.code === 'provider-no-key');
     expect(warning).toBeDefined();
@@ -42,7 +42,7 @@ describe('buildExplanation — config-semantic warnings (AC-2)', () => {
   // provider-no-key message must carry MOCK_VERIFIER_CAPABILITY the same way
   // the all-mock (deliberately-configured) message already does.
   it('264-01/AC-3: provider-no-key message for anthropic also embeds MOCK_VERIFIER_CAPABILITY', () => {
-    const config = { ...defaultConfig, verifier: { provider: 'anthropic' as const } };
+    const config = { ...defaultConfig, verifier: { provider: 'anthropic' as const, diffCapBytes: 262144 } };
     const warnings = buildExplanation(config, { ...cleanCtx, anthropicKeyPresent: false }).warnings;
     const warning = warnings.find((w) => w.code === 'provider-no-key');
     expect(warning).toBeDefined();
@@ -111,7 +111,7 @@ describe('buildExplanation — config-semantic warnings (AC-2)', () => {
   // AC-2: every warning message (except all-mock, which points at cadence activate)
   // points the reader at `cadence doctor`.
   it('AC-2: warning messages point to cadence doctor (except all-mock)', () => {
-    const config = { ...defaultConfig, profile: 'auto' as const, verifier: { provider: 'anthropic' as const } };
+    const config = { ...defaultConfig, profile: 'auto' as const, verifier: { provider: 'anthropic' as const, diffCapBytes: 262144 } };
     const warnings = buildExplanation(config, {
       ...cleanCtx,
       anthropicKeyPresent: false,

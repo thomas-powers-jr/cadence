@@ -18,8 +18,8 @@ const baseDraft: Draft = {
   title: 'anomaly notify transport',
   objective: 'x',
   acceptanceCriteria: [
-    { id: 'AC-1', given: 'g', when: 'w', then: 't' },
-    { id: 'AC-2', given: 'g', when: 'w', then: 't' },
+    { id: 'AC-1', name: '', given: 'g', when: 'w', then: 't' },
+    { id: 'AC-2', name: '', given: 'g', when: 'w', then: 't' },
   ],
   tasks: [
     {
@@ -405,11 +405,11 @@ describe('force-used honesty report — real-classifier replay of phase 272 / 29
       title: 'replay harness',
       objective: 'x',
       acceptanceCriteria: [
-        { id: 'AC-1', given: 'g', when: 'w', then: 't' },
-        { id: 'AC-2', given: 'g', when: 'w', then: 't' },
-        { id: 'AC-3', given: 'g', when: 'w', then: 't' },
-        { id: 'AC-4', given: 'g', when: 'w', then: 't' },
-        { id: 'AC-5', given: 'g', when: 'w', then: 't' },
+        { id: 'AC-1', name: '', given: 'g', when: 'w', then: 't' },
+        { id: 'AC-2', name: '', given: 'g', when: 'w', then: 't' },
+        { id: 'AC-3', name: '', given: 'g', when: 'w', then: 't' },
+        { id: 'AC-4', name: '', given: 'g', when: 'w', then: 't' },
+        { id: 'AC-5', name: '', given: 'g', when: 'w', then: 't' },
       ],
       tasks: [
         { id: 'T1', name: 't1', files: ['a.ts'], action: 'a', verify: 'v', done: 'AC-1, AC-2, AC-3, AC-4, AC-5' },

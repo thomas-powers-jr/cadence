@@ -49,7 +49,7 @@ function makeDraft(overrides: Partial<Draft> = {}): Draft {
     title: 'demo',
     objective: 'do the thing',
     acceptanceCriteria: [
-      { id: 'AC-1', given: 'g', when: 'w', then: 't' },
+      { id: 'AC-1', name: '', given: 'g', when: 'w', then: 't' },
     ],
     tasks: [
       {
@@ -92,7 +92,7 @@ describe('MockPlanReviewVerifier (AC-2)', () => {
     const r = await v.verify({
       draft: makeDraft({
         acceptanceCriteria: [
-          { id: 'AC-1', given: 'g', when: '  ', then: '' },
+          { id: 'AC-1', name: '', given: 'g', when: '  ', then: '' },
         ],
       }),
     });

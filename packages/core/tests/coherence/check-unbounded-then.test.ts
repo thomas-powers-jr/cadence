@@ -13,7 +13,7 @@ function draftWithAcs(acs: Array<{ id: string; then: string }>): Draft {
     tier: 'standard' as const,
     title: 'demo',
     objective: 'do thing',
-    acceptanceCriteria: acs.map((a) => ({ id: a.id, given: 'x', when: 'y', then: a.then })),
+    acceptanceCriteria: acs.map((a) => ({ id: a.id, name: '', given: 'x', when: 'y', then: a.then })),
     tasks: [],
     boundaries: [],
     status: 'PENDING' as const,

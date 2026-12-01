@@ -37,7 +37,7 @@ function makeDraft(overrides: Partial<Draft> = {}): Draft {
     tier: 'complex',
     title: 'demo',
     objective: 'do the thing',
-    acceptanceCriteria: [{ id: 'AC-1', given: 'g', when: 'w', then: 't' }],
+    acceptanceCriteria: [{ id: 'AC-1', name: '', given: 'g', when: 'w', then: 't' }],
     tasks: [
       {
         id: 'T1',

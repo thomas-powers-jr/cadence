@@ -17,18 +17,15 @@ const DEFAULT_EXCLUDES = ['node_modules', 'dist'];
 
 /**
  * Core test files (relative to packages/core) that failed the test config on
- * main ed1489d1, less the 14 that phase 357 and the 12 that phase 358
- * released. This list may only shrink: a phase that fixes one of these
- * files removes it here and from packages/core/tsconfig.test.json together.
+ * main ed1489d1, less the 14 that phase 357, the 12 that phase 358 and the
+ * 11 that phase 359 released. This list may only shrink: a phase that fixes
+ * one of these files removes it here and from packages/core/tsconfig.test.json
+ * together.
  */
 const BASELINE: readonly string[] = [
   'tests/checks/skill-audit.test.ts',
   'tests/cli/dispatch-plan.test.ts',
   'tests/cli/settle-auto.test.ts',
-  'tests/coherence/check-unbounded-then.test.ts',
-  'tests/coherence/check.test.ts',
-  'tests/config-explain/render.test.ts',
-  'tests/config-explain/warnings.test.ts',
   'tests/docs/criteria-anchoring-docs.test.ts',
   'tests/gates/assurance-record.test.ts',
   'tests/gates/build-context.test.ts',
@@ -44,24 +41,17 @@ const BASELINE: readonly string[] = [
   'tests/intelligence/render-context.test.ts',
   'tests/intelligence/render-intelligence-stats.test.ts',
   'tests/intelligence/store.test.ts',
-  'tests/notify/collect.test.ts',
   'tests/notify/notifier.test.ts',
   'tests/notify/webhook.test.ts',
   'tests/progress.test.ts',
   'tests/services/retro.test.ts',
-  'tests/services/settle-dry-run.test.ts',
   'tests/services/settle.test.ts',
-  'tests/status.test.ts',
   'tests/verify/criteria-anchor-corpus.test.ts',
-  'tests/verify/factory.test.ts',
-  'tests/verify/host-cli-verifier.test.ts',
-  'tests/verify/local-gates.test.ts',
-  'tests/verify/plan-review.test.ts',
   'tests/verify/prompter.test.ts',
 ];
 // Lower this cap with each file removed from BASELINE, so the freed slot
 // cannot be refilled.
-const BASELINE_CAP = 36;
+const BASELINE_CAP = 25;
 
 type RatchetProblem =
   | { kind: 'not-in-baseline'; path: string }
@@ -152,8 +142,8 @@ describe('test typecheck (phase 353)', () => {
     expect(others).toStrictEqual(PACKAGES.filter((pkg) => pkg !== 'core').map((pkg) => [pkg, DEFAULT_EXCLUDES]));
   });
 
-  it('353-01/AC-3: core\'s real excludes match the 36-entry baseline', () => {
-    expect(BASELINE).toHaveLength(36);
+  it('353-01/AC-3: core\'s real excludes match the 25-entry baseline', () => {
+    expect(BASELINE).toHaveLength(25);
     expect(checkTestTypecheckRatchet(coreExcludes(), BASELINE, coreExists, BASELINE_CAP)).toStrictEqual([]);
   });
 
@@ -184,16 +174,16 @@ describe('test typecheck (phase 353)', () => {
     ]);
   });
 
-  it('353-01/AC-3: a 37-entry baseline is refused as over the cap', () => {
+  it('353-01/AC-3: a 26-entry baseline is refused as over the cap', () => {
     const grown = [...BASELINE, 'tests/cli/new-file.test.ts'];
     expect(checkTestTypecheckRatchet(grown, grown, () => true, BASELINE_CAP)).toStrictEqual([
-      { kind: 'over-cap', count: 37, cap: 36 },
+      { kind: 'over-cap', count: 26, cap: 25 },
     ]);
   });
 
   it('357-01/AC-2: the batch leaves the baseline', () => {
     expect(checkTestTypecheckRatchet(coreExcludes(), BASELINE, coreExists, BASELINE_CAP)).toStrictEqual([]);
-    expect(BASELINE).toHaveLength(36);
+    expect(BASELINE).toHaveLength(25);
     for (const path of ['tests/docs/security-ci.test.ts', 'tests/scripts/release-integrity.test.ts']) {
       expect(BASELINE).not.toContain(path);
       expect(coreExcludes()).not.toContain(path);
@@ -203,23 +193,39 @@ describe('test typecheck (phase 353)', () => {
   it('357-01/AC-3: an over-cap baseline is refused', () => {
     const grown = [...BASELINE, 'tests/cli/new-file.test.ts'];
     expect(checkTestTypecheckRatchet(grown, grown, () => true, BASELINE_CAP)).toStrictEqual([
-      { kind: 'over-cap', count: 37, cap: 36 },
+      { kind: 'over-cap', count: 26, cap: 25 },
     ]);
   });
 
-  it('358-01/AC-1: the batch leaves the baseline, which now holds 36 entries', () => {
+  it('358-01/AC-1: the batch leaves the baseline', () => {
     expect(checkTestTypecheckRatchet(coreExcludes(), BASELINE, coreExists, BASELINE_CAP)).toStrictEqual([]);
-    expect(BASELINE).toHaveLength(36);
+    expect(BASELINE).toHaveLength(25);
     for (const path of ['tests/doctor/run.test.ts', 'tests/intelligence/store-decision-transition.test.ts']) {
       expect(BASELINE).not.toContain(path);
       expect(coreExcludes()).not.toContain(path);
     }
   });
 
-  it('358-01/AC-2: a 37-entry baseline is refused against the cap of 36', () => {
+  it('358-01/AC-2: an over-cap baseline is refused', () => {
     const grown = [...BASELINE, 'tests/cli/new-file.test.ts'];
     expect(checkTestTypecheckRatchet(grown, grown, () => true, BASELINE_CAP)).toStrictEqual([
-      { kind: 'over-cap', count: 37, cap: 36 },
+      { kind: 'over-cap', count: 26, cap: 25 },
+    ]);
+  });
+
+  it('359-01/AC-1: the batch leaves the baseline, which now holds 25 entries', () => {
+    expect(checkTestTypecheckRatchet(coreExcludes(), BASELINE, coreExists, BASELINE_CAP)).toStrictEqual([]);
+    expect(BASELINE).toHaveLength(25);
+    for (const path of ['tests/coherence/check.test.ts', 'tests/verify/factory.test.ts']) {
+      expect(BASELINE).not.toContain(path);
+      expect(coreExcludes()).not.toContain(path);
+    }
+  });
+
+  it('359-01/AC-2: a 26-entry baseline is refused against the cap of 25', () => {
+    const grown = [...BASELINE, 'tests/cli/new-file.test.ts'];
+    expect(checkTestTypecheckRatchet(grown, grown, () => true, BASELINE_CAP)).toStrictEqual([
+      { kind: 'over-cap', count: 26, cap: 25 },
     ]);
   });
 });

@@ -3481,6 +3481,13 @@
       "kind": "note",
       "summary": "Correction (phase 360 DRAFT review, 2026-12-01): cross-spawn is NOT dev-only. Besides the root devDependency eslint (cross-spawn ^7.0.6), it resolves through @modelcontextprotocol/sdk (cross-spawn ^7.0.5), a production dependency of the published @thomas-powers-jr/cadence-core (^1.31.0). Only the SDK's client/stdio.js uses it, and packages/core/src never imports StdioClientTransport. A fresh downstream install already resolves 7.1.x through the carets; a downstream lockfile pinned at 7.0.6 stays exposed until refreshed. The root override fixes this repository only.",
       "createdAt": "2026-12-01T17:02:34.629Z"
+    },
+    {
+      "id": "ev-20261130-001",
+      "recommendationId": "rec-20261130-001",
+      "kind": "note",
+      "summary": "2026-11-30 measurement with core's test config and no excludes: 36 files / 97 errors; 11 files whose only errors name the defaulted fields name or diffCapBytes (38 errors).",
+      "createdAt": "2026-11-30T23:48:23.174Z"
     }
   ]
 }

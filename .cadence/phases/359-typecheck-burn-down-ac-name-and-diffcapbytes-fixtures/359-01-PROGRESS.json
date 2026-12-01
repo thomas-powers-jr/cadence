@@ -1,0 +1,49 @@
+{
+  "draftId": "359-01",
+  "tasks": {
+    "T1": {
+      "status": "DONE",
+      "notes": "Edits taken from the DRAFT reviewer's scratch prototype and proven insertion-only on the main thread: 28 changed lines, each adding name: '' or diffCapBytes: 262144. 74 test files / 1114 tests green; scratch compile of the 11 files 0 errors.",
+      "touchedFiles": [
+        "packages/core/tests/coherence/check-unbounded-then.test.ts",
+        "packages/core/tests/coherence/check.test.ts",
+        "packages/core/tests/config-explain/render.test.ts",
+        "packages/core/tests/config-explain/warnings.test.ts",
+        "packages/core/tests/notify/collect.test.ts",
+        "packages/core/tests/services/settle-dry-run.test.ts",
+        "packages/core/tests/status.test.ts",
+        "packages/core/tests/verify/factory.test.ts",
+        "packages/core/tests/verify/host-cli-verifier.test.ts",
+        "packages/core/tests/verify/local-gates.test.ts",
+        "packages/core/tests/verify/plan-review.test.ts"
+      ],
+      "updatedAt": "2026-12-01T00:06:24.128Z",
+      "execution": "inline",
+      "isolation": "none",
+      "hooksObserved": false
+    },
+    "T2": {
+      "status": "DONE",
+      "notes": "Ratchet test updated first (BASELINE -11, cap 25, count literals in the 353/357/358 test bodies 36->25 and 37->26, 353 titles to 25/26, 358 titles without a count, BASELINE comment names three batches, new 359-01/AC-1 and AC-2 tests) and failed on the real config; then the 11 paths left core's exclude (25 remain). turbo typecheck --force 11/11; ratchet test 16/16.",
+      "touchedFiles": [
+        "packages/core/tests/docs/test-typecheck-ratchet.test.ts",
+        "packages/core/tsconfig.test.json"
+      ],
+      "updatedAt": "2026-12-01T00:07:18.204Z",
+      "execution": "inline",
+      "isolation": "none",
+      "hooksObserved": false
+    },
+    "T3": {
+      "status": "DONE",
+      "notes": "Doc test (AC-3) failed first, then passes; ROADMAP and MILESTONES entries; no changeset. All 81 doc-test files green.",
+      "touchedFiles": [
+        "packages/core/tests/docs/typecheck-burn-down-batch3-docs.test.ts"
+      ],
+      "updatedAt": "2026-12-01T00:07:53.301Z",
+      "execution": "inline",
+      "isolation": "none",
+      "hooksObserved": false
+    }
+  }
+}
