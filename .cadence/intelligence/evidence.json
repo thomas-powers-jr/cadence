@@ -3467,6 +3467,13 @@
       "kind": "note",
       "summary": "2026-11-29 measurement with core's test config and no excludes: 48 files / 256 errors; doctor/run.test.ts 70 -> 0 with a generic findCheck; 11 intelligence files whose only errors name supersedes or archived (89).",
       "createdAt": "2026-11-29T20:46:15.536Z"
+    },
+    {
+      "id": "ev-20261201-001",
+      "recommendationId": "rec-20261201-001",
+      "kind": "note",
+      "summary": "PR 627 audit job 2026-12-01: check-audit-exceptions: FAIL GHSA-ghv9-86vm-4v8m (cross-spawn, critical); pnpm audit: vulnerable >=7.0.0 <7.1.0, patched >=7.1.0, paths via eslint@10.8.1.",
+      "createdAt": "2026-12-01T17:00:14.191Z"
     }
   ]
 }
