@@ -3488,6 +3488,13 @@
       "kind": "note",
       "summary": "2026-11-30 measurement with core's test config and no excludes: 36 files / 97 errors; 11 files whose only errors name the defaulted fields name or diffCapBytes (38 errors).",
       "createdAt": "2026-11-30T23:48:23.174Z"
+    },
+    {
+      "id": "ev-20261201-003",
+      "recommendationId": "rec-20261201-002",
+      "kind": "note",
+      "summary": "Operator-approved docs assessment 2026-12-01; each item re-checked on main 95c9a612",
+      "createdAt": "2026-12-01T18:09:24.069Z"
     }
   ]
 }
