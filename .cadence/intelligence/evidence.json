@@ -3474,6 +3474,13 @@
       "kind": "note",
       "summary": "PR 627 audit job 2026-12-01: check-audit-exceptions: FAIL GHSA-ghv9-86vm-4v8m (cross-spawn, critical); pnpm audit: vulnerable >=7.0.0 <7.1.0, patched >=7.1.0, paths via eslint@10.8.1.",
       "createdAt": "2026-12-01T17:00:14.191Z"
+    },
+    {
+      "id": "ev-20261201-002",
+      "recommendationId": "rec-20261201-001",
+      "kind": "note",
+      "summary": "Correction (phase 360 DRAFT review, 2026-12-01): cross-spawn is NOT dev-only. Besides the root devDependency eslint (cross-spawn ^7.0.6), it resolves through @modelcontextprotocol/sdk (cross-spawn ^7.0.5), a production dependency of the published @thomas-powers-jr/cadence-core (^1.31.0). Only the SDK's client/stdio.js uses it, and packages/core/src never imports StdioClientTransport. A fresh downstream install already resolves 7.1.x through the carets; a downstream lockfile pinned at 7.0.6 stays exposed until refreshed. The root override fixes this repository only.",
+      "createdAt": "2026-12-01T17:02:34.629Z"
     }
   ]
 }
