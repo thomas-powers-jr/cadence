@@ -536,7 +536,7 @@ describe('settle run --dry-run decides exactly what settle would decide (347-01)
       src: 'export const x = 1;\n',
       config: {
         gates: { sealed: [], evidenceFloor: 'unverified' },
-        verifier: { provider: 'host-cli' },
+        verifier: { provider: 'host-cli', diffCapBytes: 262144 },
         verification: { ...defaultConfig.verification, testCommand: 'node pass.cjs', fallback: 'refuse' },
       } as Partial<CadenceConfig>,
     });

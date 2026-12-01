@@ -120,7 +120,7 @@ describe('selectVerifier (AC-5)', () => {
   });
 
   it('AC-5: resolves host-cli config to a HostCliVerifier instance, not a mock fallback', () => {
-    const v = selectVerifier({ verifier: { provider: 'host-cli' } }, { env: {} });
+    const v = selectVerifier({ verifier: { provider: 'host-cli', diffCapBytes: 262144 } }, { env: {} });
     expect(v.name).toBe('host-cli');
     expect(v).toBeInstanceOf(HostCliVerifier);
   });

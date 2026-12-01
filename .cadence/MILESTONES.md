@@ -1434,6 +1434,10 @@ changeset (example/test-only change, no published-package surface).*
   the doctor test and the schema-defaulted `supersedes` / `archived` fields
   written out in 11 intelligence fixtures let 12 more test files compile,
   shrinking core's ratchet baseline from 48 to 36 files (rec-20261129-001).
+- **Phase 359** — typecheck burn-down, batch 3: the schema-defaulted
+  acceptance-criterion `name` and verifier `diffCapBytes` written out in
+  11 test fixtures let those files compile, shrinking core's ratchet
+  baseline from 36 to 25 files (rec-20261130-001).
 
 
 

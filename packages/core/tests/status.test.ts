@@ -20,9 +20,9 @@ const baseDraft: Draft = {
   title: 'cadence status — single-screen phase context',
   objective: 'Render loop state in one view',
   acceptanceCriteria: [
-    { id: 'AC-1', given: '', when: '', then: '' },
-    { id: 'AC-2', given: '', when: '', then: '' },
-    { id: 'AC-3', given: '', when: '', then: '' },
+    { id: 'AC-1', name: '', given: '', when: '', then: '' },
+    { id: 'AC-2', name: '', given: '', when: '', then: '' },
+    { id: 'AC-3', name: '', given: '', when: '', then: '' },
   ],
   tasks: [
     { id: 'T1', name: 'first', files: [], action: '', verify: '', done: 'AC-1' },
@@ -275,7 +275,7 @@ describe('deriveAcResults', () => {
       ...baseDraft,
       acceptanceCriteria: [
         ...baseDraft.acceptanceCriteria,
-        { id: 'AC-4', given: '', when: '', then: '' },
+        { id: 'AC-4', name: '', given: '', when: '', then: '' },
       ],
     };
     const results = deriveAcResults(orphanDraft, progress({ T1: 'DONE', T2: 'DONE', T3: 'DONE' }));

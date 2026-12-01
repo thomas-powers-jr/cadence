@@ -12,14 +12,14 @@ import { AnthropicVerifier } from '../../src/verify/anthropic-verifier.js';
 
 describe('selectVerifier (AC-2 + AC-5)', () => {
   it('returns MockVerifier when config.verifier.provider = mock (AC-2)', () => {
-    const v = selectVerifier({ verifier: { provider: 'mock' } });
+    const v = selectVerifier({ verifier: { provider: 'mock', diffCapBytes: 262144 } });
     expect(v).toBeInstanceOf(MockVerifier);
     expect(v.name).toBe('mock');
   });
 
   it('returns AnthropicVerifier when provider=anthropic and key is set (AC-2)', () => {
     const v = selectVerifier(
-      { verifier: { provider: 'anthropic' } },
+      { verifier: { provider: 'anthropic', diffCapBytes: 262144 } },
       { env: { ANTHROPIC_API_KEY: 'sk-test' } },
     );
     expect(v).toBeInstanceOf(AnthropicVerifier);
@@ -28,7 +28,7 @@ describe('selectVerifier (AC-2 + AC-5)', () => {
   it('falls back to MockVerifier + warns when key is missing (AC-5)', () => {
     const warn = vi.fn();
     const v = selectVerifier(
-      { verifier: { provider: 'anthropic' } },
+      { verifier: { provider: 'anthropic', diffCapBytes: 262144 } },
       { env: {}, warn },
     );
     expect(v).toBeInstanceOf(MockVerifier);
@@ -44,7 +44,7 @@ describe('selectVerifier (AC-2 + AC-5)', () => {
 
   it('override wins over config (AC-2)', () => {
     const v = selectVerifier(
-      { verifier: { provider: 'anthropic' } },
+      { verifier: { provider: 'anthropic', diffCapBytes: 262144 } },
       { override: 'mock', env: { ANTHROPIC_API_KEY: 'sk-test' } },
     );
     expect(v).toBeInstanceOf(MockVerifier);
@@ -52,7 +52,7 @@ describe('selectVerifier (AC-2 + AC-5)', () => {
 
   it('passes model override to AnthropicVerifier (AC-2)', () => {
     const v = selectVerifier(
-      { verifier: { provider: 'anthropic', model: 'claude-haiku-4-5' } },
+      { verifier: { provider: 'anthropic', model: 'claude-haiku-4-5', diffCapBytes: 262144 } },
       { env: { ANTHROPIC_API_KEY: 'sk-test' } },
     );
     expect(v).toBeInstanceOf(AnthropicVerifier);

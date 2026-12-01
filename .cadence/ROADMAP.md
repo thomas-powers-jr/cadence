@@ -4873,6 +4873,38 @@ recommendation ledger), 89 errors. Tier `standard`. Only test files change.
   - each batch updates the earlier phases' count literals in the ratchet
     test.
 
+### Phase 359 — typecheck burn-down: AC name and diffCapBytes fixtures (rec-20261130-001)
+
+**Objective.** Third burn-down batch for the test-typecheck baseline.
+Measured on 2026-11-30 with core's `tsconfig.test.json` and no exclusions
+(36 files, 97 errors), 11 files failed only because fixtures typed as a
+schema's parsed output omitted a field the schema fills by default: an
+acceptance criterion's `name` (`.default('')`, 6 files, 25 errors) and the
+verifier config's `diffCapBytes` (`.default(262144)`, 5 files, 13 errors),
+the cause phase 358 fixed for `supersedes` and `archived`. Tier `standard`.
+Only test files change.
+
+**As built.**
+- T1: the defaulted field written out with its parsed default in each
+  erroring fixture (`name: ''`, `diffCapBytes: 262144`). The edits came
+  from the DRAFT reviewer's scratch prototype and were proven
+  insertion-only on the main thread (28 changed lines). No test depended
+  on the field being absent; `config-explain/render.test.ts` already wrote
+  `diffCapBytes: 262144` in one fixture.
+- T2: the 11 files left core's `exclude` and the ratchet's `BASELINE`,
+  which now holds **25** entries with `BASELINE_CAP` lowered from 36 to 25
+  (count literals in the 353, 357 and 358 test bodies updated, new
+  `359-01/AC-1` and `AC-2` tests).
+- T3: a doc-content test; no changeset (test-only).
+- Known limits, documented rather than fixed:
+  - the 25 files left have no shared cause: four fail because
+    `src/verify/code-review.ts` does not export `Finding` (a source change),
+    the rest are `possibly undefined`, implicit `any` and single-file
+    one-offs;
+  - each batch still edits the earlier phases' count literals in the
+    ratchet test (the DRAFT review caught phase 357's in-body literals,
+    which phase 358 had left after retitling).
+
 ### Phase 237 — Invariant promotion from recurring findings *(sketch — contingent)*
 
 **Gate to entry.** Phase 236 settled and has produced enough routed findings for

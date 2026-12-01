@@ -83,7 +83,7 @@ describe('renderText / renderJson (AC-3)', () => {
     expect(renderText(buildExplanation(presets.production, cleanCtx), {})).toMatch(/strict/);
     const anthropic = {
       ...defaultConfig,
-      verifier: { provider: 'anthropic' as const },
+      verifier: { provider: 'anthropic' as const, diffCapBytes: 262144 },
     };
     const out = renderText(buildExplanation(anthropic, { ...cleanCtx, anthropicKeyPresent: false }), {});
     expect(out).toMatch(/ANTHROPIC_API_KEY/);

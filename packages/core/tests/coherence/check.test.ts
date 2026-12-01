@@ -9,7 +9,7 @@ const baseDraft = {
   tier: 'standard' as const,
   title: 'demo',
   objective: 'do thing',
-  acceptanceCriteria: [{ id: 'AC-1', given: 'x', when: 'y', then: 'z' }],
+  acceptanceCriteria: [{ id: 'AC-1', name: '', given: 'x', when: 'y', then: 'z' }],
   tasks: [
     {
       id: 'T1',
