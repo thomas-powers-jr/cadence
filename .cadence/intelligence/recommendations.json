@@ -3534,6 +3534,45 @@
       "decisionIds": [],
       "createdAt": "2026-11-22T17:31:29.830Z",
       "updatedAt": "2026-11-22T17:31:29.830Z"
+    },
+    {
+      "id": "rec-20261201-002",
+      "title": "Docs sync: correct false statements and fill guide gaps from phases 349-360",
+      "summary": "A 2026-12-01 audit of README.md and docs/ found statements contradicted by code: README's CI section (Ubuntu only, one required check), MCP tool counts of 10 and 18 where the code registers 22, DEMO.md's '.skip dodge is NOT caught' (phase 169 fixed it), AGENTS.md's nonexistent docs/adr/, two pending changesets describing gaps phases 352 and 354 closed, CLAUDE.md's claim that a Release re-run after a partial publish fails (pnpm 9.12 -r publish skips published packages), and the '14 gates' count where GateZ has 15. Plus guide gaps: --allow-boundary-scan-failure missing from commands.md, cli.md's deprecated --profile, claude-code.md silent on hooks not firing from a parent folder, a thin CONTRIBUTING.md and an incomplete docs index.",
+      "source": "manual",
+      "status": "converted",
+      "readiness": "ready-for-cadence-spec",
+      "priority": "medium",
+      "leverageScore": 5,
+      "riskScore": 5,
+      "confidence": 0.7,
+      "decayState": "fresh",
+      "affectedAreas": [
+        "docs"
+      ],
+      "affectedFiles": [
+        "README.md",
+        "AGENTS.md",
+        "CONTRIBUTING.md",
+        "CLAUDE.md",
+        "docs/README.md",
+        "docs/DEMO.md",
+        "docs/concepts.md",
+        "docs/cli.md",
+        "docs/quickstart.md",
+        "docs/release.md",
+        "docs/claude-code.md",
+        "docs/reference/commands.md"
+      ],
+      "suggestedBackendAction": "cadence milestone propose",
+      "evidenceIds": [
+        "ev-20261201-003"
+      ],
+      "assumptionIds": [],
+      "decisionIds": [],
+      "createdAt": "2026-12-01T18:09:24.069Z",
+      "updatedAt": "2026-12-01T18:09:26.902Z",
+      "convertedToPhaseId": "361-docs-sync-correct-false-statements-and-fill-guide-gaps"
     }
   ],
   "archived": [
@@ -13184,11 +13223,11 @@
         "dec-20261201-001"
       ],
       "convertedToPhaseId": "360-clear-the-cross-spawn-critical-advisory",
-      "createdAt": "2026-12-01T17:00:14.191Z",
-      "updatedAt": "2026-12-01T17:27:04.951Z",
       "shippedRef": "phase 360 (PR #628): cross-spawn@^7.0.0 override floor ^7.1.0, lockfile 7.0.6 -> 7.1.2; GHSA-ghv9-86vm-4v8m cleared",
       "archivedAt": "2026-12-01T17:27:04.951Z",
-      "archiveReason": "shipped"
+      "archiveReason": "shipped",
+      "createdAt": "2026-12-01T17:00:14.191Z",
+      "updatedAt": "2026-12-01T17:27:04.951Z"
     },
     {
       "id": "rec-20261130-001",
@@ -13218,11 +13257,11 @@
         "dec-20261201-002"
       ],
       "convertedToPhaseId": "359-typecheck-burn-down-ac-name-and-diffcapbytes-fixtures",
-      "createdAt": "2026-11-30T23:48:23.174Z",
-      "updatedAt": "2026-12-01T16:47:36.443Z",
       "shippedRef": "phase 359 (thomas-powers-jr/cadence#627)",
       "archivedAt": "2026-12-01T16:47:36.443Z",
-      "archiveReason": "shipped"
+      "archiveReason": "shipped",
+      "createdAt": "2026-11-30T23:48:23.174Z",
+      "updatedAt": "2026-12-01T16:47:36.443Z"
     }
   ]
 }

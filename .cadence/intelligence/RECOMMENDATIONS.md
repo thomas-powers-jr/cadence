@@ -1960,3 +1960,19 @@ Two known shapes outside phase 348's four, reported rather than fixed (dec-20261
 - next: cadence milestone propose
 
 On the v1.76.0 release the publish step succeeded at 17:15:30 UTC, but npm did not show cadence-core 1.76.0 until 17:26:36, about 11 minutes later. The release-integrity step polls 40 times at 15s (585s) and failed at 17:25:30, so the Release run is red although all five packages, the tag and the GitHub release are present. The other four packages appeared within about a minute. Decide whether to lengthen the wait (for example 80 attempts), back off instead of flat polling, or make a propagation timeout a distinct, clearly named outcome that tells the operator to verify by hand.
+
+## rec-20261201-002 — Docs sync: correct false statements and fill guide gaps from phases 349-360
+
+- status: converted
+- ready: ready-for-cadence-spec
+- priority: medium
+- leverage: 5/10
+- risk: 5/10
+- confidence: 70%
+- decay: fresh
+- areas: docs
+- files: README.md, AGENTS.md, CONTRIBUTING.md, CLAUDE.md, docs/README.md, docs/DEMO.md, docs/concepts.md, docs/cli.md, docs/quickstart.md, docs/release.md, docs/claude-code.md, docs/reference/commands.md
+- evidence: Operator-approved docs assessment 2026-12-01; each item re-checked on main 95c9a612
+- next: cadence milestone propose
+
+A 2026-12-01 audit of README.md and docs/ found statements contradicted by code: README's CI section (Ubuntu only, one required check), MCP tool counts of 10 and 18 where the code registers 22, DEMO.md's '.skip dodge is NOT caught' (phase 169 fixed it), AGENTS.md's nonexistent docs/adr/, two pending changesets describing gaps phases 352 and 354 closed, CLAUDE.md's claim that a Release re-run after a partial publish fails (pnpm 9.12 -r publish skips published packages), and the '14 gates' count where GateZ has 15. Plus guide gaps: --allow-boundary-scan-failure missing from commands.md, cli.md's deprecated --profile, claude-code.md silent on hooks not firing from a parent folder, a thin CONTRIBUTING.md and an incomplete docs index.
