@@ -1,0 +1,29 @@
+{
+  "draftId": "360-01",
+  "tasks": {
+    "T1": {
+      "status": "DONE",
+      "notes": "Override cross-spawn@^7.0.0 -> ^7.1.0 in root pnpm.overrides; pnpm install regenerated pnpm-lock.yaml (cross-spawn 7.0.6 -> 7.1.2, 11 lines). Evidence: check-audit-exceptions 'no high/critical advisories reported'; check-lockfile-overrides '15 override target(s), all resolved instances satisfied'; pnpm audit metadata {critical:0, high:0, moderate:10, low:3} (moderate/low pre-existing, not merge-blocking). AC-1/AC-2 tests failed first, then pass; AC-3 pins the unchanged published manifests. pnpm lint 7/7.",
+      "touchedFiles": [
+        "package.json",
+        "pnpm-lock.yaml",
+        "packages/core/tests/docs/phase360-cross-spawn-advisory.test.ts"
+      ],
+      "updatedAt": "2026-12-01T17:08:55.772Z",
+      "execution": "inline",
+      "isolation": "none",
+      "hooksObserved": false
+    },
+    "T2": {
+      "status": "DONE",
+      "notes": "Doc test (AC-4) failed first, then passes; ROADMAP and MILESTONES entries; no changeset, no audit exception. All 82 doc-test files green.",
+      "touchedFiles": [
+        "packages/core/tests/docs/phase360-cross-spawn-records.test.ts"
+      ],
+      "updatedAt": "2026-12-01T17:09:35.752Z",
+      "execution": "inline",
+      "isolation": "none",
+      "hooksObserved": false
+    }
+  }
+}
