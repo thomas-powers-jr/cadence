@@ -1438,6 +1438,11 @@ changeset (example/test-only change, no published-package surface).*
   acceptance-criterion `name` and verifier `diffCapBytes` written out in
   11 test fixtures let those files compile, shrinking core's ratchet
   baseline from 36 to 25 files (rec-20261130-001).
+- **Phase 360** — clear the cross-spawn critical advisory: a root
+  `pnpm.overrides` floor (`cross-spawn@^7.0.0` → `^7.1.0`) moves the
+  lockfile to 7.1.2 and turns `security-success` green again after
+  GHSA-ghv9-86vm-4v8m blocked every merge; no published package changes
+  (rec-20261201-001).
 
 
 

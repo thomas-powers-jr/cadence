@@ -4905,6 +4905,34 @@ Only test files change.
     ratchet test (the DRAFT review caught phase 357's in-body literals,
     which phase 358 had left after retitling).
 
+### Phase 360 — clear the cross-spawn critical advisory (rec-20261201-001)
+
+**Objective.** GHSA-ghv9-86vm-4v8m (`cross-spawn` `>=7.0.0 <7.1.0`,
+critical: command injection on Windows when spawning batch files; patched
+7.1.0), published 2026-12-01T02:58Z, failed the security workflow's `audit`
+job on every branch, `main` included, blocking merges (PR 627).
+`cross-spawn@7.0.6` resolved through the root devDependency `eslint` and
+through `@modelcontextprotocol/sdk`, a production dependency of the
+published `cadence-core`; only the SDK's stdio client uses `cross-spawn`,
+and core never imports it. Tier `standard`.
+
+**As built.**
+- T1: a major-scoped caret floor in the root `pnpm.overrides`,
+  `"cross-spawn@^7.0.0": "^7.1.0"`, and a regenerated `pnpm-lock.yaml`
+  (`cross-spawn` 7.0.6 → 7.1.2). `pnpm audit`: 0 critical, 0 high (the 10
+  moderate and 3 low advisories predate this phase and do not block a
+  merge). A doc test reads the committed files to pin the floor, the
+  resolved version and the unchanged published manifests.
+- T2: a doc-content test; no changeset (no published package changes) and
+  no audit exception (the advisory is fixed).
+- Known limits, documented rather than fixed:
+  - the fix is repository-local, as in phase 338: a fresh downstream
+    install of `cadence-core` already resolves `cross-spawn` 7.1.x through
+    the SDK's caret, but a downstream lockfile pinned at 7.0.6 stays on it
+    until refreshed;
+  - the DRAFT first called `cross-spawn` dev-only; the literal review
+    found the SDK path, and the DRAFT, the rec and both PRs were corrected.
+
 ### Phase 237 — Invariant promotion from recurring findings *(sketch — contingent)*
 
 **Gate to entry.** Phase 236 settled and has produced enough routed findings for
