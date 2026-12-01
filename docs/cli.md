@@ -41,7 +41,7 @@ exhaustive option lists (every flag and its default).
 Scaffold a `.cadence/` directory in the current repo root:
 
 ```sh
-cadence init --name "my-project" --profile team --gate-profile standard
+cadence init --name "my-project" --preset team --gate-profile standard
 ```
 
 Options used above:
@@ -49,7 +49,7 @@ Options used above:
 | Option | Purpose |
 |---|---|
 | `--name <project>` | Project name embedded in `PROJECT.md` |
-| `--profile <preset>` | `solo` / `team` / `production` — sets the starting config preset |
+| `--preset <preset>` | `solo` / `team` / `production` — sets the starting config preset (`--profile` is a deprecated alias that prints a notice) |
 | `--gate-profile <p>` | `strict` / `standard` / `auto` — overrides the gate profile CADENCE would suggest from git history |
 | `--host <host>` | `claude` / `codex` — wire a host during init; `codex` also writes `AGENTS.md` |
 
@@ -265,6 +265,7 @@ gate when the active profile would normally enforce it.
 | `--allow-verifier-failure` | `deep-verify` transport errors | Record failure but don't refuse |
 | `--allow-code-review-failure` | `code-review` HIGH-severity findings | Record findings but settle anyway; the bypass (by this flag or `--force`) is recorded as an `error`-severity `SUMMARY.gateBypasses` entry, which caps `assurance.overall` at `mixed`, never `strong` (recorded since Phase 332) |
 | `--allow-security-audit-failure` | `security-audit` CRITICAL findings | Record findings but settle anyway; the bypass (by this flag or `--force`) is recorded as an `error`-severity `SUMMARY.gateBypasses` entry, which caps `assurance.overall` at `mixed`, never `strong` (recorded since Phase 332) |
+| `--allow-boundary-scan-failure` | `boundary-scan` | Files touched outside the declared `files:`, or an `origin` merge-base that cannot be computed (only when `boundaryEnforcement` resolves to `block`); recorded in `SUMMARY.gateBypasses`, capping assurance at `mixed` |
 | `--allow-skill-audit-miss` | `skill-audit` | Required skills were not invoked; emit a warn anomaly, record the bypass in `SUMMARY.gateBypasses` and settle anyway (Phase 34.1; recorded since Phase 311) |
 | `--allow-unresolvable-pack` | `pack-resolution` | An enabled pack failed to resolve; record the bypass in `SUMMARY.gateBypasses` and settle anyway (Phase 291) |
 | `--no-interactive` | `interactive-verdict` | Opt out of the interactive gate (profile-level bypass) |
@@ -360,10 +361,10 @@ cadence mcp serve --repo /path/to/project
 ```
 
 It's a local subprocess, not a network service — the host launches it and talks
-over stdin/stdout. It advertises 10 tools wrapping the same commands documented
-above (`cadence_progress`/`status`/`recommend` read; `cadence_draft_new`/
-`draft_check`/`draft_approve`/`build_task`/`settle`/`spec_new`/`spec_approve`
-write). Command-boundary gates run exactly as on the CLI; ambient edit-time gates
+over stdin/stdout. It advertises 22 tools wrapping the same commands documented
+above, among them `cadence_progress`/`status`/`recommend` (read) and
+`cadence_draft_new`/`draft_check`/`draft_approve`/`build_task`/`settle`/
+`spec_new`/`spec_approve` (write); [docs/mcp.md](mcp.md) lists them all. Command-boundary gates run exactly as on the CLI; ambient edit-time gates
 require host hooks and are not available over MCP. Setup and the full tool table:
 [docs/mcp.md](mcp.md).
 

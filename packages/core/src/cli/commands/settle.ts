@@ -127,7 +127,7 @@ export function registerSettleCommand(program: Command): void {
     )
     .option(
       '--allow-boundary-scan-failure',
-      'do not refuse on a boundary-scan violation (files touched outside the declared boundary); record them in SUMMARY and settle anyway (Phase 156)',
+      'do not refuse on a boundary-scan violation (files touched outside the declared boundary, or an origin merge-base that cannot be computed); record the bypass in SUMMARY.gateBypasses, which caps assurance at mixed, and settle anyway (Phase 156; recorded since Phase 352)',
     )
     .option(
       '--allow-unresolvable-pack',

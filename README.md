@@ -174,7 +174,7 @@ Want the demo seeded into your own repo instead of a throwaway sandbox?
 
 ```sh
 mkdir my-app && cd my-app
-cadence init --demo        # zero prompts: name + gate profile are derived
+cadence init --demo        # name + gate profile are derived; a TTY may still ask for a verifier provider
 cadence draft approve 01-demo 01
 cadence done T1
 cadence settle run --ac AC-1=pass
@@ -186,18 +186,22 @@ See **[docs/README.md](./docs/README.md)** for the complete user guide:
 
 - [Quickstart](./docs/quickstart.md) — no-install demo, first real template, and full loop walkthrough
 - [Concepts](./docs/concepts.md) — the loop, gates, profiles, and single-commit convention
-- [CLI guide](./docs/cli.md) — all subcommands and flags
+- [CLI guide](./docs/cli.md) — worked examples for the core loop; the command reference below is the exhaustive list
 - [Claude Code integration](./docs/claude-code.md) — hooks and slash commands
 - [Host adapters](./docs/host-adapters.md) — the shared adapter contract used by Claude Code and Codex
 - [MCP server](./docs/mcp.md) — drive the loop from any MCP host (`cadence mcp serve`)
 - [Providers](./docs/providers.md) — mock (offline default), Anthropic API, local OpenAI-compatible endpoints, or your host CLI
 - [Command reference](./docs/reference/commands.md) — exhaustive CLI reference
 - [Config reference](./docs/reference/config.md) — full `.cadence/` config schema
+- [Exit codes](./docs/reference/exit-codes.md) — the CLI's process exit codes
+- [Team rollout](./docs/team-rollout.md) — making the loop's results visible in a team's PR workflow
+- [Demo](./docs/DEMO.md) — the test-gutting refusal, beat by beat
 - [Release process](./docs/release.md) — maintainer checklist for npm, tag, and GitHub Release integrity
+- [Contributing](./CONTRIBUTING.md) — setup, git hooks, changesets and the required checks
 
 ## Continuous integration
 
-`.github/workflows/ci.yml` runs `lint → typecheck → test → build` on every PR and push to `main`, across Node 22 on Ubuntu.
+`.github/workflows/ci.yml` runs `build → typecheck → lint → test` on every PR and push to `main`, on Node 22 across Ubuntu, macOS and Windows; `typecheck` compiles each package's tests as well as its source. `main` is branch-protected and requires three checks, enforced for admins too: `ci-success` (that CI run), `security-success` (secret scan, `pnpm audit` and the lockfile-overrides check, from `.github/workflows/security.yml`) and `codeql-success` (`.github/workflows/codeql.yml`).
 
 **Enforcing the gate.** A tracked hook `.githooks/pre-push` (wired via `git config core.hooksPath .githooks`) runs the full `pnpm turbo run lint typecheck test build` before any push that updates `main` and aborts on failure. Bypass deliberately with `git push --no-verify`.
 

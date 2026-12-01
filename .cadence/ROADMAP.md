@@ -4933,6 +4933,46 @@ and core never imports it. Tier `standard`.
   - the DRAFT first called `cross-spawn` dev-only; the literal review
     found the SDK path, and the DRAFT, the rec and both PRs were corrected.
 
+### Phase 361 — docs sync: correct false statements and fill guide gaps (rec-20261201-002)
+
+**Objective.** Bring the user-facing docs back in line with the code after an
+operator-approved audit (2026-12-01), folding in rec-20260809-004 (README's
+zero-prompt `init --demo` claim) and rec-20260726-006 (no `boundary-scan` row
+in the gate universe). Tier `standard`.
+
+**As built.**
+- T1: README's CI section names Ubuntu, macOS and Windows and the three
+  required checks; both READMEs drop "zero prompts"; README's and
+  `docs/README.md`'s guide lists link exit codes, team rollout, the demo,
+  the npm scope migration and CONTRIBUTING.md.
+- T2: MCP tool counts corrected to `TOOLS.length` in three guides; DEMO.md's
+  "`.skip` is NOT caught" section became a caught bonus beat from a real,
+  dated replay; AGENTS.md points at CONTEXT.md, DESIGN.md, the decision
+  ledger and CLAUDE.md; two pending changesets no longer describe gaps
+  phases 352 and 354 closed; the Release re-run rule (CLAUDE.md,
+  `docs/release.md`, the `release-cut` skill) is now "verify first; after a
+  partial publish wait out the registry cache, then re-run", since pnpm
+  9.12's `pnpm -r publish` skips published versions. The skill joined AC-7
+  by an in-BUILD DRAFT amendment.
+- T3: the gate total is 15 (3 always-fire, 11 deltas, and `boundary-scan`
+  outside the matrix) in concepts.md, config.md, CLAUDE.md, CONTEXT.md and
+  `cadence explain`; concepts.md gains a settle-time boundary-scan section;
+  `--allow-boundary-scan-failure` is in both bypass tables and its help text
+  names the merge-base refusal, the `gateBypasses` record and the `mixed`
+  cap. A patch changeset covers the two source strings.
+- T4: cli.md uses `--preset`; claude-code.md explains hooks that stay silent
+  outside the repository root (`host-hooks-liveness`); CONTRIBUTING.md
+  covers the Node floor, git hooks, the test typecheck ratchet, required
+  checks and changesets.
+- Known limits, documented rather than fixed:
+  - `docs/agents/domain.md` still describes a `docs/adr/` layout
+    (rec-20261201-004);
+  - `cadence explain tiers` claims the coherence check verifies the tier,
+    which nothing wires (rec-20261201-003); this phase declared `standard`
+    with more files than that tier's documented cap;
+  - the quickstart's sample DRAFT and concepts.md's structure were left for
+    a later phase.
+
 ### Phase 237 — Invariant promotion from recurring findings *(sketch — contingent)*
 
 **Gate to entry.** Phase 236 settled and has produced enough routed findings for

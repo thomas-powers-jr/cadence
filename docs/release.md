@@ -45,9 +45,23 @@ The workflow step `node scripts/release-integrity.mjs` is idempotent. If the tag
 or GitHub Release already exists, it verifies the tag and updates the release
 notes/latest marker instead of creating an untagged draft.
 
-Workflow reruns are safe after a successful publish. Before publishing, the job
-checks npm for the current package version; if every public package is already
-published, it skips the publish command and continues to tag/release verification.
+Workflow reruns are safe once you have checked what is already out. Verify first:
+`npm view <package> version` for each public package, `git ls-remote --tags origin`
+and `gh release view v<version>`, and only act on what is actually missing.
+
+- **After a full publish**, once the registry cache has expired (about five
+  minutes), the job's pre-publish check finds every public package already on
+  npm, skips the publish command and continues to tag/release verification.
+  Inside that window the check can still see the old version and fall through to
+  `pnpm -r publish`, which npm then refuses.
+- **After a partial publish** (some packages published, then the job failed), wait
+  out the registry cache first, about five minutes (see Registry propagation
+  below), and confirm with `npm view` which packages are still missing. A rerun
+  then runs `pnpm -r publish`, which skips every package version the registry
+  already reports and publishes only the missing ones. Rerunning inside the cache
+  window can make pnpm retry a version that is already live, which npm refuses.
+- **A red release-integrity step** has already waited out propagation itself, so
+  investigate it rather than rerunning blindly.
 
 ### Registry propagation
 
@@ -78,8 +92,8 @@ lines.
 
 ## Repair
 
-If npm publish succeeds but the GitHub Release step fails, rerun the Release
-workflow after fixing the reported mismatch. The rerun skips npm publish when the
+If npm publish succeeds but the GitHub Release step fails, verify first as above,
+then rerun the Release workflow after fixing the reported mismatch. The rerun skips npm publish when the
 registry is already current, then recreates/updates the tag and GitHub Release
 record. The helper names the failing package, missing tag, or bad release metadata
 in stderr.

@@ -6,6 +6,7 @@ export const ROUTES = [
   // Start Here
   { src: 'README.md',                 out: 'start/install',          group: 'Start Here',  label: 'Install & overview' },
   { src: 'docs/quickstart.md',        out: 'start/quickstart',       group: 'Start Here',  label: 'Quickstart' },
+  { src: 'docs/DEMO.md',              out: 'start/demo',             group: 'Start Here',  label: 'Demo' },
   { src: 'docs/README.md',            out: 'start/user-guide',       group: 'Start Here',  label: 'User guide' },
   // Concepts
   { src: 'docs/concepts.md',          out: 'concepts',               group: 'Concepts',    label: 'The loop & gates' },
@@ -17,9 +18,11 @@ export const ROUTES = [
   { src: 'docs/providers.md',         out: 'guides/providers',       group: 'Guides',      label: 'Verifier providers' },
   { src: 'docs/cli.md',               out: 'guides/cli',             group: 'Guides',      label: 'CLI usage' },
   { src: 'docs/migration-npm-scope.md', out: 'guides/npm-scope-migration', group: 'Guides', label: 'npm scope migration' },
+  { src: 'docs/team-rollout.md',      out: 'guides/team-rollout',    group: 'Guides',      label: 'Team rollout' },
   // Reference
   { src: 'docs/reference/commands.md', out: 'reference/commands',    group: 'Reference',   label: 'Commands' },
   { src: 'docs/reference/config.md',  out: 'reference/config',       group: 'Reference',   label: 'Config' },
+  { src: 'docs/reference/exit-codes.md', out: 'reference/exit-codes', group: 'Reference',  label: 'Exit codes' },
   // Contributing
   { src: 'CONTRIBUTING.md',           out: 'contributing',           group: 'Contributing', label: 'Contributing' },
   { src: 'CODE_OF_CONDUCT.md',        out: 'contributing/code-of-conduct', group: 'Contributing', label: 'Code of conduct' },

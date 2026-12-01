@@ -1443,6 +1443,11 @@ changeset (example/test-only change, no published-package surface).*
   lockfile to 7.1.2 and turns `security-success` green again after
   GHSA-ghv9-86vm-4v8m blocked every merge; no published package changes
   (rec-20261201-001).
+- **Phase 361** — docs sync: README, the guides, AGENTS.md, CONTRIBUTING.md,
+  CLAUDE.md and `cadence explain` corrected against the code (MCP tool count,
+  the 15-gate universe with `boundary-scan` outside the matrix, the caught
+  `.skip` dodge, the verify-first Release re-run rule) and the guide gaps
+  from phases 349–360 filled (rec-20261201-002).
 
 
 

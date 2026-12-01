@@ -224,21 +224,6 @@ During phase 213's build, running 'cadence done 213-01-T1' (a fully-qualified-lo
 
 Follow-on to rec-20260724-006 / dec-20260726-001: rec-20260724-006 was split so phase 223 ships a settle-time content hash now. This rec covers the harder half -- full cryptographic signing with a trust root outside the artifact-authoring session (e.g. CI-identity signing via Sigstore keyless, or an operator-provisioned key), so a compromised/dishonest local session can't just re-sign a fabricated SUMMARY. Do not implement until the trust root is pinned by the formal threat model (mil-rec-rec-20260712-016, covering MCP serve/hooks/host-adapters/verifier/ledger exposure), which is currently parked. Blocked-by: mil-rec-rec-20260712-016.
 
-## rec-20260726-006 — boundary-scan is absent from docs/concepts.md's gate-universe matrix (14-gate table, stage-scoped gates section)
-
-- status: candidate
-- ready: needs-evidence
-- priority: low
-- leverage: 5/10
-- risk: 5/10
-- confidence: 40%
-- decay: fresh
-- areas: docs
-- files: docs/concepts.md
-- next: cadence milestone propose
-
-boundary-scan shipped in Phase 156 but was never given a full 'when it fires / what it checks' row anywhere in docs/concepts.md's main gate-universe listing (the '14 gates: 3 always-fire + 11 delta' tables) or the 'Stage-scoped gates' section -- it only appears in the sealed-gate/bypass-summary material phase 226 fixed. Discovered during phase 226's whole-branch review; explicitly out of that phase's scope (its ACs covered gates.sealed discussion only, not the full gate-universe matrix).
-
 ## rec-20260727-008 — Invariant promotion from RetroRollup.findingCategories.recurring
 
 - status: candidate
@@ -598,23 +583,6 @@ release-currency (phase 262) is scoped to comparing published vs local 'engines'
 - next: cadence milestone propose
 
 vitest.shared.ts:16-19 justifies TIMEOUT_MS=90000 on win32 partly by citing 'the dispatcher cap test (105 sequential dispatch() calls, each doing multiple disk read/writes)' as historical evidence. Phase 266 rewrote that exact test (packages/core/tests/hooks/dispatcher.test.ts, the skill-invoke FIFO-cap test) to call a pure in-memory function instead, with zero disk I/O -- the comment's specific example is now stale, though the general 90000ms value likely still has other justification (CLI-spawning settle tests, general Windows CI slowness) and should not be casually lowered without separately re-measuring those.
-
-## rec-20260809-004 — README.md / packages/core/README.md still claim cadence init --demo is zero-prompt
-
-- status: candidate
-- ready: ready-for-cadence-spec
-- priority: low
-- leverage: 5/10
-- risk: 5/10
-- confidence: 70%
-- decay: fresh
-- areas: docs
-- files: packages/core/README.md
-- decisions: dec-20261030-052 (active)
-- evidence: grep -n 'zero prompt' README.md packages/core/README.md both show the same stale comment at README.md:123 and packages/core/README.md:45
-- next: cadence milestone propose
-
-Phase 265 made cadence init present the verifier-provider choice explicitly (a real prompt) whenever a prompter is available (TTY or CADENCE_PROMPTER_SCRIPT) and no --verifier-provider/--activate/--full flag settles it. docs/reference/commands.md was corrected in phase 265 T5, but README.md:123 and packages/core/README.md:45 both still show 'cadence init --demo # zero prompts: name + gate profile are derived' as an example comment -- true for name/gate-profile specifically but now potentially misleading for the whole invocation under a TTY. Low priority, cosmetic; found while reviewing phase 265's T5 (docs task) which correctly scoped its own fix to commands.md but flagged these two files as out of its declared boundary.
 
 ## rec-20260809-005 — Prompter-desync foot-gun has now bitten twice (settle phase 174, init phase 265) -- systemic fix overdue
 
@@ -1960,3 +1928,35 @@ Two known shapes outside phase 348's four, reported rather than fixed (dec-20261
 - next: cadence milestone propose
 
 On the v1.76.0 release the publish step succeeded at 17:15:30 UTC, but npm did not show cadence-core 1.76.0 until 17:26:36, about 11 minutes later. The release-integrity step polls 40 times at 15s (585s) and failed at 17:25:30, so the Release run is red although all five packages, the tag and the GitHub release are present. The other four packages appeared within about a minute. Decide whether to lengthen the wait (for example 80 attempts), back off instead of flat polling, or make a propagation timeout a distinct, clearly named outcome that tells the operator to verify by hand.
+
+## rec-20261201-003 — explain tiers claims the coherence check verifies tier against task and file counts; classifyTier is never wired
+
+- status: candidate
+- ready: needs-decision
+- priority: low
+- leverage: 5/10
+- risk: 5/10
+- confidence: 70%
+- decay: fresh
+- areas: gates, docs
+- files: packages/core/src/coherence/check.ts, packages/core/src/services/explain.ts, docs/concepts.md
+- evidence: Found by phase 361's DRAFT literal review, 2026-12-01
+- next: cadence milestone propose
+
+cadence explain tiers says the coherence check verifies the declared tier against the task count and touched-file count, but classifyTier is not called by packages/core/src/coherence/check.ts (see ~line 79), so a DRAFT declaring tier standard with ~27 files (phase 361) passes. Either wire the check (refuse or warn) or correct the explain text and docs/concepts.md's tier table.
+
+## rec-20261201-004 — docs/agents/domain.md tells agents to read docs/adr/, which does not exist in this repo
+
+- status: candidate
+- ready: ready-for-cadence-spec
+- priority: low
+- leverage: 5/10
+- risk: 5/10
+- confidence: 70%
+- decay: fresh
+- areas: docs
+- files: docs/agents/domain.md
+- evidence: grep -n adr docs/agents/domain.md on main 95c9a612
+- next: cadence milestone propose
+
+docs/agents/domain.md (lines 9, 20, 31) describes a docs/adr/ layout; this repo keeps its decisions in DESIGN.md and the .cadence decision ledger. Phase 361 fixed AGENTS.md's pointer but left this generic guide out of scope.
