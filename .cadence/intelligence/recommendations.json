@@ -3570,9 +3570,66 @@
       ],
       "assumptionIds": [],
       "decisionIds": [],
+      "convertedToPhaseId": "361-docs-sync-correct-false-statements-and-fill-guide-gaps",
       "createdAt": "2026-12-01T18:09:24.069Z",
-      "updatedAt": "2026-12-01T18:09:26.902Z",
-      "convertedToPhaseId": "361-docs-sync-correct-false-statements-and-fill-guide-gaps"
+      "updatedAt": "2026-12-01T18:09:26.902Z"
+    },
+    {
+      "id": "rec-20261201-003",
+      "title": "explain tiers claims the coherence check verifies tier against task and file counts; classifyTier is never wired",
+      "summary": "cadence explain tiers says the coherence check verifies the declared tier against the task count and touched-file count, but classifyTier is not called by packages/core/src/coherence/check.ts (see ~line 79), so a DRAFT declaring tier standard with ~27 files (phase 361) passes. Either wire the check (refuse or warn) or correct the explain text and docs/concepts.md's tier table.",
+      "source": "manual",
+      "status": "candidate",
+      "readiness": "needs-decision",
+      "priority": "low",
+      "leverageScore": 5,
+      "riskScore": 5,
+      "confidence": 0.7,
+      "decayState": "fresh",
+      "affectedAreas": [
+        "gates",
+        "docs"
+      ],
+      "affectedFiles": [
+        "packages/core/src/coherence/check.ts",
+        "packages/core/src/services/explain.ts",
+        "docs/concepts.md"
+      ],
+      "suggestedBackendAction": "cadence milestone propose",
+      "evidenceIds": [
+        "ev-20261201-004"
+      ],
+      "assumptionIds": [],
+      "decisionIds": [],
+      "createdAt": "2026-12-01T18:15:28.472Z",
+      "updatedAt": "2026-12-01T18:15:28.472Z"
+    },
+    {
+      "id": "rec-20261201-004",
+      "title": "docs/agents/domain.md tells agents to read docs/adr/, which does not exist in this repo",
+      "summary": "docs/agents/domain.md (lines 9, 20, 31) describes a docs/adr/ layout; this repo keeps its decisions in DESIGN.md and the .cadence decision ledger. Phase 361 fixed AGENTS.md's pointer but left this generic guide out of scope.",
+      "source": "manual",
+      "status": "candidate",
+      "readiness": "ready-for-cadence-spec",
+      "priority": "low",
+      "leverageScore": 5,
+      "riskScore": 5,
+      "confidence": 0.7,
+      "decayState": "fresh",
+      "affectedAreas": [
+        "docs"
+      ],
+      "affectedFiles": [
+        "docs/agents/domain.md"
+      ],
+      "suggestedBackendAction": "cadence milestone propose",
+      "evidenceIds": [
+        "ev-20261201-005"
+      ],
+      "assumptionIds": [],
+      "decisionIds": [],
+      "createdAt": "2026-12-01T18:15:28.787Z",
+      "updatedAt": "2026-12-01T18:15:28.787Z"
     }
   ],
   "archived": [

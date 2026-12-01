@@ -1976,3 +1976,35 @@ On the v1.76.0 release the publish step succeeded at 17:15:30 UTC, but npm did n
 - next: cadence milestone propose
 
 A 2026-12-01 audit of README.md and docs/ found statements contradicted by code: README's CI section (Ubuntu only, one required check), MCP tool counts of 10 and 18 where the code registers 22, DEMO.md's '.skip dodge is NOT caught' (phase 169 fixed it), AGENTS.md's nonexistent docs/adr/, two pending changesets describing gaps phases 352 and 354 closed, CLAUDE.md's claim that a Release re-run after a partial publish fails (pnpm 9.12 -r publish skips published packages), and the '14 gates' count where GateZ has 15. Plus guide gaps: --allow-boundary-scan-failure missing from commands.md, cli.md's deprecated --profile, claude-code.md silent on hooks not firing from a parent folder, a thin CONTRIBUTING.md and an incomplete docs index.
+
+## rec-20261201-003 — explain tiers claims the coherence check verifies tier against task and file counts; classifyTier is never wired
+
+- status: candidate
+- ready: needs-decision
+- priority: low
+- leverage: 5/10
+- risk: 5/10
+- confidence: 70%
+- decay: fresh
+- areas: gates, docs
+- files: packages/core/src/coherence/check.ts, packages/core/src/services/explain.ts, docs/concepts.md
+- evidence: Found by phase 361's DRAFT literal review, 2026-12-01
+- next: cadence milestone propose
+
+cadence explain tiers says the coherence check verifies the declared tier against the task count and touched-file count, but classifyTier is not called by packages/core/src/coherence/check.ts (see ~line 79), so a DRAFT declaring tier standard with ~27 files (phase 361) passes. Either wire the check (refuse or warn) or correct the explain text and docs/concepts.md's tier table.
+
+## rec-20261201-004 — docs/agents/domain.md tells agents to read docs/adr/, which does not exist in this repo
+
+- status: candidate
+- ready: ready-for-cadence-spec
+- priority: low
+- leverage: 5/10
+- risk: 5/10
+- confidence: 70%
+- decay: fresh
+- areas: docs
+- files: docs/agents/domain.md
+- evidence: grep -n adr docs/agents/domain.md on main 95c9a612
+- next: cadence milestone propose
+
+docs/agents/domain.md (lines 9, 20, 31) describes a docs/adr/ layout; this repo keeps its decisions in DESIGN.md and the .cadence decision ledger. Phase 361 fixed AGENTS.md's pointer but left this generic guide out of scope.
