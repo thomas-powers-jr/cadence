@@ -527,8 +527,10 @@ deltas as one unit, not yet a public ecosystem).
 
 ## The gate universe
 
-CADENCE has **14 gates** in total: 3 that always fire and 11 delta gates grouped
-by cost band. Gate names are the canonical strings from `GateZ` in
+CADENCE has **15 gates** in total: 3 that always fire, 11 delta gates grouped
+by cost band, and `boundary-scan`, which sits outside the profile × tier matrix
+and runs at settle only when `boundaryEnforcement` resolves to `block` (see
+[Settle-time boundary scan](#settle-time-boundary-scan-outside-the-matrix)). Gate names are the canonical strings from `GateZ` in
 `packages/types/src/profile.ts`.
 
 ### Always-fire gates (free)
@@ -662,9 +664,22 @@ These run on every phase regardless of profile or tier.
 > record (phase 248). A refused
 > settle records no `gateBypasses`.
 
+### Settle-time boundary scan (outside the matrix)
+
+`boundary-scan` is in `GateZ` but in no profile × tier cell: the gate registry
+runs it at settle, guarding itself, and it skips unless `boundaryEnforcement`
+resolves to `block`, set in `.cadence/config.json` or the DRAFT's frontmatter,
+or forced once any task is recorded with `execution: 'dispatch'`. The default
+is `warn`, so most settles print `boundary-scan: skipped`.
+
+| Gate | What it checks | Bypass flag |
+|---|---|---|
+| `boundary-scan` | When `boundaryEnforcement` resolves to `block`, settle diffs the phase's changes against the merge-base with `origin/<integrationRef>` (falling back to the local ref with a stderr line) and refuses on files outside the DRAFT's declared `files:`; it also refuses when `origin/<integrationRef>` resolves but its merge-base cannot be computed, naming a shallow clone when that is the cause. A bypass prints a line naming the flag, emits an error-severity `boundary-scan-bypassed` anomaly per cause and is recorded in `SUMMARY.json.gateBypasses`, which caps `assurance.overall` at `mixed` (phase 352) | `--allow-boundary-scan-failure` or `--force` (on `settle run`); sealable in `gates.sealed` |
+
 ### Stage-scoped gates (outside the profile × tier matrix)
 
-The 14 gates above are the profile × tier universe. A few **stage-scoped**,
+The 14 matrix gates above (3 always-fire + 11 delta) are the profile × tier
+universe. A few **stage-scoped**,
 provider-backed review gates fire at a specific loop transition regardless of
 the active cell — they are deliberately *not* matrix cells because the stage
 itself (or the relevant tier) is the opt-in. `plan-review` (above) is one such
@@ -1010,7 +1025,7 @@ Precedence: `CADENCE_PROMPTER_SCRIPT` → `CADENCE_REQUIRE_TTY` → `CADENCE_NON
 
 ### MCP tool-trust envelope
 
-Two of the 18 MCP tools (see [docs/mcp.md](mcp.md)) are classified
+Two of the 22 MCP tools (see [docs/mcp.md](mcp.md)) are classified
 `APPROVAL_BYPASS`: `cadence_draft_approve` and `cadence_spec_approve`. A call
 over MCP is inherently non-TTY, so without anything further the `approve`
 gate above would simply auto-pass for them — "the tool call IS the

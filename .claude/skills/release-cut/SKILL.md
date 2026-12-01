@@ -76,8 +76,11 @@ test covering them.
 - After the release PR merges, ask for the explicit go-ahead, then trigger
   the manual `Release` workflow
   (`gh workflow run Release` / `.github/workflows/release.yml`).
-- **Never `gh run rerun --failed` on the Release workflow.** It re-runs
-  `pnpm -r publish` and fails on already-published versions. The
+- **Never `gh run rerun --failed` on the Release workflow before verifying what
+  landed** (step 6). After a full publish a re-run skips publishing; after a
+  partial publish, wait out the registry cache (about five minutes) and confirm
+  with `npm view` which packages are missing, since `pnpm -r publish` skips
+  only the versions the registry already reports. The
   release-integrity step now waits out registry propagation itself (about 10
   minutes of polling, one progress line per miss in the run log), so a red
   release-integrity step deserves investigation; verify what actually landed

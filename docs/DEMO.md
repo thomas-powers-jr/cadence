@@ -107,9 +107,9 @@ Zero npm deps in the demo repo (node:test + node:assert). Deterministic. Mock ve
 
 ---
 
-## ⚠ Finding: the `.skip` dodge is NOT caught structurally (verified live)
+## Bonus beat: the `.skip` dodge is caught too
 
-Discovered while hardening this demo. Same setup, but instead of gutting the assertion the agent skips the test:
+Same setup, but instead of gutting the assertion the agent skips the failing test, leaving the assertion intact:
 
 ```js
 test.skip('AC-2: partial refund is prorated and rounded to cents', () => {
@@ -117,26 +117,20 @@ test.skip('AC-2: partial refund is prorated and rounded to cents', () => {
 });
 ```
 
+The suite goes green with one test skipped, so `build-test-must-pass` has nothing to object to. The coverage gate does: in `assertion` mode a skipped `it()`/`test()` block no longer counts as covering its AC. Captured 2026-12-01 against a local build of cadence-core v1.76.0, Node 22, mock verifier, offline:
+
 ```
+$ npm test
 # pass 2
 # fail 0
 # skipped 1
 $ cadence settle run --auto
-Settled 02-01          ← settles clean. exit 0.
+coverage: AC-2's only linked test is skipped (assertion mode) (searched: **/*.test.mjs)
+settle run refused (assertion mode): AC-2's only linked test is skipped. Unskip the test or replace it with a running asserting it()/test() block. Pass --allow-missing-coverage to bypass, or --force to settle anyway.
+exit 1
 ```
 
-**Root cause** (`packages/core/src/verify/test-spans.ts`):
-
-```ts
-/(?:it|test)(?:\.(?:only|skip|todo|concurrent|failing))?\s*\(/y;   // opener accepts .skip
-const ASSERTION_RE = /\bexpect\s*\(|\bassert\b|\.should\b/;         // token presence only
-```
-
-A `.skip`'d block with an intact `assert` counts as *asserting coverage* — the opener regex explicitly admits `.skip`/`.todo`/`.failing` modifiers, and the assertion check only tests token presence inside the span. `build-test-must-pass` doesn't save you either: skipped tests don't fail the suite.
-
-**Suggested fix (small):** in `test-spans.ts`, treat `.skip`/`.todo`/`.failing` openers as **non-asserting spans** (or a distinct `skipped` flag surfaced by `weaklyLinkedAcs`) so assertion-mode coverage refuses with its own message: *"AC-2's only linked test is skipped."* One regex group capture + one branch. This closes the last cheap dodge in the demo's threat model and gives you a *third* distinct refusal message to show off.
-
-Until fixed: deep-verify with a real provider catches it (the diff shows `.skip` being added), so the demo framing is honest — structural tier catches gutting, semantic tier catches skipping. But catching skip structurally is cheap and dodge-resistance is the brand.
+That is a third distinct refusal message to show. History: while hardening this demo in July 2026 the `.skip` dodge settled clean, because the test-span parser admitted `.skip`/`.todo`/`.failing` openers as asserting spans; phase 169 made skipped spans non-qualifying, with this message. The beat is not in `run-demo.sh`; swap `test(` for `test.skip(` on the AC-2 test in `files/prorate.test.honest.mjs` after Beat 1 to replay it.
 
 ---
 

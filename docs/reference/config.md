@@ -741,7 +741,9 @@ cadence settle run --auto --evidence-floor-bypass "AC-3:legacy AC, backfill test
 ```
 
 See [docs/concepts.md — the gate universe](../concepts.md#the-gate-universe)
-for the gate's place among the other 14 gates and its full bypass-flag entry.
+for the gate's place among the 15 gates (3 always-fire, 11 delta gates, and
+`boundary-scan` outside the profile × tier matrix) and its full bypass-flag
+entry.
 
 ---
 

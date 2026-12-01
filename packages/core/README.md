@@ -59,7 +59,7 @@ cadence settle run --ac AC-1=pass
 
   ```sh
   mkdir my-app && cd my-app
-  cadence init --demo        # zero prompts: name + gate profile are derived
+  cadence init --demo        # name + gate profile are derived; a TTY may still ask for a verifier provider
   cadence draft approve 01-demo 01
   cadence done T1
   cadence settle run --ac AC-1=pass

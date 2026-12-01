@@ -33,6 +33,7 @@ the same `cadence hook <event>` dispatch path — without any special API surfac
   - [The --local warning](#the---local-warning)
 - [Hook groups written by install](#hook-groups-written-by-install)
   - [PreCompact: a record before compaction](#precompact-a-record-before-compaction)
+  - [When installed hooks stay silent](#when-installed-hooks-stay-silent)
 - [The 15 slash commands](#the-15-slash-commands)
 - [How the agent drives CADENCE](#how-the-agent-drives-cadence)
 - [Gitignore guidance](#gitignore-guidance)
@@ -208,6 +209,25 @@ a non-blocking error. The Codex adapter does not map `PreCompact`.
 Existing installs: until you re-run the installer (`cadence doctor --fix
 --wire-host`), `cadence doctor`'s `host-hooks` check reports the missing
 `PreCompact` entry as an error.
+
+### When installed hooks stay silent
+
+Claude Code loads the project's `.claude/settings.json`, and so the hooks above,
+only when the session starts in the repository root. A session started in a
+parent folder (or another directory) never loads them: nothing fails, the hooks
+simply never fire, so edits and skill invocations go unobserved.
+
+Two signals catch it:
+
+- `cadence doctor`'s `host-hooks-liveness` check warns during BUILD when hooks are
+  installed but no hook event has been observed recently, and names the host
+  config to load. (`host-hooks` proves the hooks are installed; this check proves
+  they fire.)
+- A task recorded with `cadence build task` while no hook was live is marked
+  `hooksObserved: false`; if `skill-audit` then refuses at settle, its message
+  adds that host hooks were not observed when those tasks were recorded.
+
+The fix is to restart the session from the repository root (phase 349).
 
 ---
 

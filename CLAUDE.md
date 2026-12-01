@@ -140,8 +140,10 @@ block.
 
 ### Gates
 
-The gate universe (14 gates: 3 always-fire + 11 deltas) is defined in
-`packages/core/src/gates/engine.ts`. The full matrix and bypass flags are in
+The gate universe (15 gates: 3 always-fire + 11 deltas in the profile × tier
+matrix, plus `boundary-scan`, which runs at settle outside the matrix when
+`boundaryEnforcement` resolves to `block`) is defined in
+`packages/core/src/gates/engine.ts` and `packages/core/src/gates/registry.ts`. The full matrix and bypass flags are in
 `docs/concepts.md` — when changing gates, update `engine.ts` and
 `docs/concepts.md` **together**; do not duplicate the table anywhere else.
 
@@ -540,12 +542,17 @@ the rule that prevents it — with the enforcement layer where one exists.
   `.changeset/*.md`. → The feature PR carries its changeset; the release PR
   only consumes them.
 - **The Release Re-Run.** `gh run rerun --failed` on the `Release` workflow
-  after a red or ambiguous run. → That re-runs `pnpm -r publish` and fails
-  on already-published versions. Since phase 323 the release-integrity step
-  waits out registry propagation itself (about 10 minutes of polling), so a
-  red there deserves investigation rather than a shrug. First verify reality
-  independently — `npm view` all five packages, `git ls-remote --tags`,
-  `gh release view` — and only act on what is actually missing.
+  after a red or ambiguous run, before checking what already went out. →
+  First verify reality independently — `npm view` all five packages, `git
+  ls-remote --tags`, `gh release view` — and only act on what is actually
+  missing. A re-run after a full publish skips publishing. After a
+  partial publish, wait out the registry cache (about five minutes;
+  `docs/release.md`, Registry propagation) and confirm with `npm view` which
+  packages are missing: `pnpm -r publish` (pinned pnpm 9.12.0) skips versions
+  the registry already reports, but inside the cache window it can retry a
+  live version and fail. Since phase 323 the release-integrity step waits out registry
+  propagation itself (about 10 minutes of polling), so a red there deserves
+  investigation rather than a shrug.
 - **The Auto-Renumber.** Resolving a phase-number collision by silently
   picking a new number. → The guard's contract is refuse + suggest
   (`max(observed)+1`); the operator decides. Never bypass the local

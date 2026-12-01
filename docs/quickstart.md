@@ -571,10 +571,10 @@ Point your host at the command (for a global install, `command: "cadence"`):
 { "mcpServers": { "cadence": { "command": "cadence", "args": ["mcp", "serve"] } } }
 ```
 
-The host then has 10 tools — `cadence_progress`/`status`/`recommend` (read) and
-`cadence_draft_new`/`draft_check`/`draft_approve`/`build_task`/`settle`/
-`spec_new`/`spec_approve` (write) — that run the exact same loop you ran by hand
-above. Command-boundary gates (coherence, the settle gate stack, spec-review)
+The host then has 22 tools — among them `cadence_progress`/`status`/`recommend`
+(read) and `cadence_draft_new`/`draft_check`/`draft_approve`/`build_task`/
+`settle`/`spec_new`/`spec_approve` (write) — that run the exact same loop you ran
+by hand above. Command-boundary gates (coherence, the settle gate stack, spec-review)
 run just as on the CLI; **ambient edit-time gates require host hooks and are not
 available over MCP** — for those, use the Claude Code adapter. Full setup and the
 tool table: [docs/mcp.md](mcp.md).

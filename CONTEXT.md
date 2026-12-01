@@ -137,8 +137,8 @@ canonical string (`coherence-check`, `test-coverage`, `code-review`, …).
 _Avoid_: rule, hook, validator.
 
 **Gate universe**:
-The full set of gates that exist (the 13 profile × tier gates plus stage-scoped
-ones). Not all fire for a given slice.
+The full set of gates that exist (the 14 profile × tier gates, `boundary-scan`,
+and stage-scoped ones). Not all fire for a given slice.
 
 **Gate set** (effective gate set):
 The gates that actually fire for a slice — the cell's delta gates plus the

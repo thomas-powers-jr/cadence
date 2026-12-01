@@ -21,7 +21,7 @@ Read in this order:
 
 - **[Quickstart](quickstart.md)** — Try the no-install demo, start a real phase from a template, or walk the full loop end-to-end.
 - **[Concepts](concepts.md)** — Understand the loop, gates, profiles, and single-commit convention that everything else builds on.
-- **[CLI guide](cli.md)** — Master the `cadence` command-line tool: all subcommands, flags, and workflows.
+- **[CLI guide](cli.md)** — Worked examples for the `cadence` command-line tool and the core loop; the command reference is the exhaustive list.
 - **[Claude Code integration](claude-code.md)** — Set up and use the Claude Code slash commands and understand how the adapter bridges the CLI engine.
 - **[Host adapters](host-adapters.md)** - Understand the shared adapter contract used by Claude Code and Codex.
 - **[MCP server](mcp.md)** — Drive the loop from any MCP host (Claude Desktop, Cursor, agents) via `cadence mcp serve`.
@@ -29,6 +29,10 @@ Read in this order:
 - **[Command reference](reference/commands.md)** — Exhaustive reference for all CLI subcommands and their options.
 - **[Config reference](reference/config.md)** — Full `.cadence/` config schema and all settable fields.
 - **[Release process](release.md)** — Maintainer checklist for publishing npm, tag, and GitHub Release records in sync.
+- **[Exit codes](reference/exit-codes.md)** — The CLI's closed set of process exit codes.
+- **[Team rollout](team-rollout.md)** — Bringing CADENCE into a team's day-to-day PR workflow.
+- **[Demo](DEMO.md)** — The test-gutting refusal, beat by beat, with real output.
+- **[npm scope migration](migration-npm-scope.md)** — Moving an existing install to the current npm scope.
 
 ---
 
