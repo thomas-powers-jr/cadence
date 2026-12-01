@@ -62,5 +62,10 @@ describe('phase 361: README family', () => {
     const cliEntry = readme.split('\n').filter((l) => l.includes('](./docs/cli.md)'));
     expect(cliEntry).toHaveLength(1);
     expect(cliEntry[0]).not.toContain('all subcommands and flags');
+    // The site's link rewriter refuses a published page's link to an unrouted doc.
+    const routes = read('website/scripts/routes.mjs');
+    for (const src of ['docs/reference/exit-codes.md', 'docs/team-rollout.md', 'docs/DEMO.md']) {
+      expect(routes).toContain(`src: '${src}'`);
+    }
   });
 });

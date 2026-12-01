@@ -3,14 +3,16 @@
   "tasks": {
     "T1": {
       "status": "DONE",
-      "notes": "Tests first (AC-1, AC-2, AC-16 failed), then README CI section (3 OSes, test typecheck, 3 required checks), init --demo comments in both READMEs, cli.md entry reworded, guide links in both indexes. A phase-250 test rejected the old scope name in the index line; reworded. Doc tests 84/84 files.",
+      "notes": "Tests first (AC-1, AC-2, AC-16 failed), then README CI section (3 OSes, test typecheck, 3 required checks), init --demo comments in both READMEs, cli.md entry reworded, guide links in both indexes. A phase-250 test rejected the old scope name in the index line; reworded. Amended in BUILD after PR CI's Docs build refused README's links to unrouted docs: exit-codes, team-rollout and DEMO gained routes in website/scripts/routes.mjs (sync writes 23 pages, website tests 13/13, astro build ok). The route assertion was added to the AC-16 test after the routes, so it was not seen failing first.",
       "touchedFiles": [
         "README.md",
         "docs/README.md",
         "packages/core/README.md",
-        "packages/core/tests/docs/phase361-readme-docs.test.ts"
+        "packages/core/tests/docs/phase361-readme-docs.test.ts",
+        "packages/core/tests/docs/phase361-records.test.ts",
+        "website/scripts/routes.mjs"
       ],
-      "updatedAt": "2026-12-01T18:33:49.094Z",
+      "updatedAt": "2026-12-01T18:40:57.859Z",
       "execution": "inline",
       "isolation": "none",
       "hooksObserved": false
