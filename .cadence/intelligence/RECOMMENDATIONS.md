@@ -1960,20 +1960,3 @@ Two known shapes outside phase 348's four, reported rather than fixed (dec-20261
 - next: cadence milestone propose
 
 On the v1.76.0 release the publish step succeeded at 17:15:30 UTC, but npm did not show cadence-core 1.76.0 until 17:26:36, about 11 minutes later. The release-integrity step polls 40 times at 15s (585s) and failed at 17:25:30, so the Release run is red although all five packages, the tag and the GitHub release are present. The other four packages appeared within about a minute. Decide whether to lengthen the wait (for example 80 attempts), back off instead of flat polling, or make a propagation timeout a distinct, clearly named outcome that tells the operator to verify by hand.
-
-## rec-20261201-001 — cross-spawn critical advisory GHSA-ghv9-86vm-4v8m turns security-success red
-
-- status: converted
-- ready: ready-for-cadence-spec
-- priority: critical
-- leverage: 5/10
-- risk: 5/10
-- confidence: 70%
-- decay: fresh
-- areas: security, dependencies
-- files: package.json, pnpm-lock.yaml
-- evidence: PR 627 audit job 2026-12-01: check-audit-exceptions: FAIL GHSA-ghv9-86vm-4v8m (cross-spawn, critical); pnpm audit: vulnerable >=7.0.0 <7.1.0, patched >=7.1.0, paths via eslint@10.8.1.
-- evidence: Correction (phase 360 DRAFT review, 2026-12-01): cross-spawn is NOT dev-only. Besides the root devDependency eslint (cross-spawn ^7.0.6), it resolves through @modelcontextprotocol/sdk (cross-spawn ^7.0.5), a production dependency of the published @thomas-powers-jr/cadence-core (^1.31.0). Only the SDK's client/stdio.js uses it, and packages/core/src never imports StdioClientTransport. A fresh downstream install already resolves 7.1.x through the carets; a downstream lockfile pinned at 7.0.6 stays exposed until refreshed. The root override fixes this repository only.
-- next: cadence milestone propose
-
-GHSA-ghv9-86vm-4v8m (cross-spawn >=7.0.0 <7.1.0, critical: command injection on Windows when spawning batch files; patched 7.1.0), published 2026-12-01T02:58Z, fails scripts/check-audit-exceptions.mjs in the security workflow's audit job on every branch, main included, blocking merges (seen on PR 627). cross-spawn@7.0.6 is dev-only, via eslint (@typescript-eslint). Fix as phases 324/338 did: a major-scoped caret pnpm.overrides floor in the root package.json (cross-spawn@^7.0.0 -> ^7.1.0), a regenerated pnpm-lock.yaml and a doc test reading the committed files. The website lockfile does not contain cross-spawn.
