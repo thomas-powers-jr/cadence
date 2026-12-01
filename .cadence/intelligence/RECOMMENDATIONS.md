@@ -1960,19 +1960,3 @@ Two known shapes outside phase 348's four, reported rather than fixed (dec-20261
 - next: cadence milestone propose
 
 On the v1.76.0 release the publish step succeeded at 17:15:30 UTC, but npm did not show cadence-core 1.76.0 until 17:26:36, about 11 minutes later. The release-integrity step polls 40 times at 15s (585s) and failed at 17:25:30, so the Release run is red although all five packages, the tag and the GitHub release are present. The other four packages appeared within about a minute. Decide whether to lengthen the wait (for example 80 attempts), back off instead of flat polling, or make a propagation timeout a distinct, clearly named outcome that tells the operator to verify by hand.
-
-## rec-20261130-001 — Test typecheck burn-down, batch 3: fixtures missing the schema-defaulted AC name and verifier diffCapBytes
-
-- status: converted
-- ready: ready-for-cadence-spec
-- priority: medium
-- leverage: 5/10
-- risk: 5/10
-- confidence: 70%
-- decay: fresh
-- areas: testing, typecheck
-- files: packages/core/tsconfig.test.json
-- evidence: 2026-11-30 measurement with core's test config and no excludes: 36 files / 97 errors; 11 files whose only errors name the defaulted fields name or diffCapBytes (38 errors).
-- next: cadence milestone propose
-
-After phase 358 core's test-typecheck baseline holds 36 files (97 errors). Eleven of them fail only because fixtures typed as a schema's parsed output omit a field the schema fills by default: an acceptance criterion's name (packages/types/src/plan.ts, default '') in 6 files (25 errors) and the verifier config's diffCapBytes (packages/types/src/config.ts, default 262144) in 5 files (13 errors). Write the default value out in each fixture, as phase 358 did for supersedes/archived, then remove the 11 files from core's tsconfig.test.json exclude and the ratchet BASELINE, cap 36 -> 25.

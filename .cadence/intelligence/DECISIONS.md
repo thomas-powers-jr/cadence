@@ -1498,6 +1498,13 @@ The operator approved --allow-skill-audit-miss on 2026-11-29 via an explicit que
 
 The operator approved --allow-skill-audit-miss on 2026-11-30 via an explicit question. Host hooks do not fire in this cloud session, so no skill invocation is recorded; T1's edits came from the DRAFT reviewer's scratch prototype and were proven insertion-only on the main thread, T2-T3 were built inline, test-first, followed by a fresh-context whole-branch review (nothing blocking; its nit folded in) and a forced full pipeline (28/28 tasks, 0 cached, core 568 test files).
 
+### dec-20261201-001 — Settle phase 359 past the skill-audit miss
+
+- recommendation: rec-20261130-001
+- decided: 2026-12-01T16:47:23.370Z
+
+The operator approved settling on 2026-12-01 ('Run settle first'), after being offered settle with --allow-skill-audit-miss. Host hooks do not fire in this cloud session, so no skill invocation is recorded; T1's edits came from the DRAFT reviewer's scratch prototype and were proven insertion-only on the main thread, T2-T3 were built inline, test-first, followed by a fresh-context whole-branch review (nothing blocking; its nit folded in) and a forced full pipeline (28/28 tasks, 0 cached, core 569 test files).
+
 ## Superseded
 
 ### dec-20260730-002 — Finding identity uses an anchor-derived content hash; no fingerprint primitive is extracted from Deja
