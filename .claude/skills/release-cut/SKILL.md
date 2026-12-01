@@ -77,7 +77,8 @@ test covering them.
   the manual `Release` workflow
   (`gh workflow run Release` / `.github/workflows/release.yml`).
 - **Never `gh run rerun --failed` on the Release workflow before verifying what
-  landed** (step 6). After a full publish a re-run skips publishing; after a
+  landed** (step 6). After a full publish a re-run, once the registry cache
+  has expired, skips publishing; after a
   partial publish, wait out the registry cache (about five minutes) and confirm
   with `npm view` which packages are missing, since `pnpm -r publish` skips
   only the versions the registry already reports. The

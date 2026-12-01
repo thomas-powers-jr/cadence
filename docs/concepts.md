@@ -670,7 +670,8 @@ These run on every phase regardless of profile or tier.
 runs it at settle, guarding itself, and it skips unless `boundaryEnforcement`
 resolves to `block`, set in `.cadence/config.json` or the DRAFT's frontmatter,
 or forced once any task is recorded with `execution: 'dispatch'`. The default
-is `warn`, so most settles print `boundary-scan: skipped`.
+is `warn`, so most settles record `boundary-scan: skipped` in the SUMMARY's gate
+list (`settle run --dry-run` prints it).
 
 | Gate | What it checks | Bypass flag |
 |---|---|---|
@@ -682,8 +683,9 @@ The 14 matrix gates above (3 always-fire + 11 delta) are the profile × tier
 universe. A few **stage-scoped**,
 provider-backed review gates fire at a specific loop transition regardless of
 the active cell — they are deliberately *not* matrix cells because the stage
-itself (or the relevant tier) is the opt-in. `plan-review` (above) is one such
-gate; `spec-review` and `ui-spec-review` are the other two — the latter
+itself (or the relevant tier) is the opt-in. `plan-review` (above) is the one
+delta gate that is also stage-scoped: it sits in the strict × complex cell and
+fires only at `cadence draft approve`; `spec-review` and `ui-spec-review` are the other two — the latter
 opt-in by the UI-SPEC's own presence, not by tier or stage.
 
 | Gate | When it fires | Bypass flag |

@@ -67,6 +67,15 @@
       "execution": "inline",
       "isolation": "none",
       "hooksObserved": false
+    },
+    "T5": {
+      "status": "DONE",
+      "notes": "Doc test (AC-17) failed first, then ROADMAP and MILESTONES entries. Whole-branch review: nothing blocking; its 3 should-fix (DEMO replay steps, full-publish cache window in release.md/CLAUDE.md/skill, README CI order build->typecheck->lint->test) and 4 nits (dry-run/SUMMARY wording, 'resolves to block', plan-review as the one stage-scoped delta, hooks-load wording) applied. Forced full pipeline green twice (28/28), the second on the final tree; doc tests 88/88.",
+      "touchedFiles": [],
+      "updatedAt": "2026-12-01T18:50:39.261Z",
+      "execution": "inline",
+      "isolation": "none",
+      "hooksObserved": false
     }
   }
 }

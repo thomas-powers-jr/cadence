@@ -49,9 +49,11 @@ Workflow reruns are safe once you have checked what is already out. Verify first
 `npm view <package> version` for each public package, `git ls-remote --tags origin`
 and `gh release view v<version>`, and only act on what is actually missing.
 
-- **After a full publish**, the job's pre-publish check finds every public package
-  already on npm, skips the publish command and continues to tag/release
-  verification.
+- **After a full publish**, once the registry cache has expired (about five
+  minutes), the job's pre-publish check finds every public package already on
+  npm, skips the publish command and continues to tag/release verification.
+  Inside that window the check can still see the old version and fall through to
+  `pnpm -r publish`, which npm then refuses.
 - **After a partial publish** (some packages published, then the job failed), wait
   out the registry cache first, about five minutes (see Registry propagation
   below), and confirm with `npm view` which packages are still missing. A rerun

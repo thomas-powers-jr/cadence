@@ -212,9 +212,9 @@ Existing installs: until you re-run the installer (`cadence doctor --fix
 
 ### When installed hooks stay silent
 
-Claude Code loads the project's `.claude/settings.json`, and so the hooks above,
-only when the session starts in the repository root. A session started in a
-parent folder (or another directory) never loads them: nothing fails, the hooks
+Claude Code loads `.claude/settings.json`, and so the hooks above, from the
+directory the session starts in, so start it in the repository root. A session
+started in a parent folder (or another directory) typically never loads them: nothing fails, the hooks
 simply never fire, so edits and skill invocations go unobserved.
 
 Two signals catch it:

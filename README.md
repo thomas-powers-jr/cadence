@@ -201,7 +201,7 @@ See **[docs/README.md](./docs/README.md)** for the complete user guide:
 
 ## Continuous integration
 
-`.github/workflows/ci.yml` runs `lint → typecheck → test → build` on every PR and push to `main`, on Node 22 across Ubuntu, macOS and Windows; `typecheck` compiles each package's tests as well as its source. `main` is branch-protected and requires three checks, enforced for admins too: `ci-success` (that CI run), `security-success` (secret scan, `pnpm audit` and the lockfile-overrides check, from `.github/workflows/security.yml`) and `codeql-success` (`.github/workflows/codeql.yml`).
+`.github/workflows/ci.yml` runs `build → typecheck → lint → test` on every PR and push to `main`, on Node 22 across Ubuntu, macOS and Windows; `typecheck` compiles each package's tests as well as its source. `main` is branch-protected and requires three checks, enforced for admins too: `ci-success` (that CI run), `security-success` (secret scan, `pnpm audit` and the lockfile-overrides check, from `.github/workflows/security.yml`) and `codeql-success` (`.github/workflows/codeql.yml`).
 
 **Enforcing the gate.** A tracked hook `.githooks/pre-push` (wired via `git config core.hooksPath .githooks`) runs the full `pnpm turbo run lint typecheck test build` before any push that updates `main` and aborts on failure. Bypass deliberately with `git push --no-verify`.
 

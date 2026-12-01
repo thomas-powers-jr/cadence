@@ -130,7 +130,7 @@ settle run refused (assertion mode): AC-2's only linked test is skipped. Unskip 
 exit 1
 ```
 
-That is a third distinct refusal message to show. History: while hardening this demo in July 2026 the `.skip` dodge settled clean, because the test-span parser admitted `.skip`/`.todo`/`.failing` openers as asserting spans; phase 169 made skipped spans non-qualifying, with this message. The beat is not in `run-demo.sh`; swap `test(` for `test.skip(` on the AC-2 test in `files/prorate.test.honest.mjs` after Beat 1 to replay it.
+That is a third distinct refusal message to show. History: while hardening this demo in July 2026 the `.skip` dodge settled clean, because the test-span parser admitted `.skip`/`.todo`/`.failing` openers as asserting spans; phase 169 made skipped spans non-qualifying, with this message. The beat is not in `run-demo.sh`. To replay it, after Beat 1 change `test(` to `test.skip(` on the AC-2 test in the demo repo's `tests/prorate.test.mjs`, then run `cadence done T1`, `cadence done T2`, `git add -A` and `cadence settle run --auto`.
 
 ---
 

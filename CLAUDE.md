@@ -543,15 +543,16 @@ the rule that prevents it — with the enforcement layer where one exists.
   only consumes them.
 - **The Release Re-Run.** `gh run rerun --failed` on the `Release` workflow
   after a red or ambiguous run, before checking what already went out. →
-  First verify reality independently — `npm view` all five packages, `git
-  ls-remote --tags`, `gh release view` — and only act on what is actually
-  missing. A re-run after a full publish skips publishing. After a
-  partial publish, wait out the registry cache (about five minutes;
-  `docs/release.md`, Registry propagation) and confirm with `npm view` which
-  packages are missing: `pnpm -r publish` (pinned pnpm 9.12.0) skips versions
-  the registry already reports, but inside the cache window it can retry a
-  live version and fail. Since phase 323 the release-integrity step waits out registry
-  propagation itself (about 10 minutes of polling), so a red there deserves
+  First verify reality independently — `npm view` all five packages,
+  `git ls-remote --tags`, `gh release view` — and only act on what is
+  actually missing. A re-run after a full publish, once the registry cache
+  has expired, skips publishing. After a partial publish, wait out the
+  registry cache (about five minutes; `docs/release.md`, Registry
+  propagation) and confirm with `npm view` which packages are missing:
+  `pnpm -r publish` (pinned pnpm 9.12.0) skips versions the registry already
+  reports, but inside the cache window it can retry a live version and fail.
+  Since phase 323 the release-integrity step waits out registry propagation
+  itself (about 10 minutes of polling), so a red there deserves
   investigation rather than a shrug.
 - **The Auto-Renumber.** Resolving a phase-number collision by silently
   picking a new number. → The guard's contract is refuse + suggest
