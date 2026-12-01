@@ -2044,6 +2044,15 @@
       "status": "active",
       "decidedAt": "2026-12-01T16:47:23.370Z",
       "supersedes": []
+    },
+    {
+      "id": "dec-20261201-003",
+      "recommendationId": "rec-20261201-002",
+      "title": "Settle phase 361 with the skill-audit bypass",
+      "rationale": "Operator approved --allow-skill-audit-miss on 2026-12-01 via an explicit question. Host hooks do not fire in this cloud session, so the phase-build skill invocation cannot be recorded; forced full pipeline green twice (28/28) and an independent whole-branch review found nothing blocking (7 fixes applied).",
+      "status": "active",
+      "decidedAt": "2026-12-01T18:53:11.882Z",
+      "supersedes": []
     }
   ]
 }

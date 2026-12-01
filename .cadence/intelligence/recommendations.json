@@ -405,31 +405,6 @@
       "updatedAt": "2026-07-26T01:59:31.156Z"
     },
     {
-      "id": "rec-20260726-006",
-      "title": "boundary-scan is absent from docs/concepts.md's gate-universe matrix (14-gate table, stage-scoped gates section)",
-      "summary": "boundary-scan shipped in Phase 156 but was never given a full 'when it fires / what it checks' row anywhere in docs/concepts.md's main gate-universe listing (the '14 gates: 3 always-fire + 11 delta' tables) or the 'Stage-scoped gates' section -- it only appears in the sealed-gate/bypass-summary material phase 226 fixed. Discovered during phase 226's whole-branch review; explicitly out of that phase's scope (its ACs covered gates.sealed discussion only, not the full gate-universe matrix).",
-      "source": "manual",
-      "status": "candidate",
-      "readiness": "needs-evidence",
-      "priority": "low",
-      "leverageScore": 5,
-      "riskScore": 5,
-      "confidence": 0.4,
-      "decayState": "fresh",
-      "affectedAreas": [
-        "docs"
-      ],
-      "affectedFiles": [
-        "docs/concepts.md"
-      ],
-      "suggestedBackendAction": "cadence milestone propose",
-      "evidenceIds": [],
-      "assumptionIds": [],
-      "decisionIds": [],
-      "createdAt": "2026-07-26T21:37:14.232Z",
-      "updatedAt": "2026-07-26T21:37:14.232Z"
-    },
-    {
       "id": "rec-20260727-008",
       "title": "Invariant promotion from RetroRollup.findingCategories.recurring",
       "summary": "RetroRollupZ.findingCategories already defines 'recurring' as seen in 2+ distinct phases -- the frequency-analysis input layer for invariant promotion is built. Consume it to split recurring-unanchored (invariant candidate) from recurring-anchored (spec-quality/codebase-hostility signal) into different dispositions. Promotion stays explicit, never automatic.",
@@ -1067,36 +1042,6 @@
       "decisionIds": [],
       "createdAt": "2026-08-09T17:32:15.411Z",
       "updatedAt": "2026-08-09T17:32:15.411Z"
-    },
-    {
-      "id": "rec-20260809-004",
-      "title": "README.md / packages/core/README.md still claim cadence init --demo is zero-prompt",
-      "summary": "Phase 265 made cadence init present the verifier-provider choice explicitly (a real prompt) whenever a prompter is available (TTY or CADENCE_PROMPTER_SCRIPT) and no --verifier-provider/--activate/--full flag settles it. docs/reference/commands.md was corrected in phase 265 T5, but README.md:123 and packages/core/README.md:45 both still show 'cadence init --demo # zero prompts: name + gate profile are derived' as an example comment -- true for name/gate-profile specifically but now potentially misleading for the whole invocation under a TTY. Low priority, cosmetic; found while reviewing phase 265's T5 (docs task) which correctly scoped its own fix to commands.md but flagged these two files as out of its declared boundary.",
-      "source": "manual",
-      "status": "candidate",
-      "readiness": "ready-for-cadence-spec",
-      "priority": "low",
-      "leverageScore": 5,
-      "riskScore": 5,
-      "confidence": 0.7,
-      "decayState": "fresh",
-      "affectedAreas": [
-        "docs"
-      ],
-      "affectedFiles": [
-        "packages/core/README.md"
-      ],
-      "suggestedBackendAction": "cadence milestone propose",
-      "evidenceIds": [
-        "ev-20260809-005"
-      ],
-      "assumptionIds": [],
-      "decisionIds": [
-        "dec-20261030-052"
-      ],
-      "scoutId": "scout-20260809-phase265-docs",
-      "createdAt": "2026-08-09T18:58:15.218Z",
-      "updatedAt": "2026-10-30T19:33:37.352Z"
     },
     {
       "id": "rec-20260809-005",
@@ -3534,45 +3479,6 @@
       "decisionIds": [],
       "createdAt": "2026-11-22T17:31:29.830Z",
       "updatedAt": "2026-11-22T17:31:29.830Z"
-    },
-    {
-      "id": "rec-20261201-002",
-      "title": "Docs sync: correct false statements and fill guide gaps from phases 349-360",
-      "summary": "A 2026-12-01 audit of README.md and docs/ found statements contradicted by code: README's CI section (Ubuntu only, one required check), MCP tool counts of 10 and 18 where the code registers 22, DEMO.md's '.skip dodge is NOT caught' (phase 169 fixed it), AGENTS.md's nonexistent docs/adr/, two pending changesets describing gaps phases 352 and 354 closed, CLAUDE.md's claim that a Release re-run after a partial publish fails (pnpm 9.12 -r publish skips published packages), and the '14 gates' count where GateZ has 15. Plus guide gaps: --allow-boundary-scan-failure missing from commands.md, cli.md's deprecated --profile, claude-code.md silent on hooks not firing from a parent folder, a thin CONTRIBUTING.md and an incomplete docs index.",
-      "source": "manual",
-      "status": "converted",
-      "readiness": "ready-for-cadence-spec",
-      "priority": "medium",
-      "leverageScore": 5,
-      "riskScore": 5,
-      "confidence": 0.7,
-      "decayState": "fresh",
-      "affectedAreas": [
-        "docs"
-      ],
-      "affectedFiles": [
-        "README.md",
-        "AGENTS.md",
-        "CONTRIBUTING.md",
-        "CLAUDE.md",
-        "docs/README.md",
-        "docs/DEMO.md",
-        "docs/concepts.md",
-        "docs/cli.md",
-        "docs/quickstart.md",
-        "docs/release.md",
-        "docs/claude-code.md",
-        "docs/reference/commands.md"
-      ],
-      "suggestedBackendAction": "cadence milestone propose",
-      "evidenceIds": [
-        "ev-20261201-003"
-      ],
-      "assumptionIds": [],
-      "decisionIds": [],
-      "convertedToPhaseId": "361-docs-sync-correct-false-statements-and-fill-guide-gaps",
-      "createdAt": "2026-12-01T18:09:24.069Z",
-      "updatedAt": "2026-12-01T18:09:26.902Z"
     },
     {
       "id": "rec-20261201-003",
@@ -13319,6 +13225,111 @@
       "archiveReason": "shipped",
       "createdAt": "2026-11-30T23:48:23.174Z",
       "updatedAt": "2026-12-01T16:47:36.443Z"
+    },
+    {
+      "id": "rec-20261201-002",
+      "title": "Docs sync: correct false statements and fill guide gaps from phases 349-360",
+      "summary": "A 2026-12-01 audit of README.md and docs/ found statements contradicted by code: README's CI section (Ubuntu only, one required check), MCP tool counts of 10 and 18 where the code registers 22, DEMO.md's '.skip dodge is NOT caught' (phase 169 fixed it), AGENTS.md's nonexistent docs/adr/, two pending changesets describing gaps phases 352 and 354 closed, CLAUDE.md's claim that a Release re-run after a partial publish fails (pnpm 9.12 -r publish skips published packages), and the '14 gates' count where GateZ has 15. Plus guide gaps: --allow-boundary-scan-failure missing from commands.md, cli.md's deprecated --profile, claude-code.md silent on hooks not firing from a parent folder, a thin CONTRIBUTING.md and an incomplete docs index.",
+      "source": "manual",
+      "status": "shipped",
+      "readiness": "ready-for-cadence-spec",
+      "priority": "medium",
+      "leverageScore": 5,
+      "riskScore": 5,
+      "confidence": 0.7,
+      "decayState": "fresh",
+      "affectedAreas": [
+        "docs"
+      ],
+      "affectedFiles": [
+        "README.md",
+        "AGENTS.md",
+        "CONTRIBUTING.md",
+        "CLAUDE.md",
+        "docs/README.md",
+        "docs/DEMO.md",
+        "docs/concepts.md",
+        "docs/cli.md",
+        "docs/quickstart.md",
+        "docs/release.md",
+        "docs/claude-code.md",
+        "docs/reference/commands.md"
+      ],
+      "suggestedBackendAction": "cadence milestone propose",
+      "evidenceIds": [
+        "ev-20261201-003"
+      ],
+      "assumptionIds": [],
+      "decisionIds": [
+        "dec-20261201-003"
+      ],
+      "convertedToPhaseId": "361-docs-sync-correct-false-statements-and-fill-guide-gaps",
+      "shippedRef": "phase 361 (PR #629): docs sync, 17 ACs",
+      "archivedAt": "2026-12-01T18:53:20.327Z",
+      "archiveReason": "shipped",
+      "createdAt": "2026-12-01T18:09:24.069Z",
+      "updatedAt": "2026-12-01T18:53:20.327Z"
+    },
+    {
+      "id": "rec-20260809-004",
+      "title": "README.md / packages/core/README.md still claim cadence init --demo is zero-prompt",
+      "summary": "Phase 265 made cadence init present the verifier-provider choice explicitly (a real prompt) whenever a prompter is available (TTY or CADENCE_PROMPTER_SCRIPT) and no --verifier-provider/--activate/--full flag settles it. docs/reference/commands.md was corrected in phase 265 T5, but README.md:123 and packages/core/README.md:45 both still show 'cadence init --demo # zero prompts: name + gate profile are derived' as an example comment -- true for name/gate-profile specifically but now potentially misleading for the whole invocation under a TTY. Low priority, cosmetic; found while reviewing phase 265's T5 (docs task) which correctly scoped its own fix to commands.md but flagged these two files as out of its declared boundary.",
+      "source": "manual",
+      "status": "shipped",
+      "readiness": "ready-for-cadence-spec",
+      "priority": "low",
+      "leverageScore": 5,
+      "riskScore": 5,
+      "confidence": 0.7,
+      "decayState": "fresh",
+      "affectedAreas": [
+        "docs"
+      ],
+      "affectedFiles": [
+        "packages/core/README.md"
+      ],
+      "suggestedBackendAction": "cadence milestone propose",
+      "evidenceIds": [
+        "ev-20260809-005"
+      ],
+      "assumptionIds": [],
+      "decisionIds": [
+        "dec-20261030-052"
+      ],
+      "shippedRef": "phase 361 (PR #629): both READMEs drop 'zero prompts' from the init --demo comment (AC-2)",
+      "scoutId": "scout-20260809-phase265-docs",
+      "archivedAt": "2026-12-01T18:53:20.652Z",
+      "archiveReason": "shipped",
+      "createdAt": "2026-08-09T18:58:15.218Z",
+      "updatedAt": "2026-12-01T18:53:20.652Z"
+    },
+    {
+      "id": "rec-20260726-006",
+      "title": "boundary-scan is absent from docs/concepts.md's gate-universe matrix (14-gate table, stage-scoped gates section)",
+      "summary": "boundary-scan shipped in Phase 156 but was never given a full 'when it fires / what it checks' row anywhere in docs/concepts.md's main gate-universe listing (the '14 gates: 3 always-fire + 11 delta' tables) or the 'Stage-scoped gates' section -- it only appears in the sealed-gate/bypass-summary material phase 226 fixed. Discovered during phase 226's whole-branch review; explicitly out of that phase's scope (its ACs covered gates.sealed discussion only, not the full gate-universe matrix).",
+      "source": "manual",
+      "status": "shipped",
+      "readiness": "needs-evidence",
+      "priority": "low",
+      "leverageScore": 5,
+      "riskScore": 5,
+      "confidence": 0.4,
+      "decayState": "fresh",
+      "affectedAreas": [
+        "docs"
+      ],
+      "affectedFiles": [
+        "docs/concepts.md"
+      ],
+      "suggestedBackendAction": "cadence milestone propose",
+      "evidenceIds": [],
+      "assumptionIds": [],
+      "decisionIds": [],
+      "createdAt": "2026-07-26T21:37:14.232Z",
+      "updatedAt": "2026-12-01T18:53:21.083Z",
+      "shippedRef": "phase 361 (PR #629): concepts.md 'Settle-time boundary scan (outside the matrix)' section and the 15-gate total (AC-8, AC-10)",
+      "archivedAt": "2026-12-01T18:53:21.083Z",
+      "archiveReason": "shipped"
     }
   ]
 }

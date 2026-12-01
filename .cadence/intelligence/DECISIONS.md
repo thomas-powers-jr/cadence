@@ -1512,6 +1512,13 @@ Cloud session runs without host hooks, so the phase-build skill invocation canno
 
 The operator approved settling on 2026-12-01 ('Run settle first'), after being offered settle with --allow-skill-audit-miss. Host hooks do not fire in this cloud session, so no skill invocation is recorded; T1's edits came from the DRAFT reviewer's scratch prototype and were proven insertion-only on the main thread, T2-T3 were built inline, test-first, followed by a fresh-context whole-branch review (nothing blocking; its nit folded in) and a forced full pipeline (28/28 tasks, 0 cached, core 569 test files).
 
+### dec-20261201-003 — Settle phase 361 with the skill-audit bypass
+
+- recommendation: rec-20261201-002
+- decided: 2026-12-01T18:53:11.882Z
+
+Operator approved --allow-skill-audit-miss on 2026-12-01 via an explicit question. Host hooks do not fire in this cloud session, so the phase-build skill invocation cannot be recorded; forced full pipeline green twice (28/28) and an independent whole-branch review found nothing blocking (7 fixes applied).
+
 ## Superseded
 
 ### dec-20260730-002 — Finding identity uses an anchor-derived content hash; no fingerprint primitive is extracted from Deja
