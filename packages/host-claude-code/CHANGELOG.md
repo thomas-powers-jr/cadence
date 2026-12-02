@@ -1,5 +1,22 @@
 # @thomas-powers-jr/cadence-host-claude-code
 
+## 1.77.0
+
+### Patch Changes
+
+- Updated dependencies [41792b5]
+- Updated dependencies [ed1489d]
+- Updated dependencies [1ea7320]
+- Updated dependencies [b82ef6c]
+- Updated dependencies [cf82a1f]
+- Updated dependencies [93f678e]
+- Updated dependencies [bfb0366]
+- Updated dependencies [d9641c4]
+- Updated dependencies [5c42c6f]
+  - @thomas-powers-jr/cadence-core@1.77.0
+  - @thomas-powers-jr/cadence-types@1.77.0
+  - @thomas-powers-jr/cadence-host-toolkit@1.77.0
+
 ## 1.76.0
 
 ### Patch Changes

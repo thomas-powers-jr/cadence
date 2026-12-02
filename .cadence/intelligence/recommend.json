@@ -1,53 +1,7 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-01T21:48:36.032Z",
+  "generatedAt": "2026-12-02T17:30:12.968Z",
   "ranked": [
-    {
-      "id": "rec-20260917-006",
-      "title": "skillAudit.required proves a skill was invoked SOMETIME in this checkout, not during the phase being settled — state.skillAudit.invoked is deduped, append-only and never reset",
-      "raw": 25.7,
-      "score": 73,
-      "status": "candidate",
-      "readiness": "ready-for-cadence-spec",
-      "priority": "high",
-      "decayState": "fresh",
-      "terms": [
-        {
-          "label": "lev 5",
-          "value": 5
-        },
-        {
-          "label": "conf 0.70",
-          "value": 4.2
-        },
-        {
-          "label": "risk 5",
-          "value": -2.5
-        },
-        {
-          "label": "status candidate",
-          "value": 0
-        },
-        {
-          "label": "ready ready-for-cadence-spec",
-          "value": 10
-        },
-        {
-          "label": "decay fresh",
-          "value": 4
-        },
-        {
-          "label": "prio high",
-          "value": 5
-        },
-        {
-          "label": "friction 0",
-          "value": 0
-        }
-      ],
-      "suggestedBackendAction": "cadence milestone propose",
-      "scoutId": "scout-20260917-expansion-1"
-    },
     {
       "id": "rec-20261030-001",
       "title": "--json output for the mutating loop commands (draft new/set-*/add-*/check/approve, build task, settle run, spec approve)",
@@ -324,52 +278,6 @@
     {
       "id": "rec-20260917-005",
       "title": "Bypass audit-trail residuals after phase 311: --allow-stale-draft and --allow-open-tasks still record nowhere, and the split gateBypasses[]/gates[].skipReason trail is undecided",
-      "raw": 22.7,
-      "score": 68,
-      "status": "candidate",
-      "readiness": "ready-for-cadence-spec",
-      "priority": "medium",
-      "decayState": "fresh",
-      "terms": [
-        {
-          "label": "lev 5",
-          "value": 5
-        },
-        {
-          "label": "conf 0.70",
-          "value": 4.2
-        },
-        {
-          "label": "risk 5",
-          "value": -2.5
-        },
-        {
-          "label": "status candidate",
-          "value": 0
-        },
-        {
-          "label": "ready ready-for-cadence-spec",
-          "value": 10
-        },
-        {
-          "label": "decay fresh",
-          "value": 4
-        },
-        {
-          "label": "prio medium",
-          "value": 2
-        },
-        {
-          "label": "friction 0",
-          "value": 0
-        }
-      ],
-      "suggestedBackendAction": "cadence milestone propose",
-      "scoutId": "scout-20260917-expansion-1"
-    },
-    {
-      "id": "rec-20260917-008",
-      "title": "docs/reference/config.md overclaims skill-audit: says it enforces skills were invoked 'during a phase', which the checkout-scoped invoked list does not support",
       "raw": 22.7,
       "score": 68,
       "status": "candidate",
@@ -4434,8 +4342,8 @@
     "primary": "cadence spec new"
   },
   "totals": {
-    "total": 120,
-    "ranked": 94,
+    "total": 118,
+    "ranked": 92,
     "parked": 26,
     "needsAttention": 0,
     "excluded": 0

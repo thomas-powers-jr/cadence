@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readChangesetOrConsumed } from '../support/changeset-evidence.js';
 
 // Phase 354 (354-01, T3): the unanchored-capture caveat is gone from the
 // docs, a patch changeset ships the fix, and the records name the phase.
@@ -21,10 +22,9 @@ describe('AC clause capture docs (phase 354)', () => {
   });
 
   it('354-01/AC-6: the changeset bumps core by patch', () => {
-    const rel = '.changeset/ac-clause-capture.md';
-    expect(existsSync(join(REPO_ROOT, rel))).toBe(true);
-    const front = /^---\n([\s\S]*?)\n---/.exec(read(rel))?.[1] ?? '';
-    expect(front.trim()).toBe('"@thomas-powers-jr/cadence-core": patch');
+    // Release-proof (v1.77.0): reads the changeset, or its consumed CHANGELOG entries.
+    const view = readChangesetOrConsumed(REPO_ROOT, '.changeset/ac-clause-capture.md', 'phase 354; rec-20261124-001');
+    expect(view.frontmatter).toStrictEqual(['"@thomas-powers-jr/cadence-core": patch']);
   });
 
   it('354-01/AC-7: ROADMAP and MILESTONES record phase 354', () => {

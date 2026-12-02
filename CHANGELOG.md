@@ -4,6 +4,35 @@ All notable changes to this project are documented in this file. Format follows 
 
 ## [Unreleased]
 
+## [1.77.0] - 2026-12-02
+
+> Published to npm via the `Release` workflow (provenance), tag `v1.77.0`. Per-package bumps managed by changesets, lockstep across all five published packages.
+
+### Added
+
+- **Skill-audit is scoped to the slice being settled.** The skill-invoke host hook now stamps each invocation's time into a new optional `state.skillAudit.lastInvokedAt` map, and `settle run` counts a required skill as invoked only when it ran at or after the active draft's open time (its `openDrafts` entry's `since`). Before, `skillAudit.invoked` was append-only and never reset, so one invocation in a long-lived checkout satisfied every later slice. A missing skill's refusal, `--dry-run` reason and bypass reason now say why, e.g. `phase-build (last invoked <time>, before this slice opened at <open time>)` or `(no invocation time recorded)`. With no usable open time, settle counts the whole history and prints a stderr notice. `SUMMARY.json`'s `skillAudit.invoked` records the slice's list; the stamps never reach a SUMMARY. A repeat invocation is stamped without bumping `revision`, so a Skill call during a long settle cannot break settle's final commit. (Phase `362`, rec-20260917-006, #630.)
+- **Skill-audit names unobserved host hooks.** The hook dispatcher stamps the new optional `session.lastHookEventAt`; `cadence build task` records `hooksObserved: false` on a task recorded while no hook was live, and a skill-audit miss then adds `; host hooks were not observed when task(s) <ids> were recorded…`. A new `host-hooks-liveness` doctor check warns during BUILD when installed hooks have not fired. (Phase `349`, rec-20261117-001, #616.)
+- **boundary-scan bypasses are recorded.** A `--allow-boundary-scan-failure` or `--force` bypass emits an error-severity `boundary-scan-bypassed` anomaly per cause and a `boundary-scan` entry in `SUMMARY.gateBypasses`, which caps `assurance.overall` at `mixed`. (Phase `352`, rec-20261125-002, #619.)
+- **Bounded ACs.** `cadence draft check` warns `UNBOUNDED_AC_THEN` for an AC whose Then-text uses `any`, `every`, `each`, `same` or `unchanged` before its first `Not covered:` line; `draft approve` shows it as a `coherence-warn` anomaly. A warning, never a block. The bugfix, feature and refactor templates produce no such warning. (Phase `350`, rec-20261121-005, #617.)
+
+### Fixed
+
+- **boundary-scan names its diff base** instead of falling back to the local integration ref in silence, and refuses (naming a shallow clone and `git fetch --unshallow origin`) when `origin/<ref>` resolves but its merge-base cannot be computed. (Phase `351`, rec-20261125-001, #618.)
+- **`build task` names an upstream-failed diff base** rather than printing `git unavailable`. (Phase `355`, rec-20261125-003, #623.)
+- **AC clause capture skips the heading**: a capitalised `Then ` or `When ` in an `### AC-N:` heading or earlier clause no longer starts that clause early. (Phase `354`, rec-20261124-001, #622.)
+- **MCP tool results keep stderr notices** as a second text item when a tool also wrote stdout. (Phase `356`, rec-20260822-002, #624.)
+- **`cadence explain gates` and the `cadence explain` index give the gate total as 15** (3 always-fire, 11 delta, and `boundary-scan` outside the matrix), and the `--allow-boundary-scan-failure` help text names the merge-base refusal, the `gateBypasses` record and the `mixed` cap. (Phase `361`, rec-20261201-002, #629.)
+
+### Internal
+
+- Test files are type-checked: every package's `typecheck` also compiles its tests, with a shrink-only ratchet on core's baseline (phase `353`, #621), burned down from 62 files to 25 (phases `357`–`359`, #625–#627).
+- A root `pnpm.overrides` floor clears the critical `cross-spawn` advisory GHSA-ghv9-86vm-4v8m in this repository's lockfile (phase `360`, #628). A fresh install of `cadence-core` already resolves `cross-spawn` 7.1.x through the MCP SDK's caret; refresh a lockfile pinned at 7.0.6.
+- Docs sync: README, the guides, AGENTS.md, CONTRIBUTING.md and CLAUDE.md corrected against the code; three more guides published on the docs site (phase `361`, #629).
+
+### Upgrade notes
+
+- **Required skills must be invoked again inside an open slice.** Invocations recorded before 1.77.0 carry no time and count as missing (`no invocation time recorded`); a skill run only while authoring the slice's SPEC does not count either. When moving state between PCs with `cadence state save`/`load`, run 1.77.0 or later on both, since an older release drops the stamps.
+
 ## [1.76.0] - 2026-11-22
 
 > Published to npm via the `Release` workflow (provenance), tag `v1.76.0`. Per-package bumps managed by changesets, lockstep across all five published packages.

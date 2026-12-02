@@ -146,3 +146,45 @@ export function synthesizeConsumedChangeset(
   }
   return { frontmatter, body: bodies.join('\n\n'), matchCount: frontmatter.length };
 }
+
+/** The five published package directories under `packages/`. */
+const PUBLISHED_PACKAGE_DIRS = ['core', 'types', 'host-claude-code', 'host-codex', 'host-toolkit'] as const;
+
+export interface ChangesetView {
+  /** One `"<packageName>": <changeType>` line per package, as the file's frontmatter has them. */
+  frontmatter: string[];
+  /** The changeset's text after its frontmatter, or the consumed entries' text. */
+  body: string;
+  /** Where it came from: the changeset file, or the released CHANGELOGs. */
+  source: 'changeset' | 'changelog';
+}
+
+/**
+ * Release-proof read of one changeset (v1.77.0 cut). When `.changeset/<slug>.md`
+ * still exists, returns its frontmatter lines and body. After `changeset
+ * version` has consumed it, rebuilds the same view from the published
+ * packages' CHANGELOG.md entries that contain `discriminator`, through
+ * {@link synthesizeConsumedChangeset}. A doc test asserting a changeset's
+ * bump type or wording uses this so the assertion survives the release cut
+ * unchanged; with no match, `frontmatter` is empty, so it fails rather than
+ * passing vacuously.
+ */
+export function readChangesetOrConsumed(repoRoot: string, changesetRel: string, discriminator: string): ChangesetView {
+  const path = `${repoRoot}/${changesetRel}`;
+  if (existsSync(path)) {
+    const text = readFileSync(path, 'utf8');
+    const m = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/.exec(text);
+    const frontmatter = (m?.[1] ?? '')
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter((l) => l !== '');
+    return { frontmatter, body: m?.[2] ?? '', source: 'changeset' };
+  }
+  const changelogs = PUBLISHED_PACKAGE_DIRS.map((dir) => {
+    const pkgDir = `${repoRoot}/packages/${dir}`;
+    const manifest = JSON.parse(readFileSync(`${pkgDir}/package.json`, 'utf8')) as { name: string };
+    return { packageName: manifest.name, text: readFileSync(`${pkgDir}/CHANGELOG.md`, 'utf8') };
+  });
+  const s = synthesizeConsumedChangeset(changelogs, discriminator);
+  return { frontmatter: s.frontmatter, body: s.body, source: 'changelog' };
+}

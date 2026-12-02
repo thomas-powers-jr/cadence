@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { TOOLS } from '../../src/mcp/tools.js';
+import { readChangesetOrConsumed } from '../support/changeset-evidence.js';
 
 // Phase 361 (361-01, T2): statements the code contradicted, corrected.
 
@@ -67,8 +68,13 @@ describe('phase 361: false statements', () => {
   });
 
   it('361-01/AC-6: the two pending changesets no longer describe closed gaps', () => {
-    expect(read('.changeset/boundary-scan-diff-base.md')).not.toContain('still not recorded');
-    expect(read('.changeset/bounded-ac-then.md')).not.toContain('still unanchored');
+    // Release-proof (v1.77.0): reads the changeset, or its consumed CHANGELOG entries.
+    const diffBase = readChangesetOrConsumed(REPO_ROOT, '.changeset/boundary-scan-diff-base.md', 'phase 351; rec-20261125-001');
+    const bounded = readChangesetOrConsumed(REPO_ROOT, '.changeset/bounded-ac-then.md', 'phase 350; rec-20261121-005');
+    expect(diffBase.frontmatter).not.toStrictEqual([]);
+    expect(bounded.frontmatter).not.toStrictEqual([]);
+    expect(diffBase.body).not.toContain('still not recorded');
+    expect(bounded.body).not.toContain('still unanchored');
   });
 
   it('361-01/AC-7: the Release re-run rule says verify first, then re-run', () => {

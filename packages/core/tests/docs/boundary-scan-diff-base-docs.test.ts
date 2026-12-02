@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readChangesetOrConsumed } from '../support/changeset-evidence.js';
 
 // packages/core/tests/docs → repo root is four levels up.
 const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../../..');
@@ -61,9 +62,9 @@ describe('phase 351 — boundary-scan diff base docs, changeset and records', ()
   });
 
   it('351-01/AC-4: the boundary-scan-diff-base changeset bumps cadence-core by patch', () => {
-    const rel = '.changeset/boundary-scan-diff-base.md';
-    expect(existsSync(join(REPO_ROOT, rel))).toBe(true);
-    expect(read(rel)).toMatch(/^---\r?\n"@thomas-powers-jr\/cadence-core": patch\r?\n---\r?\n/);
+    // Release-proof (v1.77.0): reads the changeset, or its consumed CHANGELOG entries.
+    const view = readChangesetOrConsumed(REPO_ROOT, '.changeset/boundary-scan-diff-base.md', 'phase 351; rec-20261125-001');
+    expect(view.frontmatter).toStrictEqual(['"@thomas-powers-jr/cadence-core": patch']);
   });
 
   it('351-01/AC-4: ROADMAP has a Phase 351 entry and MILESTONES a Phase 351 bullet', () => {
