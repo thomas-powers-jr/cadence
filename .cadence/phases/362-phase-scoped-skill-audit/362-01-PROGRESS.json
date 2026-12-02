@@ -1,0 +1,35 @@
+{
+  "draftId": "362-01",
+  "tasks": {
+    "T1": {
+      "status": "DONE",
+      "notes": "Tests first (AC-1/2/3 and AC-13's parse test failed; AC-13's no-key round-trip passed before and after, pinning the no-default rule). Added optional skillAudit.lastInvokedAt (no default) to CadenceStateZ; pure applySkillInvokeAt (re-stamp keeps key position, evicts smallest Date.parse, unparseable first, never the skill just stamped); handleSkillInvoke takes the dispatcher's now and stamps every invocation while invoked keeps its dedup/cap; dispatcher passes this.now. tests/hooks 18 files/140 tests + types 431 green.",
+      "touchedFiles": [
+        "packages/core/src/hooks/dispatcher.ts",
+        "packages/core/src/hooks/handlers.ts",
+        "packages/types/src/state.ts",
+        "packages/core/tests/hooks/skill-invoke-stamp.test.ts",
+        "packages/core/tests/state-skill-audit-stamps-schema.test.ts"
+      ],
+      "updatedAt": "2026-12-02T15:59:33.368Z",
+      "execution": "inline",
+      "isolation": "none",
+      "hooksObserved": false
+    },
+    "T2": {
+      "status": "DONE",
+      "notes": "Tests first: skill-audit-window.test.ts (AC-4..11, plus AC-12's sliceInvokedSkills unit and the bypass reason) — 7 failed, 4 pinned behaviours already passed (in-window pass, namespace match, silent when nothing required). Added pure sliceOpenTime (defensive, finite Date.parse), skillsInvokedSince, sliceInvokedSkills; runSkillAuditCheck windows missing against the slice list, reason-bearing list in refusal line/dry-run reason/bypass reason, 349 suffix after it, emitted missing stays bare names, fallback notice only when something required + config + telemetry on. settle builds both SUMMARY skillAudit objects via summarySkillAudit (required, slice invoked, provenance when set). hooks-unobserved fixture given an open draft (text unchanged). AC-12 settle test written after the settle change; proven failing against HEAD's settle.ts ([old-skill, phase-build]) then passing. 50 files/535 tests.",
+      "touchedFiles": [
+        "packages/core/src/checks/skill-audit.ts",
+        "packages/core/src/services/settle.ts",
+        "packages/core/tests/checks/skill-audit-hooks-unobserved.test.ts",
+        "packages/core/tests/checks/skill-audit-window.test.ts",
+        "packages/core/tests/cli/settle-skill-audit-window.test.ts"
+      ],
+      "updatedAt": "2026-12-02T16:01:43.339Z",
+      "execution": "inline",
+      "isolation": "none",
+      "hooksObserved": false
+    }
+  }
+}

@@ -1,6 +1,60 @@
+import type { CadenceState } from '@thomas-powers-jr/cadence-types';
 import type { SettleContext } from '../gates/types.js';
 import type { ResolvedPack } from '../packs/resolve.js';
-import { missingSkills } from '../verify/skill-match.js';
+import { missingSkills, satisfies } from '../verify/skill-match.js';
+
+/** The state fields the slice window reads. Hand-built test contexts may omit
+ *  `openDrafts`/`activeDraft`, so every read is defensive. */
+type WindowState = Pick<CadenceState, 'skillAudit'> &
+  Partial<Pick<CadenceState, 'openDrafts' | 'activeDraft'>>;
+
+/**
+ * Phase 362 (362-01, T2): the slice's open time, the active draft's
+ * `openDrafts[].since` (written by `draft new` or the first `draft approve`,
+ * removed at settle), when it parses; otherwise `undefined`.
+ */
+export function sliceOpenTime(state: WindowState): string | undefined {
+  const since = state.openDrafts?.find((d) => d.id === state.activeDraft)?.since;
+  return since !== undefined && Number.isFinite(Date.parse(since)) ? since : undefined;
+}
+
+/** Phase 362: the stamped names whose stamp parses and is at or after
+ *  `openTime`, in `lastInvokedAt` key order. */
+export function skillsInvokedSince(
+  lastInvokedAt: Readonly<Record<string, string>>,
+  openTime: string,
+): string[] {
+  const openMs = Date.parse(openTime);
+  return Object.entries(lastInvokedAt)
+    .filter(([, stamp]) => {
+      const ms = Date.parse(stamp);
+      return Number.isFinite(ms) && ms >= openMs;
+    })
+    .map(([name]) => name);
+}
+
+/** Phase 362: the slice's invoked list — the windowed stamps when the active
+ *  draft has an open time, else `invoked` whole. SUMMARYs record this list. */
+export function sliceInvokedSkills(state: WindowState): string[] {
+  const open = sliceOpenTime(state);
+  return open === undefined
+    ? [...state.skillAudit.invoked]
+    : skillsInvokedSince(state.skillAudit.lastInvokedAt ?? {}, open);
+}
+
+/** Phase 362: `skill` followed by why it is missing, when there is a reason. */
+function missingWithReason(skill: string, state: WindowState, open: string | undefined): string {
+  if (open === undefined) return skill;
+  const stamps = state.skillAudit.lastInvokedAt ?? {};
+  let latest: string | undefined;
+  for (const [name, stamp] of Object.entries(stamps)) {
+    if (!satisfies(skill, [name]) || !Number.isFinite(Date.parse(stamp))) continue;
+    if (latest === undefined || Date.parse(stamp) > Date.parse(latest)) latest = stamp;
+  }
+  if (latest !== undefined) return `${skill} (last invoked ${latest}, before this slice opened at ${open})`;
+  if (satisfies(skill, state.skillAudit.invoked)) return `${skill} (no invocation time recorded)`;
+  return skill;
+}
 
 /** Where one required-skill demand came from. `pack:<id>` names the resolved
  *  pack that declared it (phase 291, Slice 2). */
@@ -130,7 +184,8 @@ export const runSkillAuditCheck = async (
   // the final `pass` return can hand settle the one fact it cannot re-derive.
   let bypassReason: string | undefined;
   if (effectiveRequired.length > 0 && config) {
-    const invoked = ctx.state.skillAudit.invoked;
+    const open = sliceOpenTime(ctx.state);
+    const invoked = sliceInvokedSkills(ctx.state);
     if (!config.telemetry.skillInvocations) {
       await ctx.emit.skillAuditMiss({
         required: effectiveRequired,
@@ -140,7 +195,13 @@ export const runSkillAuditCheck = async (
         unenforceable: true,
       });
     } else {
+      if (open === undefined) {
+        ctx.io.err(
+          "skill-audit: the active draft has no open time; counting invocations from this checkout's whole history\n",
+        );
+      }
       const missing = missingSkills(effectiveRequired, invoked);
+      const missingList = missing.map((s) => missingWithReason(s, ctx.state, open)).join(', ');
       if (missing.length > 0) {
         // Phase 349: ids in draft task order; key-absent rows count as
         // observed, and a PROGRESS row for an id not in the draft is never
@@ -162,7 +223,7 @@ export const runSkillAuditCheck = async (
         if (!bypass) {
           // Built once: printed here and returned for settle's dry run.
           const refusalLine =
-            `settle run refused: required skill(s) not invoked: ${missing.join(', ')}${suffix}. ` +
+            `settle run refused: required skill(s) not invoked: ${missingList}${suffix}. ` +
             `Invoke them, or pass --allow-skill-audit-miss to override.`;
           ctx.io.err(`${refusalLine}\n`);
           return { outcome: 'refuse', effectiveRequired, requiredWithProvenance, refusalLine };
@@ -174,7 +235,7 @@ export const runSkillAuditCheck = async (
         // shortfall became a pass. The stderr line above is kept exactly as it
         // was — the durable record supplements the loud notice, never replaces
         // it.
-        bypassReason = `required skill(s) not invoked: ${missing.join(', ')}${suffix}`;
+        bypassReason = `required skill(s) not invoked: ${missingList}${suffix}`;
       }
     }
   }

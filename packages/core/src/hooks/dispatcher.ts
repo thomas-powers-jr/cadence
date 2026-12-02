@@ -96,7 +96,7 @@ export class HookDispatcher {
       case 'subagent-start':
         return handleSubagentStart(ctx, state, config, backend);
       case 'skill-invoke':
-        return handleSkillInvoke(ctx, state, config, backend);
+        return handleSkillInvoke(ctx, state, config, backend, this.now);
     }
   }
 }

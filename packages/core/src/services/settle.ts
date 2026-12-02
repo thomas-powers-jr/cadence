@@ -50,7 +50,7 @@ import {
   type AssuranceBypassInput,
 } from '../gates/assurance-record.js';
 import { effectiveEvidenceFloor, evidenceFloorRefusalReason } from '../gates/engine.js';
-import { runSkillAuditCheck } from '../checks/skill-audit.js';
+import { runSkillAuditCheck, sliceInvokedSkills } from '../checks/skill-audit.js';
 import { checkUnresolvablePacks } from '../checks/pack-resolution.js';
 // Phase 291 (Slice 2, T2) introduced this as the ONE deliberate
 // services/ -> packs/ import. Phase 292 (Slice 3, T2) widened that bar to
@@ -94,6 +94,20 @@ import { formatCommandError } from './format-command-error.js';
 import type { CommandIO, CommandResult } from './io.js';
 import { isInteractiveRequested } from '../gates/interactive.js';
 import { renderSettleDryRunReport, type DryRunRefusal } from './settle-dry-run-report.js';
+
+/**
+ * Phase 362 (362-01, T2): the SUMMARY's `skillAudit`, built explicitly so the
+ * per-machine `lastInvokedAt` stamps never reach a SUMMARY (`SummaryZ` would
+ * strip them and `cadence summary verify` would then report the file as
+ * tampered) and `invoked` is the slice's list, the one the audit checked.
+ */
+function summarySkillAudit(state: CadenceState): Summary['skillAudit'] {
+  return {
+    required: state.skillAudit.required,
+    invoked: sliceInvokedSkills(state),
+    ...(state.skillAudit.provenance !== undefined ? { provenance: state.skillAudit.provenance } : {}),
+  };
+}
 
 export interface SettleArgs {
   ac?: string[];
@@ -1147,7 +1161,7 @@ async function writeRefusedSettleSummary(
     taskResults: buildTaskResults(draft, progress),
     decisions: [],
     deferred: [],
-    skillAudit: state.skillAudit,
+    skillAudit: summarySkillAudit(state),
     // Phase 239 (T6, AC-7): a refused settle writes a SUMMARY too, and the
     // scheme is exactly the context needed to interpret WHY a coverage gate
     // refused — so record it here as well, not only on the success path.
@@ -1850,7 +1864,7 @@ async function finalizeAndCloseSettle(
     taskResults: buildTaskResults(draft, progress),
     decisions: [],
     deferred: [],
-    skillAudit: state.skillAudit,
+    skillAudit: summarySkillAudit(state),
     ...coverageProvenance(cadenceConfig),
     ...(deepVerify ? { deepVerify } : {}),
     ...(deepVerifyMeta ? { deepVerifyMeta } : {}),
