@@ -2,21 +2,13 @@
 
 > Generated from `.cadence/intelligence/recommend.json`.
 
-Generated at: 2026-12-01T21:48:36.032Z
+Generated at: 2026-12-02T17:30:12.968Z
 
 ## Advisory
 
 - cadence spec new
 
 ## Ranked
-
-### rec-20260917-006 — skillAudit.required proves a skill was invoked SOMETIME in this checkout, not during the phase being settled — state.skillAudit.invoked is deduped, append-only and never reset
-
-- score: 73/100 (raw 25.7)
-- status: candidate · ready: ready-for-cadence-spec · priority: high · decay: fresh
-- why: lev 5 +5 · conf 0.70 +4.2 · risk 5 -2.5 · status candidate +0 · ready ready-for-cadence-spec +10 · decay fresh +4 · prio high +5 · friction 0 +0 ⇒ raw 25.7 (score 73)
-- scout: scout-20260917-expansion-1
-- next: cadence milestone propose
 
 ### rec-20261030-001 — --json output for the mutating loop commands (draft new/set-*/add-*/check/approve, build task, settle run, spec approve)
 
@@ -64,14 +56,6 @@ Generated at: 2026-12-01T21:48:36.032Z
 - next: cadence milestone propose
 
 ### rec-20260917-005 — Bypass audit-trail residuals after phase 311: --allow-stale-draft and --allow-open-tasks still record nowhere, and the split gateBypasses[]/gates[].skipReason trail is undecided
-
-- score: 68/100 (raw 22.7)
-- status: candidate · ready: ready-for-cadence-spec · priority: medium · decay: fresh
-- why: lev 5 +5 · conf 0.70 +4.2 · risk 5 -2.5 · status candidate +0 · ready ready-for-cadence-spec +10 · decay fresh +4 · prio medium +2 · friction 0 +0 ⇒ raw 22.7 (score 68)
-- scout: scout-20260917-expansion-1
-- next: cadence milestone propose
-
-### rec-20260917-008 — docs/reference/config.md overclaims skill-audit: says it enforces skills were invoked 'during a phase', which the checkout-scoped invoked list does not support
 
 - score: 68/100 (raw 22.7)
 - status: candidate · ready: ready-for-cadence-spec · priority: medium · decay: fresh
@@ -740,4 +724,4 @@ None.
 
 ## Totals
 
-- total 120 · ranked 94 · parked 26 · needs-attention 0 · excluded 0
+- total 118 · ranked 92 · parked 26 · needs-attention 0 · excluded 0
