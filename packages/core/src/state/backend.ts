@@ -81,6 +81,20 @@ export interface StateBackend {
    * `SimpleStateBackend.stampHookEvent`'s doc comment.
    */
   stampHookEvent(atIso: string): Promise<void>;
+  /**
+   * Phase 362 (362-01, T1, as built): revision-exempt stamp of a REPEAT skill
+   * invocation into `state.skillAudit.lastInvokedAt`: `update` (the hook's
+   * pure `applySkillInvokeAt` closure) maps the on-disk stamps to the new
+   * ones. Re-reads `state.json` fresh exactly like
+   * {@link StateBackend.stampHookEvent}. A Skill call can land while a long
+   * settle holds its state for a final compare-and-swap commit; bumping
+   * `revision` here would make that commit throw `StateConflictError`. Same
+   * "last write wins" trade-off and narrow non-CAS race as `stampHookEvent`.
+   * A no-op when `state.json` does not exist yet.
+   */
+  stampSkillInvocation(
+    update: (lastInvokedAt: Readonly<Record<string, string>>) => Record<string, string>,
+  ): Promise<void>;
   archive(milestone: string): Promise<void>;
   beforeBranchSwitch?(from: string, to: string): Promise<void>;
   afterBranchSwitch?(branch: string): Promise<void>;

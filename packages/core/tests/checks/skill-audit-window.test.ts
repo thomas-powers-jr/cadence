@@ -196,4 +196,14 @@ describe('skill-audit within the slice (362-01)', () => {
     );
     expect(errs.join('')).toContain('proceeding past 1 missing skill(s)');
   });
+
+  it('the telemetry-off warning still reports the whole invoked list (unchanged by phase 362)', async () => {
+    const emits: EmitArg[] = [];
+    const errs: string[] = [];
+    const c = ctx({ required: ['phase-build'], invoked: ['old-skill'], emits, errs });
+    (c.config as unknown as { telemetry: { skillInvocations: boolean } }).telemetry.skillInvocations = false;
+    await runSkillAuditCheck(c);
+    expect(emits[0]?.invoked).toStrictEqual(['old-skill']);
+    expect(emits[0]?.unenforceable).toBe(true);
+  });
 });

@@ -509,7 +509,8 @@ export function applySkillInvoke(invoked: readonly string[], skill: string, cap:
 /**
  * Phase 362 (362-01, T1): pure stamp update for `state.skillAudit.lastInvokedAt`.
  * Sets `skill`'s stamp to `at` (an existing key keeps its position, so key
- * order is first-stamp order) and, past `cap`, drops the key with the smallest
+ * order is first-stamp order, except that JavaScript lists integer-like names
+ * such as `42` first) and, past `cap`, drops the key with the smallest
  * `Date.parse` value, unparseable stamps first.
  */
 export function applySkillInvokeAt(
@@ -556,15 +557,15 @@ export async function handleSkillInvoke(
   if (!config.telemetry.skillInvocations) return { ok: true };
   const skill = (ctx.raw as { skill?: unknown } | undefined)?.skill;
   if (typeof skill !== 'string' || skill.length === 0) return { ok: true };
-  if (!state.skillAudit.invoked.includes(skill)) {
-    state.skillAudit.invoked = applySkillInvoke(state.skillAudit.invoked, skill, SKILL_AUDIT_CAP);
+  const at = now().toISOString();
+  if (state.skillAudit.invoked.includes(skill)) {
+    // A repeat only refreshes its stamp: revision-exempt, so a Skill call
+    // during a long settle never breaks settle's final compare-and-swap.
+    await backend.stampSkillInvocation((stamps) => applySkillInvokeAt(stamps, skill, at, SKILL_AUDIT_CAP));
+    return { ok: true };
   }
-  state.skillAudit.lastInvokedAt = applySkillInvokeAt(
-    state.skillAudit.lastInvokedAt ?? {},
-    skill,
-    now().toISOString(),
-    SKILL_AUDIT_CAP,
-  );
+  state.skillAudit.invoked = applySkillInvoke(state.skillAudit.invoked, skill, SKILL_AUDIT_CAP);
+  state.skillAudit.lastInvokedAt = applySkillInvokeAt(state.skillAudit.lastInvokedAt ?? {}, skill, at, SKILL_AUDIT_CAP);
   await backend.commit(state);
   return { ok: true };
 }

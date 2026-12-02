@@ -185,16 +185,18 @@ export const runSkillAuditCheck = async (
   let bypassReason: string | undefined;
   if (effectiveRequired.length > 0 && config) {
     const open = sliceOpenTime(ctx.state);
-    const invoked = sliceInvokedSkills(ctx.state);
     if (!config.telemetry.skillInvocations) {
+      // Unchanged by phase 362: no stamps are written with telemetry off, so
+      // this warning reports the whole `invoked` list as before.
       await ctx.emit.skillAuditMiss({
         required: effectiveRequired,
-        invoked,
+        invoked: ctx.state.skillAudit.invoked,
         missing: effectiveRequired,
         severity: 'warn',
         unenforceable: true,
       });
     } else {
+      const invoked = sliceInvokedSkills(ctx.state);
       if (open === undefined) {
         ctx.io.err(
           "skill-audit: the active draft has no open time; counting invocations from this checkout's whole history\n",

@@ -225,7 +225,7 @@ Two signals catch it:
   they fire.)
 - A task recorded with `cadence build task` while no hook was live is marked
   `hooksObserved: false`. Skill invocations only count toward `skill-audit` when
-  they happen during the slice (phase 362), so a skill run in an earlier session
+  they happen during the slice (phase 362), so a skill run before this slice opened
   does not cover for silent hooks now; if `skill-audit` then refuses at settle, its message
   adds that host hooks were not observed when those tasks were recorded.
 

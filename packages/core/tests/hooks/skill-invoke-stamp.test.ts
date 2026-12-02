@@ -54,6 +54,21 @@ describe('skill-invoke stamps (phase 362)', () => {
     expect(state.skillAudit.lastInvokedAt?.['phase-build']).toBe('2026-12-01T10:00:00.000Z');
   });
 
+  it('362-01/AC-2: a repeat invocation stamps without bumping revision', async () => {
+    active = await tempRepo({ initialized: true });
+    const d = new HookDispatcher(active.root, () => new Date('2026-12-01T10:00:00.000Z'));
+    await d.dispatch('skill-invoke', { cwd: active.root, event: 'skill-invoke', raw: { skill: 'phase-build' } });
+    const before = await new SimpleStateBackend(active.root).readState();
+
+    const later = new HookDispatcher(active.root, () => new Date('2026-12-01T11:00:00.000Z'));
+    await later.dispatch('skill-invoke', { cwd: active.root, event: 'skill-invoke', raw: { skill: 'phase-build' } });
+
+    const after = await new SimpleStateBackend(active.root).readState();
+    expect(after.revision).toBe(before.revision);
+    expect(after.skillAudit.invoked).toStrictEqual(['phase-build']);
+    expect(after.skillAudit.lastInvokedAt?.['phase-build']).toBe('2026-12-01T11:00:00.000Z');
+  });
+
   it('362-01/AC-3: past the cap the key with the smallest stamp is evicted', () => {
     const stamps: Record<string, string> = {};
     for (let i = 0; i < 100; i++) {
