@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readChangesetOrConsumed } from '../support/changeset-evidence.js';
 
 // packages/core/tests/docs → repo root is four levels up.
 const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../../..');
@@ -39,13 +40,10 @@ describe('phase 352 — boundary-scan bypass docs, changeset and records', () =>
   });
 
   it('352-01/AC-4: the boundary-scan-bypass-recorded changeset bumps cadence-core and cadence-types by minor', () => {
-    const rel = '.changeset/boundary-scan-bypass-recorded.md';
-    expect(existsSync(join(REPO_ROOT, rel))).toBe(true);
-    const frontmatter = /^---\r?\n([\s\S]*?)\r?\n---\r?\n/.exec(read(rel));
-    expect(frontmatter, 'changeset frontmatter block not found').not.toBeNull();
-    const block = frontmatter?.[1] ?? '';
-    expect(block).toMatch(/^"@thomas-powers-jr\/cadence-core": minor$/m);
-    expect(block).toMatch(/^"@thomas-powers-jr\/cadence-types": minor$/m);
+    // Release-proof (v1.77.0): reads the changeset, or its consumed CHANGELOG entries.
+    const view = readChangesetOrConsumed(REPO_ROOT, '.changeset/boundary-scan-bypass-recorded.md', 'phase 352; rec-20261125-002');
+    expect(view.frontmatter).toContain('"@thomas-powers-jr/cadence-core": minor');
+    expect(view.frontmatter).toContain('"@thomas-powers-jr/cadence-types": minor');
   });
 
   it('352-01/AC-4: ROADMAP has a Phase 352 entry and MILESTONES a Phase 352 bullet', () => {

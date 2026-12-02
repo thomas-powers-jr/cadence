@@ -1,11 +1,13 @@
 import { describe, it, expect } from 'vitest';
 import { mkdtemp, writeFile, rm } from 'node:fs/promises';
+import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
   changesetEvidencePresent,
   findChangelogEntries,
   synthesizeConsumedChangeset,
+  readChangesetOrConsumed,
 } from './changeset-evidence.js';
 
 describe('changesetEvidencePresent', () => {
@@ -269,5 +271,44 @@ describe('synthesizeConsumedChangeset', () => {
     );
 
     expect(result).toEqual({ frontmatter: [], body: '', matchCount: 0 });
+  });
+});
+
+describe('readChangesetOrConsumed (v1.77.0 cut)', () => {
+  const PKGS = ['core', 'types', 'host-claude-code', 'host-codex', 'host-toolkit'];
+
+  function fixtureRoot(changesetText: string | null, coreChangelog: string): string {
+    const root = mkdtempSync(join(tmpdir(), 'cs-view-'));
+    for (const dir of PKGS) {
+      mkdirSync(join(root, 'packages', dir), { recursive: true });
+      writeFileSync(join(root, 'packages', dir, 'package.json'), JSON.stringify({ name: `@x/${dir}` }));
+      writeFileSync(join(root, 'packages', dir, 'CHANGELOG.md'), dir === 'core' ? coreChangelog : '# x\n');
+    }
+    if (changesetText !== null) {
+      mkdirSync(join(root, '.changeset'), { recursive: true });
+      writeFileSync(join(root, '.changeset', 'fix.md'), changesetText);
+    }
+    return root;
+  }
+
+  it('reads the frontmatter and body from a present changeset file', () => {
+    const root = fixtureRoot('---\n"@x/core": patch\n---\n\nFix it (phase 9; rec-1).\n', '# x\n');
+    const view = readChangesetOrConsumed(root, '.changeset/fix.md', 'phase 9; rec-1');
+    expect(view.source).toBe('changeset');
+    expect(view.frontmatter).toStrictEqual(['"@x/core": patch']);
+    expect(view.body).toContain('Fix it (phase 9; rec-1).');
+  });
+
+  it('rebuilds the view from the released CHANGELOG once the file is consumed', () => {
+    const changelog = '# x\n\n## 2.0.0\n\n### Patch Changes\n\n- abc123: Fix it (phase 9; rec-1). Details.\n';
+    const view = readChangesetOrConsumed(fixtureRoot(null, changelog), '.changeset/fix.md', 'phase 9; rec-1');
+    expect(view.source).toBe('changelog');
+    expect(view.frontmatter).toStrictEqual(['"@x/core": patch']);
+    expect(view.body).toContain('Details.');
+  });
+
+  it('returns empty frontmatter when neither the file nor an entry matches', () => {
+    const view = readChangesetOrConsumed(fixtureRoot(null, '# x\n'), '.changeset/fix.md', 'phase 9; rec-1');
+    expect(view.frontmatter).toStrictEqual([]);
   });
 });

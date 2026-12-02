@@ -1,5 +1,14 @@
 # @thomas-powers-jr/cadence-host-toolkit
 
+## 1.77.0
+
+### Patch Changes
+
+- Updated dependencies [ed1489d]
+- Updated dependencies [d9641c4]
+- Updated dependencies [5c42c6f]
+  - @thomas-powers-jr/cadence-types@1.77.0
+
 ## 1.76.0
 
 ### Patch Changes

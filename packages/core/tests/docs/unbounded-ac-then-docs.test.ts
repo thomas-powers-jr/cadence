@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readChangesetOrConsumed } from '../support/changeset-evidence.js';
 
 // packages/core/tests/docs → repo root is four levels up.
 const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../../..');
@@ -41,9 +42,9 @@ describe('phase 350 — UNBOUNDED_AC_THEN reference docs, changeset and records'
   });
 
   it('350-01/AC-6: the bounded-ac-then changeset bumps cadence-core by minor', () => {
-    const rel = '.changeset/bounded-ac-then.md';
-    expect(existsSync(join(REPO_ROOT, rel))).toBe(true);
-    expect(read(rel)).toMatch(/^---\r?\n"@thomas-powers-jr\/cadence-core": minor\r?\n---\r?\n/);
+    // Release-proof (v1.77.0): reads the changeset, or its consumed CHANGELOG entries.
+    const view = readChangesetOrConsumed(REPO_ROOT, '.changeset/bounded-ac-then.md', 'phase 350; rec-20261121-005');
+    expect(view.frontmatter).toStrictEqual(['"@thomas-powers-jr/cadence-core": minor']);
   });
 
   it('350-01/AC-6: ROADMAP has a Phase 350 entry and MILESTONES a Phase 350 bullet', () => {
