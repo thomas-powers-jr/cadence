@@ -1448,6 +1448,10 @@ changeset (example/test-only change, no published-package surface).*
   the 15-gate universe with `boundary-scan` outside the matrix, the caught
   `.skip` dodge, the verify-first Release re-run rule) and the guide gaps
   from phases 349–360 filled (rec-20261201-002).
+- **Phase 362** — phase-scoped skill audit: the skill-invoke hook stamps
+  each invocation's time and settle counts a required skill only when it ran
+  at or after the active draft's open time, so skill-audit proves the skill
+  ran during the slice, not sometime in the checkout (rec-20260917-006).
 
 
 

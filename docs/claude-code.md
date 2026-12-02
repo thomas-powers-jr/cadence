@@ -224,7 +224,9 @@ Two signals catch it:
   config to load. (`host-hooks` proves the hooks are installed; this check proves
   they fire.)
 - A task recorded with `cadence build task` while no hook was live is marked
-  `hooksObserved: false`; if `skill-audit` then refuses at settle, its message
+  `hooksObserved: false`. Skill invocations only count toward `skill-audit` when
+  they happen during the slice (phase 362), so a skill run before this slice opened
+  does not cover for silent hooks now; if `skill-audit` then refuses at settle, its message
   adds that host hooks were not observed when those tasks were recorded.
 
 The fix is to restart the session from the repository root (phase 349).

@@ -1869,75 +1869,6 @@
       "updatedAt": "2026-10-30T19:33:21.877Z"
     },
     {
-      "id": "rec-20260917-006",
-      "title": "skillAudit.required proves a skill was invoked SOMETIME in this checkout, not during the phase being settled — state.skillAudit.invoked is deduped, append-only and never reset",
-      "summary": "state.skillAudit.invoked has exactly one writer (hooks/handlers.ts:494-495): it returns early if the skill is already present (dedup, so a skill is recorded at most once ever) and otherwise appends with a FIFO cap of 100 DISTINCT skills. Nothing in packages/core/src ever clears it — settle only reads it into SUMMARY (services/settle.ts:1488). Consequence: once a required skill is invoked once in a given .cadence/state.json, skillAudit.required is satisfied permanently in that checkout; eviction would need 100 distinct skill names, which realistically never occurs. The check therefore proves 'this skill appears in this checkout's invocation history', not 'this phase invoked it'. Scope is bounded, not total: each git worktree holds a private .cadence/, so a phase built in a fresh worktree does start from an empty list and must genuinely invoke the skill. The exposure is phases built in a long-lived checkout — which includes the primary checkout. This matters because it is the premise under which a pack or config declares skillAudit.required expecting per-phase enforcement; the declaration is still worth making (it is the only way SUMMARY.skillAudit.provenance is ever non-empty), but it should not be described as proving every phase ran through the required skill. Fixing it is a mechanism change — per-phase invocation tracking, e.g. a phase-scoped invoked set or a draftApprovedAt watermark — deliberately out of scope for the phase that declares the requirement.",
-      "source": "manual",
-      "status": "candidate",
-      "readiness": "ready-for-cadence-spec",
-      "priority": "high",
-      "leverageScore": 5,
-      "riskScore": 5,
-      "confidence": 0.7,
-      "decayState": "fresh",
-      "affectedAreas": [
-        "gates",
-        "skills",
-        "telemetry"
-      ],
-      "affectedFiles": [
-        "packages/core/src/hooks/handlers.ts",
-        "packages/core/src/checks/skill-audit.ts",
-        "packages/core/src/services/settle.ts"
-      ],
-      "suggestedBackendAction": "cadence milestone propose",
-      "evidenceIds": [
-        "ev-20260917-010",
-        "ev-20260918-004",
-        "ev-20261027-003",
-        "ev-20261030-019"
-      ],
-      "assumptionIds": [],
-      "decisionIds": [
-        "dec-20260918-002",
-        "dec-20260918-003",
-        "dec-20260918-004",
-        "dec-20260918-005",
-        "dec-20261030-006"
-      ],
-      "scoutId": "scout-20260917-expansion-1",
-      "createdAt": "2026-09-17T23:31:37.050Z",
-      "updatedAt": "2026-10-30T19:55:24.478Z"
-    },
-    {
-      "id": "rec-20260917-008",
-      "title": "docs/reference/config.md overclaims skill-audit: says it enforces skills were invoked 'during a phase', which the checkout-scoped invoked list does not support",
-      "summary": "docs/reference/config.md:219 introduces the skillAudit section with 'Drives the skill-audit check, which enforces that declared required skills were actually invoked during a phase', and the skillAudit.required row at :223 says 'Skill IDs that must be invoked before a phase settles'. Both assert per-phase semantics. Per rec-20260917-006, state.skillAudit.invoked is deduped, append-only and never reset, so the check proves only that the skill appears somewhere in that checkout's invocation history; a long-lived checkout satisfies the requirement indefinitely after one invocation. This is the published, consumer-facing config reference, and phase 312 makes it matter to consumers for the first time by shipping skillAudit.required in the bundled cadence/core-skills pack — a user enabling that pack will read this page to understand what the requirement guarantees. Pre-existing text, not introduced by phase 312, and outside that phase's declared files, so filed rather than fixed inline. Fix is a wording correction on both lines plus, ideally, one sentence on the worktree-vs-long-lived-checkout distinction.",
-      "source": "manual",
-      "status": "candidate",
-      "readiness": "ready-for-cadence-spec",
-      "priority": "medium",
-      "leverageScore": 5,
-      "riskScore": 5,
-      "confidence": 0.7,
-      "decayState": "fresh",
-      "affectedAreas": [
-        "docs"
-      ],
-      "affectedFiles": [
-        "docs/reference/config.md"
-      ],
-      "suggestedBackendAction": "cadence milestone propose",
-      "evidenceIds": [
-        "ev-20260917-012"
-      ],
-      "assumptionIds": [],
-      "decisionIds": [],
-      "scoutId": "scout-20260917-expansion-1",
-      "createdAt": "2026-09-17T23:54:45.845Z",
-      "updatedAt": "2026-09-17T23:54:45.845Z"
-    },
-    {
       "id": "rec-20260918-001",
       "title": "cadence assumption validate|reject cannot record the observation that justified the transition — the hypothesis ledger keeps the verdict but loses the evidence for it",
       "summary": "assumption add takes --rec and --text, but validate <id> and reject <id> take an id and nothing else (packages/core/src/cli/commands/assumption.ts). So the ledger records THAT a hypothesis was validated or rejected and never WHY: the observation that discriminated it is not storable on the assumption. This is the same audit-trail shape this arc has now found three times (rec-20260917-004 for settle bypasses, rec-20260917-006 for skill-audit telemetry) — a verdict survives in the durable record while the evidence for it does not. It matters more here than elsewhere because the assumption ledger is the substrate for a hypothesis-driven debugging discipline whose entire value is that the trail is inspectable afterwards: a reader of a closed debugging session can see which hypotheses were rejected but cannot see what rejected them. The available workaround is a convention, not a schema link: put the observation on the anchor recommendation via , which keeps it in the ledger but binds it to the rec rather than to the assumption, so nothing enforces or validates the reference. Options to consider: an optional --note on validate/reject stored on the assumption; or an evidence row that can cite an assumptionId as well as a recommendationId. Additive either way.",
@@ -13325,10 +13256,87 @@
       "evidenceIds": [],
       "assumptionIds": [],
       "decisionIds": [],
-      "createdAt": "2026-07-26T21:37:14.232Z",
-      "updatedAt": "2026-12-01T18:53:21.083Z",
       "shippedRef": "phase 361 (PR #629): concepts.md 'Settle-time boundary scan (outside the matrix)' section and the 15-gate total (AC-8, AC-10)",
       "archivedAt": "2026-12-01T18:53:21.083Z",
+      "archiveReason": "shipped",
+      "createdAt": "2026-07-26T21:37:14.232Z",
+      "updatedAt": "2026-12-01T18:53:21.083Z"
+    },
+    {
+      "id": "rec-20260917-006",
+      "title": "skillAudit.required proves a skill was invoked SOMETIME in this checkout, not during the phase being settled — state.skillAudit.invoked is deduped, append-only and never reset",
+      "summary": "state.skillAudit.invoked has exactly one writer (hooks/handlers.ts:494-495): it returns early if the skill is already present (dedup, so a skill is recorded at most once ever) and otherwise appends with a FIFO cap of 100 DISTINCT skills. Nothing in packages/core/src ever clears it — settle only reads it into SUMMARY (services/settle.ts:1488). Consequence: once a required skill is invoked once in a given .cadence/state.json, skillAudit.required is satisfied permanently in that checkout; eviction would need 100 distinct skill names, which realistically never occurs. The check therefore proves 'this skill appears in this checkout's invocation history', not 'this phase invoked it'. Scope is bounded, not total: each git worktree holds a private .cadence/, so a phase built in a fresh worktree does start from an empty list and must genuinely invoke the skill. The exposure is phases built in a long-lived checkout — which includes the primary checkout. This matters because it is the premise under which a pack or config declares skillAudit.required expecting per-phase enforcement; the declaration is still worth making (it is the only way SUMMARY.skillAudit.provenance is ever non-empty), but it should not be described as proving every phase ran through the required skill. Fixing it is a mechanism change — per-phase invocation tracking, e.g. a phase-scoped invoked set or a draftApprovedAt watermark — deliberately out of scope for the phase that declares the requirement.",
+      "source": "manual",
+      "status": "shipped",
+      "readiness": "ready-for-cadence-spec",
+      "priority": "high",
+      "leverageScore": 5,
+      "riskScore": 5,
+      "confidence": 0.7,
+      "decayState": "fresh",
+      "affectedAreas": [
+        "gates",
+        "skills",
+        "telemetry"
+      ],
+      "affectedFiles": [
+        "packages/core/src/hooks/handlers.ts",
+        "packages/core/src/checks/skill-audit.ts",
+        "packages/core/src/services/settle.ts"
+      ],
+      "suggestedBackendAction": "cadence milestone propose",
+      "evidenceIds": [
+        "ev-20260917-010",
+        "ev-20260918-004",
+        "ev-20261027-003",
+        "ev-20261030-019"
+      ],
+      "assumptionIds": [],
+      "decisionIds": [
+        "dec-20260918-002",
+        "dec-20260918-003",
+        "dec-20260918-004",
+        "dec-20260918-005",
+        "dec-20261030-006",
+        "dec-20261202-001"
+      ],
+      "convertedToPhaseId": "362-phase-scoped-skill-audit",
+      "shippedRef": "phase 362 (PR #630): skill-audit counts invocations stamped at or after the active draft's open time",
+      "scoutId": "scout-20260917-expansion-1",
+      "archivedAt": "2026-12-02T16:22:23.806Z",
+      "archiveReason": "shipped",
+      "createdAt": "2026-09-17T23:31:37.050Z",
+      "updatedAt": "2026-12-02T16:22:23.806Z"
+    },
+    {
+      "id": "rec-20260917-008",
+      "title": "docs/reference/config.md overclaims skill-audit: says it enforces skills were invoked 'during a phase', which the checkout-scoped invoked list does not support",
+      "summary": "docs/reference/config.md:219 introduces the skillAudit section with 'Drives the skill-audit check, which enforces that declared required skills were actually invoked during a phase', and the skillAudit.required row at :223 says 'Skill IDs that must be invoked before a phase settles'. Both assert per-phase semantics. Per rec-20260917-006, state.skillAudit.invoked is deduped, append-only and never reset, so the check proves only that the skill appears somewhere in that checkout's invocation history; a long-lived checkout satisfies the requirement indefinitely after one invocation. This is the published, consumer-facing config reference, and phase 312 makes it matter to consumers for the first time by shipping skillAudit.required in the bundled cadence/core-skills pack — a user enabling that pack will read this page to understand what the requirement guarantees. Pre-existing text, not introduced by phase 312, and outside that phase's declared files, so filed rather than fixed inline. Fix is a wording correction on both lines plus, ideally, one sentence on the worktree-vs-long-lived-checkout distinction.",
+      "source": "manual",
+      "status": "shipped",
+      "readiness": "ready-for-cadence-spec",
+      "priority": "medium",
+      "leverageScore": 5,
+      "riskScore": 5,
+      "confidence": 0.7,
+      "decayState": "fresh",
+      "affectedAreas": [
+        "docs"
+      ],
+      "affectedFiles": [
+        "docs/reference/config.md"
+      ],
+      "suggestedBackendAction": "cadence milestone propose",
+      "evidenceIds": [
+        "ev-20260917-012"
+      ],
+      "assumptionIds": [],
+      "decisionIds": [],
+      "scoutId": "scout-20260917-expansion-1",
+      "createdAt": "2026-09-17T23:54:45.845Z",
+      "updatedAt": "2026-12-02T16:22:24.116Z",
+      "shippedRef": "phase 362 (PR #630): config.md skillAudit section names the slice window (AC-14)",
+      "archivedAt": "2026-12-02T16:22:24.116Z",
       "archiveReason": "shipped"
     }
   ]

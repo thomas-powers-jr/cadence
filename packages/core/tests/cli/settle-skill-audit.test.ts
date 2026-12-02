@@ -45,11 +45,15 @@ async function patchConfig(root: string, mut: (c: Record<string, unknown>) => vo
   await writeFile(p, JSON.stringify(c, null, 2));
 }
 
-/** Seed state.skillAudit.invoked (state.json exists after `draft approve`). */
+/** Seed state.skillAudit.invoked (state.json exists after `draft approve`).
+ *  Phase 362: each seeded skill is also stamped now, after the fixture's
+ *  `draft approve` opened the slice, so it counts as invoked in this slice. */
 async function seedInvoked(root: string, invoked: string[]): Promise<void> {
   const p = join(root, '.cadence/state.json');
   const s = JSON.parse(await readFile(p, 'utf8'));
-  s.skillAudit = { ...(s.skillAudit ?? { required: [] }), invoked };
+  const at = new Date().toISOString();
+  const lastInvokedAt = Object.fromEntries(invoked.map((name) => [name, at]));
+  s.skillAudit = { ...(s.skillAudit ?? { required: [] }), invoked, lastInvokedAt };
   await writeFile(p, JSON.stringify(s, null, 2));
 }
 

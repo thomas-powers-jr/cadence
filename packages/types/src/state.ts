@@ -134,6 +134,20 @@ export const CadenceStateZ = z.object({
      * the shape has exactly one consumer pair and needs no public name.
      */
     provenance: z.array(z.object({ skill: z.string(), source: z.string() })).optional(),
+    /**
+     * Phase 362 (362-01, T1): skill name (as the host reported it, e.g.
+     * `superpowers:brainstorming`) → ISO time of its latest invocation, written
+     * by the skill-invoke hook on every invocation, a repeat included. Settle's
+     * skill-audit counts a required skill as invoked only when its stamp is at
+     * or after the active draft's `openDrafts[].since`, so the check proves the
+     * skill ran during the slice being settled. Capped like `invoked`.
+     *
+     * MUST stay `.optional()` with NO `.default(...)`: every pre-362
+     * `state.json` has no key and must keep parsing without one being
+     * injected. Never copied into a SUMMARY (`SummaryZ.skillAudit` would strip
+     * it and break `cadence summary verify`).
+     */
+    lastInvokedAt: z.record(z.string(), z.string()).optional(),
   }),
   activeTask: z
     .object({

@@ -4973,6 +4973,35 @@ in the gate universe). Tier `standard`.
   - the quickstart's sample DRAFT and concepts.md's structure were left for
     a later phase.
 
+### Phase 362 — phase-scoped skill audit (rec-20260917-006)
+
+**Objective.** Make skill-audit prove a required skill ran during the slice
+being settled, folding in rec-20260917-008 (config.md's "invoked during a
+phase" claim, false until now). `state.skillAudit.invoked` was append-only
+and never reset, so one invocation in a long-lived checkout satisfied every
+later slice there. Tier `standard`.
+
+**As built.**
+- T1: optional `state.skillAudit.lastInvokedAt` (no default); the
+  skill-invoke hook stamps every invocation, a repeat included, with the
+  dispatcher's clock, through the pure `applySkillInvokeAt` (capped at 100,
+  evicting the oldest stamp, unparseable first). `invoked` keeps its writer.
+- T2: `runSkillAuditCheck` counts only stamps at or after the active draft's
+  `openDrafts[].since` (the slice-open anchor phase 336 also uses), through
+  pure `sliceOpenTime`, `skillsInvokedSince` and `sliceInvokedSkills`; a
+  missing skill's refusal, dry-run and bypass text says why (`before this
+  slice opened`, `no invocation time recorded`); no usable open time falls
+  back to the whole history with a stderr notice, printed only when
+  something is required. Both SUMMARY paths build `skillAudit` explicitly,
+  so the stamps never reach a SUMMARY and `invoked` is the slice's list.
+- T3: config.md, commands.md, claude-code.md and packs-design.md describe
+  the window; a minor changeset carries the upgrade note.
+- Known limits, documented rather than fixed:
+  - invocations recorded before this release carry no time, so a required
+    skill must be invoked again inside an open slice after upgrading;
+  - the window starts at `draft new`, so a required skill run before the
+    slice's DRAFT exists does not count.
+
 ### Phase 237 — Invariant promotion from recurring findings *(sketch — contingent)*
 
 **Gate to entry.** Phase 236 settled and has produced enough routed findings for

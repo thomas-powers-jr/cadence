@@ -1519,6 +1519,13 @@ The operator approved settling on 2026-12-01 ('Run settle first'), after being o
 
 Operator approved --allow-skill-audit-miss on 2026-12-01 via an explicit question. Host hooks do not fire in this cloud session, so the phase-build skill invocation cannot be recorded; forced full pipeline green twice (28/28) and an independent whole-branch review found nothing blocking (7 fixes applied).
 
+### dec-20261202-001 — Settle phase 362 with the skill-audit bypass
+
+- recommendation: rec-20260917-006
+- decided: 2026-12-02T16:22:19.476Z
+
+Operator approved --allow-skill-audit-miss on 2026-12-02 via an explicit question. Host hooks do not fire in this cloud session, so phase-build cannot be recorded; final forced pipeline green (28/28) and an independent whole-branch review found nothing blocking (its should-fix items applied).
+
 ## Superseded
 
 ### dec-20260730-002 — Finding identity uses an anchor-derived content hash; no fingerprint primitive is extracted from Deja

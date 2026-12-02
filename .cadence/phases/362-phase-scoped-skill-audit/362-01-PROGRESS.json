@@ -1,0 +1,53 @@
+{
+  "draftId": "362-01",
+  "tasks": {
+    "T1": {
+      "status": "DONE",
+      "notes": "Tests first (AC-1/2/3 and AC-13's parse test failed; AC-13's no-key round-trip passed before and after, pinning the no-default rule). Optional skillAudit.lastInvokedAt (no default); pure applySkillInvokeAt; handleSkillInvoke takes the dispatcher's now. As built after the whole-branch review (DRAFT amended, re-approved): a repeat invocation stamps through a new revision-exempt StateBackend.stampSkillInvocation(update) that re-reads state.json like stampHookEvent (updater closure, so state/ never imports hooks/); a first invocation still commits once. New AC-2 test (repeat keeps revision) failed first (2 vs 1), then passes. tests/hooks+checks+state 29 files/300 tests.",
+      "touchedFiles": [
+        ".changeset/phase-scoped-skill-audit.md",
+        "docs/claude-code.md",
+        "docs/packs-design.md",
+        "docs/reference/commands.md",
+        "docs/reference/config.md",
+        "packages/core/src/hooks/dispatcher.ts",
+        "packages/core/src/hooks/handlers.ts",
+        "packages/core/tests/docs/phase362-skill-audit-docs.test.ts",
+        "packages/core/tests/hooks/skill-invoke-stamp.test.ts",
+        "packages/core/tests/state-skill-audit-stamps-schema.test.ts",
+        "packages/types/src/state.ts",
+        "packages/core/src/state/backend.ts",
+        "packages/core/src/state/simple.ts"
+      ],
+      "updatedAt": "2026-12-02T16:06:55.825Z",
+      "execution": "inline",
+      "isolation": "none",
+      "hooksObserved": false
+    },
+    "T2": {
+      "status": "DONE",
+      "notes": "Tests first: skill-audit-window.test.ts (AC-4..11, AC-12 unit, bypass reason) — 7 failed, 4 pinned behaviours already passed. Pure sliceOpenTime/skillsInvokedSince/sliceInvokedSkills; windowed missing, reason-bearing list in refusal/dry-run/bypass text, 349 suffix after it, emitted missing bare; fallback notice only when required+config+telemetry. summarySkillAudit builds both SUMMARY objects. AC-12 settle test proven failing against HEAD's settle.ts, then passing. Review fixes: telemetry-off warning restored to invoked whole (+ regression test). As built (DRAFT amended, re-approved): the first full pipeline failed 5 tests in tests/cli/settle-skill-audit.test.ts through seedInvoked (invoked with no stamps under an open draft, now a miss); the helper now stamps seeded skills at the current time, no assertion changed; 17/17 there.",
+      "touchedFiles": [
+        "packages/core/src/checks/skill-audit.ts",
+        "packages/core/src/services/settle.ts",
+        "packages/core/tests/checks/skill-audit-hooks-unobserved.test.ts",
+        "packages/core/tests/checks/skill-audit-window.test.ts",
+        "packages/core/tests/cli/settle-skill-audit-window.test.ts",
+        "packages/core/tests/cli/settle-skill-audit.test.ts"
+      ],
+      "updatedAt": "2026-12-02T16:19:19.551Z",
+      "execution": "inline",
+      "isolation": "none",
+      "hooksObserved": false
+    },
+    "T3": {
+      "status": "DONE",
+      "notes": "Tests first (AC-14, AC-15 failed). config.md skillAudit intro/row/miss paragraph name the window, reasons, fallback, SPEC-time limit and the both-PCs note; commands.md --allow-skill-audit-miss row; claude-code.md ('before this slice opened'); packs-design.md; minor changeset (core+types) with the upgrade note; ROADMAP/MILESTONES entries. Whole-branch review: nothing blocking; its 4 should-fix (revision-exempt repeat stamp, telemetry-off payload, SPEC-time docs, claude-code wording) and the integer-key/stamped-names nits applied. Final forced pipeline 28/28 on the final tree (two earlier runs red on the settle-skill-audit fixture, fixed).",
+      "touchedFiles": [],
+      "updatedAt": "2026-12-02T16:19:19.903Z",
+      "execution": "inline",
+      "isolation": "none",
+      "hooksObserved": false
+    }
+  }
+}

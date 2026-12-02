@@ -28,7 +28,14 @@ function ctx(over: {
 }): SettleContext {
   return {
     cwd: '/x',
-    state: { skillAudit: { required: [], invoked: [] } } as never,
+    // Phase 362: an open draft, so the slice window applies and no fallback
+    // notice joins the exact stderr below; the never-invoked skills carry no
+    // reason, so every refusal and bypass text is unchanged.
+    state: {
+      activeDraft: '01-01',
+      openDrafts: [{ id: '01-01', since: '2026-11-01T00:00:00.000Z' }],
+      skillAudit: { required: [], invoked: [] },
+    } as never,
     draft: { requiredSkills: [], tasks: over.taskIds.map((id) => ({ id, files: [] })) } as never,
     progress: { draftId: '01-01', tasks: over.rows },
     config: {
