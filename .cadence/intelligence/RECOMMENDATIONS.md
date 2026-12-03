@@ -1924,3 +1924,19 @@ cadence explain tiers says the coherence check verifies the declared tier agains
 - next: cadence milestone propose
 
 docs/agents/domain.md (lines 9, 20, 31) describes a docs/adr/ layout; this repo keeps its decisions in DESIGN.md and the .cadence decision ledger. Phase 361 fixed AGENTS.md's pointer but left this generic guide out of scope.
+
+## rec-20261203-001 — Checkpoint SessionStart reset drops an owed handoff silently: announce armed -> idle on compact/clear/startup
+
+- status: candidate
+- ready: ready-for-cadence-spec
+- priority: medium
+- leverage: 5/10
+- risk: 5/10
+- confidence: 70%
+- decay: fresh
+- areas: checkpoint, hooks
+- files: packages/checkpoint/src/session-start.ts, packages/checkpoint/src/state.ts
+- evidence: Autocompact assessment 2026-12-03: walkToIdle and transitionStore only write stderr on refusal; the armed -> idle sessionReset edge succeeds silently
+- next: cadence milestone propose
+
+When SessionStart fires with source compact, clear or startup, checkpoint's session-start walks the gate back to idle (packages/checkpoint/src/session-start.ts walkToIdle). From armed (the Stop gate demanded a handoff that was never written) it takes the guarded armed -> idle edge with ctx.sessionReset, and nothing is printed: transitionStore (packages/checkpoint/src/state.ts) writes stderr only on a refusal, and walkToIdle adds no notice of its own. So when auto-compaction wins the race against the Stop gate (which only acts at a Stop, i.e. at turn end), the owed handoff vanishes without a trace, against the house Quiet Fallback rule. Ask: when the walk starts from armed, print one stderr line naming the source and that a handoff was owed and not written (pointing at the newest .cadence/local/precompact record when one exists, since core's PreCompact handler writes it just before), and record it in the machine store extras so a later read can tell a reset-from-armed from a clean one. Never block, never write stdout (cadence's own SessionStart owns the context injection). Related: rec-20261101-002 (blocking auto PreCompact, needs-evidence; gap M10).

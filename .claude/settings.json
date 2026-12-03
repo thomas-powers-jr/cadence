@@ -114,6 +114,17 @@
         ],
         "_managedBy": "cadence"
       }
+    ],
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node packages/host-claude-code/bin/cadence-host-claude-code.cjs hook --cadence \"node packages/core/bin/cadence.cjs\""
+          }
+        ],
+        "_managedBy": "cadence"
+      }
     ]
   }
 }
