@@ -1957,3 +1957,131 @@ When SessionStart fires with source compact, clear or startup, checkpoint's sess
 - next: cadence milestone propose
 
 dec (2026-12-03) makes it a rule that a phase whose DRAFT files: touch packages/core/src/gates/, checks/, verify/ or settle (services/settle*.ts) declares tier complex (standard profile then adds code-review and deep-verify) and settles on the PC with Codex (host-cli). It is operator-review only today, which is how phases 349-362 shipped with no recorded review. Ask: cadence draft check emits a warning (like UNBOUNDED_AC_THEN, never a block) when such a DRAFT declares quick-fix or standard; and settle prints a loud notice, recorded in the SUMMARY, when such a phase settles with code-review or deep-verify skipped or served by mock. The path list should be config, defaulting to those four.
+
+## rec-20261203-003 — Skill-invocation stamps race state.json: move them out of the CAS-guarded state and read them fresh at audit time
+
+- status: candidate
+- ready: ready-for-cadence-spec
+- priority: high
+- leverage: 5/10
+- risk: 5/10
+- confidence: 70%
+- decay: fresh
+- areas: state, hooks, skill-audit
+- files: packages/core/src/state/simple.ts, packages/core/src/hooks/handlers.ts, packages/core/src/checks/skill-audit.ts, packages/core/src/services/settle.ts
+- evidence: Codex cross-model review of v1.77.0, 2026-12-03 (docs/handoffs/codex-review-1.77.0/)
+- next: cadence milestone propose
+
+Codex findings 362-1, 362-3, 362-4, all confirmed. StateBackend.stampSkillInvocation (packages/core/src/state/simple.ts) re-reads state.json and writes the whole snapshot without a revision compare-and-swap, so (1) a structural commit landing between its read and write is lost: e.g. draft new commits DRAFT, the stamp then writes its older IDLE snapshot back and the draft is orphaned; unlike stampHookEvent it is not throttled. (3) Because the stamp does not bump revision, a later normal commit holding an older snapshot passes the CAS and erases the stamp. (4) settle audits the state read at its start (settle.ts ~470), so a stamp written during a long settle is not seen. Root cause: per-invocation telemetry stored in the CAS-guarded state.json while bypassing CAS. Fix: keep the stamps in their own file (e.g. .cadence/local/skill-stamps.json, atomic write, per machine), have runSkillAuditCheck read it fresh at check time, and leave state.json alone on a repeat invocation. Touches state/, hooks/ and checks/: under dec-20261203-001 it settles at tier complex on the PC with Codex.
+
+## rec-20261203-004 — Skill-audit window trusts wall-clock order: a backward clock or a cross-machine state load can admit a pre-slice invocation
+
+- status: candidate
+- ready: needs-decision
+- priority: medium
+- leverage: 5/10
+- risk: 5/10
+- confidence: 70%
+- decay: fresh
+- areas: skill-audit
+- files: packages/core/src/checks/skill-audit.ts, packages/core/src/hooks/handlers.ts
+- evidence: Codex cross-model review of v1.77.0, 2026-12-03 (docs/handoffs/codex-review-1.77.0/)
+- next: cadence milestone propose
+
+Codex finding 362-2, confirmed by reading: skillsInvokedSince compares Date.parse of stamps to the open draft's since. If the clock moves back (manual correction, NTP step) or state moves between machines with skewed clocks via cadence state save/load, a stamp from before the slice can be later than the open time and settle passes without an in-slice invocation. Fix options: a per-checkout monotonic invocation counter recorded both on each stamp and on the open draft, compared instead of times; or refuse when a stamp is later than now.
+
+## rec-20261203-005 — Stamp eviction can drop a required skill invoked in the current slice
+
+- status: candidate
+- ready: ready-for-cadence-spec
+- priority: low
+- leverage: 5/10
+- risk: 5/10
+- confidence: 70%
+- decay: fresh
+- areas: skill-audit
+- files: packages/core/src/hooks/handlers.ts
+- evidence: Codex cross-model review of v1.77.0, 2026-12-03 (docs/handoffs/codex-review-1.77.0/)
+- next: cadence milestone propose
+
+Codex finding 362-5, confirmed: applySkillInvokeAt evicts the oldest stamp past 100 keys, so a required skill invoked early in a slice followed by 100 distinct other skills loses its stamp and settle refuses with 'no invocation time recorded'. Rare, but the cap should prefer evicting stamps older than the active slice's open time, or never evict a skill the current slice requires.
+
+## rec-20261203-006 — boundary-scan merge-base uses the ambiguous name origin/<ref>; a local branch of that name shadows the remote ref
+
+- status: candidate
+- ready: ready-for-cadence-spec
+- priority: medium
+- leverage: 5/10
+- risk: 5/10
+- confidence: 70%
+- decay: fresh
+- areas: boundary-scan, git
+- files: packages/core/src/git/boundary-diff.ts
+- evidence: Codex cross-model review of v1.77.0, 2026-12-03 (docs/handoffs/codex-review-1.77.0/)
+- next: cadence milestone propose
+
+Codex finding 351-1, reproduced: resolveMergeBase (packages/core/src/git/boundary-diff.ts:82) runs git merge-base origin/<integrationRef> HEAD. Git resolves refs/heads/origin/main before refs/remotes/origin/main, so with a local branch named origin/main at HEAD git warns 'refname is ambiguous', the merge-base is HEAD itself, the committed-file scan is empty and the gate passes. Codex rated it blocking; it needs a local branch literally named origin/<ref>, so medium. Fix: use refs/remotes/origin/<integrationRef>, as the function's own rev-parse --verify already does, and pin it with a test.
+
+## rec-20261203-007 — boundary-scan reads git's quoted paths literally: non-ASCII filenames never match the DRAFT and are recorded escaped
+
+- status: candidate
+- ready: ready-for-cadence-spec
+- priority: medium
+- leverage: 5/10
+- risk: 5/10
+- confidence: 70%
+- decay: fresh
+- areas: boundary-scan, git
+- files: packages/core/src/git/boundary-diff.ts
+- evidence: Codex cross-model review of v1.77.0, 2026-12-03 (docs/handoffs/codex-review-1.77.0/)
+- next: cadence milestone propose
+
+Codex finding 352-2, reproduced: with git's default core.quotePath, git diff --name-only prints "caf\303\251.ts" and git status --porcelain prints ?? "na\303\257ve.ts". collectUnscopedTouchedFiles (packages/core/src/git/boundary-diff.ts) treats those as literal names, so a DRAFT declaring café.ts is refused as an offender and a bypass records the escaped string in gateBypasses. Pre-dates phase 352. Fix: use -z (diff --name-only -z, status --porcelain -z) and split on NUL; also check the build-task record-time path.
+
+## rec-20261203-008 — A refused settle's SUMMARY omits bypasses that already happened (boundary-scan and others)
+
+- status: candidate
+- ready: needs-decision
+- priority: low
+- leverage: 5/10
+- risk: 5/10
+- confidence: 70%
+- decay: fresh
+- areas: settle, summary
+- files: packages/core/src/services/settle.ts
+- evidence: Codex cross-model review of v1.77.0, 2026-12-03 (docs/handoffs/codex-review-1.77.0/)
+- next: cadence milestone propose
+
+Codex finding 352-1, confirmed and documented: writeRefusedSettleSummary is never handed gateBypasses (settle.ts ~2402, 'The refused SUMMARY records no gateBypasses (Boundaries)'), so when --allow-boundary-scan-failure lets an offender through and build-test-must-pass then refuses, the refused SUMMARY has no boundary-scan entry naming the offender. A deliberate boundary from an earlier phase, applying to every gate; decide whether refused SUMMARYs should carry the bypasses accumulated before the refusal.
+
+## rec-20261203-009 — Test gaps from the 1.77.0 review: no end-to-end gateBypasses assertion for boundary-scan; template AC test checks the renderer, not draft new
+
+- status: candidate
+- ready: ready-for-cadence-spec
+- priority: low
+- leverage: 5/10
+- risk: 5/10
+- confidence: 70%
+- decay: fresh
+- areas: tests
+- files: packages/core/tests/cli/settle-boundary-scan.test.ts, packages/core/tests/coherence/check-unbounded-then.test.ts
+- evidence: Codex cross-model review of v1.77.0, 2026-12-03 (docs/handoffs/codex-review-1.77.0/)
+- next: cadence milestone propose
+
+Codex findings 352-3 and 350-2, confirmed. (352-3) The boundary-scan bypass record is proven only at component level (tests/services/settle-boundary-scan-bypass.test.ts calls gateBypassesFromAnomalies and deriveAssuranceRecord directly); tests/cli/settle-boundary-scan.test.ts asserts SUMMARY.boundaryScan only, so dropping acc.flags.boundaryScanBypass from the anomaly collection would pass. Add a settleService test asserting the boundary-scan gateBypasses entry and the mixed cap. (350-2) 350-01/AC-3 calls renderDraftTemplateBody directly; add a test running draft new --template <name> and checking the written DRAFT.
+
+## rec-20261203-010 — draft check with only warnings exits 1 on a malformed config; commands.md overstates 'modifies no files' and the anomaly-line wording
+
+- status: candidate
+- ready: ready-for-cadence-spec
+- priority: low
+- leverage: 5/10
+- risk: 5/10
+- confidence: 70%
+- decay: fresh
+- areas: coherence, docs
+- files: packages/core/src/services/draft-check.ts, docs/reference/commands.md
+- evidence: Codex cross-model review of v1.77.0, 2026-12-03 (docs/handoffs/codex-review-1.77.0/)
+- next: cadence milestone propose
+
+Codex findings 350-1, 350-3 and 350-4, confirmed. (1) draft-check.ts loads config only when a warn-severity issue exists; a malformed .cadence/config.json then throws into the catch and exits 1, while a clean DRAFT exits 0, against the documented warning-only exit 0. Degrade to printing the warning without anomaly emission when config cannot load (best-effort, with a notice). (3) commands.md:361 says draft check 'does not modify any files', but with notify.transport file and anomaly-notify in the cell a coherence-warn is appended to the anomaly log. (4) commands.md:389 says approve 'shows' the anomaly line whenever anomaly-notify is in the cell; delivery depends on notify.transport (none emits nothing, file writes the log).

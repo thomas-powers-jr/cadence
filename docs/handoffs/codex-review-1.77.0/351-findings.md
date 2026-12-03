@@ -1,0 +1,7 @@
+1. **Blocking — [boundary-diff.ts](/C:/Users/Thomas/Documents/Projects/cadence/packages/core/src/git/boundary-diff.ts:82):** The upstream merge-base uses the ambiguous name `origin/main` instead of the fully qualified remote-tracking ref. If a local branch named `origin/main` points at `HEAD` while `refs/remotes/origin/main` has unrelated history, Git resolves the local branch first; the gate reports an upstream base and passes an empty committed-file scan instead of refusing. This remains in the current tree.
+
+2. **Should-fix — [boundary-scan.ts](/C:/Users/Thomas/Documents/Projects/cadence/packages/core/src/gates/boundary-scan.ts:106):** The shallow-clone recovery command may leave the integration ref shallow. In the AC-3 single-branch clone, `git fetch --unshallow origin` fetches the configured `feature` branch, while the separately fetched `origin/main` can remain a shallow boundary; rerunning settle can refuse again. The test checks the message but does not check that its remedy works. This remains in the current tree.
+
+3. **Blocking at phase 351; fixed before v1.77.0 — [settle.ts](/C:/Users/Thomas/Documents/Projects/cadence/packages/core/src/services/settle.ts:269):** The phase 351 bypass flag alone did not create a `SUMMARY.gateBypasses` entry, so bypassing an uncomputable merge-base could leave the missing committed-file scan out of the audit record. Phase 352 added that record, and the fix is present in the current tree and v1.77.0.
+
+1 finding is blocking in the current tree.

@@ -1,0 +1,9 @@
+1. **Should-fix — [settle.ts](/C:/Users/Thomas/Documents/Projects/cadence/packages/core/src/services/settle.ts:2332):** A later refusal discards the boundary-scan bypass report before writing the refused SUMMARY. For example, if an offender is bypassed with `--allow-boundary-scan-failure` and `build-test-must-pass` then refuses, the SUMMARY records only the skipped gate provenance, with no `boundary-scan` entry identifying the offender or bypassed cause. The current tree still has this behavior.
+
+2. **Should-fix — [boundary-diff.ts](/C:/Users/Thomas/Documents/Projects/cadence/packages/core/src/git/boundary-diff.ts:115):** Git’s quoted path output is treated as a literal filename, so the new bypass record can name the wrong path and the gate can refuse a declared file. With Git’s default path quoting, a committed `café.ts` is returned as an escaped, quoted string; a DRAFT declaring `café.ts` does not match it, and bypassing the resulting refusal persists that escaped string as an offender. This parsing defect predates the phase and remains in the current tree.
+
+3. **Should-fix — [settle-boundary-scan.test.ts](/C:/Users/Thomas/Documents/Projects/cadence/packages/core/tests/cli/settle-boundary-scan.test.ts:145):** The end-to-end test checks only the pre-existing `SUMMARY.boundaryScan` field, so it passes without the phase’s new durable bypass record. If settle stopped passing `acc.flags.boundaryScanBypass` to anomaly collection, the component tests would still pass while a successful settle omitted the `gateBypasses` entry and its assurance cap. The current tree still lacks an end-to-end assertion for those outputs.
+
+The squash commit’s test requiring the changeset file to remain present after release was **fixed in the current tree**: it now checks the consumed changelog entries.
+
+Nothing blocking.
