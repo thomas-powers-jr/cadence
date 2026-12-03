@@ -5039,8 +5039,10 @@ under dec-20261203-001.
   and an older same-skill write renaming over a newer one, plus a MEDIUM, read
   errors treated as eviction. Fixed by append-only entries (never
   overwritten; the newest per skill counts; pruning deletes only listed,
-  superseded entries) and by reporting non-ENOENT read errors. DRAFT
-  amended in BUILD.
+  superseded entries) and by reporting non-ENOENT read errors. Third: one
+  HIGH, a read missing a skill whose listed entry was pruned mid-read by a
+  hook that had just written a newer one; fixed by re-listing (up to five
+  listings) whenever an entry vanishes. DRAFT amended in BUILD.
 - Whole-branch review fixes: the unreadable-file notice prints once on a
   skill-audit refusal (the refused SUMMARY reuses the audit's read); an
   unreadable stamps file no longer costs other skills' stamps (a hook replaces

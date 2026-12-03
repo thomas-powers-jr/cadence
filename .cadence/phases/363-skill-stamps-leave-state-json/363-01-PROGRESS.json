@@ -3,7 +3,7 @@
   "tasks": {
     "T1": {
       "status": "DONE",
-      "notes": "T1 as built after two settle-time Codex dry runs on the PC. Run 1: HIGH, concurrent hooks overwrote each other in the single stamps file (20-way test lost 19). Run 2 on one-file-per-skill: HIGH eviction deleting a stamp refreshed after its listing; HIGH an older same-skill rename landing over a newer one; MEDIUM non-ENOENT read errors treated as eviction. Final: append-only entries <hex(skill)>.<uuid>.json, never overwritten; readers take the newest per skill; planSkillStampDeletions deletes only listed, superseded entries (pure, tested with a stale listing); non-ENOENT read errors reported. Tests for each failed against the code they fix (the older-overwrite and read-error tests on behaviour; the stale-listing prune test needed the new prune API). 102 state tests; DRAFT amended and re-approved.",
+      "notes": "T1 as built after three settle-time Codex dry runs on the PC. Run 1: single-file read-modify-write lost concurrent stamps. Run 2: eviction from a stale listing and out-of-order same-skill renames (plus non-ENOENT read errors swallowed). Final store: append-only <hex(skill)>.<uuid>.json entries, newest per skill wins, pruning deletes only listed superseded entries, real read errors reported. Run 3: a read could miss a skill whose listed entry was pruned mid-read; readSkillStamps re-lists (up to 5 listings) when an entry vanishes. Each fix has a test that failed against the code it fixes (run 3's via a test seam firing after the first listing: {} before, the new stamp after). 103 state tests; DRAFT amended and re-approved.",
       "touchedFiles": [
         "packages/core/src/hooks/handlers.ts",
         "packages/core/src/state/backend.ts",
@@ -12,7 +12,7 @@
         "packages/core/tests/hooks/skill-invoke-stamp.test.ts",
         "packages/core/tests/state/skill-stamps.test.ts"
       ],
-      "updatedAt": "2026-12-03T21:57:33.202Z",
+      "updatedAt": "2026-12-03T23:34:35.682Z",
       "execution": "inline",
       "isolation": "none",
       "hooksObserved": false

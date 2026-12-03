@@ -133,29 +133,43 @@ export interface SkillStampEntry {
  * directory, or an entry removed between the listing and its read (another
  * writer's pruning), is no entry and not unreadable. Never throws.
  */
-async function listEntries(stateDir: string): Promise<{ entries: SkillStampEntry[]; unreadable: string[] }> {
+async function listEntries(
+  stateDir: string,
+  afterList?: () => Promise<void>,
+): Promise<{ entries: SkillStampEntry[]; unreadable: string[]; vanished: boolean }> {
   const dir = skillStampsDir(stateDir);
   let names: string[];
   try {
     names = await readdir(dir);
   } catch {
-    return { entries: [], unreadable: [] };
+    return { entries: [], unreadable: [], vanished: false };
   }
+  if (afterList) await afterList();
   const entries: SkillStampEntry[] = [];
   const unreadable: string[] = [];
+  let vanished = false;
   for (const file of names.filter((n) => n.endsWith('.json')).sort()) {
     let text: string;
     try {
       text = await readFile(join(dir, file), 'utf8');
     } catch (err) {
       if ((err as NodeJS.ErrnoException).code !== 'ENOENT') unreadable.push(file);
+      else vanished = true;
       continue;
     }
     const parsed = parseSkillStampEntry(text);
     if (parsed.ok) entries.push({ file, skill: parsed.skill, at: parsed.at });
     else unreadable.push(file);
   }
-  return { entries, unreadable };
+  return { entries, unreadable, vanished };
+}
+
+/** How many listings a read makes at most when entries vanish mid-read. */
+const READ_ATTEMPTS = 5;
+
+/** Test seam: runs once after the read's first directory listing. */
+export interface ReadSkillStampsSeams {
+  afterList?: () => Promise<void>;
 }
 
 /** Best-effort: the readable entries in the stamps directory (for pruning). */
@@ -174,15 +188,26 @@ function newestPerSkill(entries: readonly SkillStampEntry[]): Record<string, str
  * Best-effort read of the stamps for an audit: the newest entry per skill in
  * the stamps directory, merged with the legacy state stamps. A missing
  * directory is no stamps, silently; entries that exist but cannot be read or
- * parsed are skipped with one stderr line naming them. Never throws.
+ * parsed are skipped with one stderr line naming them; when an entry vanishes
+ * mid-read (a concurrent prune) the directory is listed again, up to
+ * `READ_ATTEMPTS` listings. Never throws.
  */
 export async function readSkillStamps(
   stateDir: string,
   legacy: Readonly<Record<string, string>> | undefined,
   io: SkillStampsIO,
+  seams: ReadSkillStampsSeams = {},
 ): Promise<Record<string, string>> {
   try {
-    const { entries, unreadable } = await listEntries(stateDir);
+    // An entry that vanishes between the listing and its read was pruned by a
+    // concurrent hook, which prunes only after writing its newer entry; a
+    // fresh listing therefore sees that entry. Re-list a bounded number of
+    // times (Codex settle-time review), then use the last listing.
+    let listed = await listEntries(stateDir, seams.afterList);
+    for (let attempt = 1; listed.vanished && attempt < READ_ATTEMPTS; attempt++) {
+      listed = await listEntries(stateDir);
+    }
+    const { entries, unreadable } = listed;
     if (unreadable.length > 0) {
       io.err(
         `skill-audit: ${unreadable.length} unreadable stamp file(s) in ${STAMPS_DISPLAY_DIR} skipped (${unreadable.join(', ')}); counting the rest and the stamps in state.json\n`,

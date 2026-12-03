@@ -133,5 +133,21 @@ describe('skill stamps directory (363-01)', () => {
     await readSkillStamps(dir, undefined, { err: (l) => errs.push(l) });
     expect(errs.join('')).toContain('1 unreadable stamp file(s)');
   });
+
+  it('363-01/AC-3: a stamp replaced and pruned mid-read is still found (the read re-lists)', async () => {
+    const dir = await stateDir();
+    await writeSkillStamp(dir, 'phase-build', '2026-12-01T10:00:00.000Z', 100);
+    let fired = false;
+    const stamps = await readSkillStamps(dir, undefined, { err: () => {} }, {
+      afterList: async () => {
+        if (fired) return;
+        fired = true;
+        // A concurrent hook writes a newer entry and prunes the one just listed.
+        await writeSkillStamp(dir, 'phase-build', '2026-12-01T11:00:00.000Z', 100);
+      },
+    });
+    expect(fired).toBe(true);
+    expect(stamps).toStrictEqual({ 'phase-build': '2026-12-01T11:00:00.000Z' });
+  });
 });
 
