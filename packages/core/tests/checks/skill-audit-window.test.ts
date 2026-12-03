@@ -51,6 +51,14 @@ function ctx(over: {
   } as unknown as SettleContext;
 }
 
+/** Phase 363: stamps are supplied to the check as data. These fixtures keep
+ *  them on the context state for readability; `run` hands them over. */
+function run(c: SettleContext): ReturnType<typeof runSkillAuditCheck> {
+  const stamps = (c.state as unknown as { skillAudit: { lastInvokedAt?: Record<string, string> } }).skillAudit
+    .lastInvokedAt;
+  return runSkillAuditCheck(c, [], stamps ?? {});
+}
+
 const NOTICE =
   "skill-audit: the active draft has no open time; counting invocations from this checkout's whole history\n";
 
@@ -67,7 +75,7 @@ describe('skill-audit within the slice (362-01)', () => {
   it('362-01/AC-5: a skill invoked only before the slice opened refuses with its reason', async () => {
     const emits: EmitArg[] = [];
     const errs: string[] = [];
-    const res = await runSkillAuditCheck(
+    const res = await run(
       ctx({
         required: ['phase-build'],
         invoked: ['phase-build'],
@@ -86,7 +94,7 @@ describe('skill-audit within the slice (362-01)', () => {
   it('362-01/AC-6: a listed skill with no stamp refuses with its reason', async () => {
     const emits: EmitArg[] = [];
     const errs: string[] = [];
-    const res = await runSkillAuditCheck(
+    const res = await run(
       ctx({ required: ['phase-build'], invoked: ['phase-build'], emits, errs }),
     );
     expect(res.outcome).toBe('refuse');
@@ -98,7 +106,7 @@ describe('skill-audit within the slice (362-01)', () => {
   it('362-01/AC-7: a skill invoked inside the window passes silently', async () => {
     const emits: EmitArg[] = [];
     const errs: string[] = [];
-    const res = await runSkillAuditCheck(
+    const res = await run(
       ctx({
         required: ['phase-build'],
         invoked: ['phase-build'],
@@ -115,7 +123,7 @@ describe('skill-audit within the slice (362-01)', () => {
   it('362-01/AC-8: a namespaced invocation inside the window satisfies a bare requirement', async () => {
     const emits: EmitArg[] = [];
     const errs: string[] = [];
-    const res = await runSkillAuditCheck(
+    const res = await run(
       ctx({
         required: ['brainstorming'],
         invoked: ['superpowers:brainstorming'],
@@ -131,7 +139,7 @@ describe('skill-audit within the slice (362-01)', () => {
   it('362-01/AC-9: no open time falls back to the whole history, loudly', async () => {
     const emits: EmitArg[] = [];
     const errs: string[] = [];
-    const res = await runSkillAuditCheck(
+    const res = await run(
       ctx({ required: ['phase-build'], invoked: ['phase-build'], openDrafts: [], emits, errs }),
     );
     expect(res.outcome).toBe('pass');
@@ -149,7 +157,7 @@ describe('skill-audit within the slice (362-01)', () => {
       errs,
     });
     expect(sliceOpenTime(c.state)).toBeUndefined();
-    const res = await runSkillAuditCheck(c);
+    const res = await run(c);
     expect(res.outcome).toBe('pass');
     expect(errs.join('')).toContain('skill-audit: the active draft has no open time');
   });
@@ -157,7 +165,7 @@ describe('skill-audit within the slice (362-01)', () => {
   it('362-01/AC-11: the fallback notice stays silent when nothing is required', async () => {
     const emits: EmitArg[] = [];
     const errs: string[] = [];
-    const res = await runSkillAuditCheck(ctx({ required: [], openDrafts: [], emits, errs }));
+    const res = await run(ctx({ required: [], openDrafts: [], emits, errs }));
     expect(res.outcome).toBe('pass');
     expect(errs).toStrictEqual([]);
   });
@@ -172,7 +180,7 @@ describe('skill-audit within the slice (362-01)', () => {
         lastInvokedAt: { 'old-skill': '2026-12-01T08:00:00.000Z', 'phase-build': '2026-12-01T10:00:00.000Z' },
       },
     } as never;
-    expect(sliceInvokedSkills(state)).toStrictEqual(['phase-build']);
+    expect(sliceInvokedSkills(state, (state as { skillAudit: { lastInvokedAt: Record<string, string> } }).skillAudit.lastInvokedAt)).toStrictEqual(['phase-build']);
     const noOpen = { activeDraft: '01-01', openDrafts: [], skillAudit: { required: [], invoked: ['a', 'b'] } } as never;
     expect(sliceInvokedSkills(noOpen)).toStrictEqual(['a', 'b']);
   });
@@ -180,7 +188,7 @@ describe('skill-audit within the slice (362-01)', () => {
   it('362-01/AC-5: the bypass reason carries the same reason-bearing list', async () => {
     const emits: EmitArg[] = [];
     const errs: string[] = [];
-    const res = await runSkillAuditCheck(
+    const res = await run(
       ctx({
         required: ['phase-build'],
         invoked: ['phase-build'],
@@ -202,7 +210,7 @@ describe('skill-audit within the slice (362-01)', () => {
     const errs: string[] = [];
     const c = ctx({ required: ['phase-build'], invoked: ['old-skill'], emits, errs });
     (c.config as unknown as { telemetry: { skillInvocations: boolean } }).telemetry.skillInvocations = false;
-    await runSkillAuditCheck(c);
+    await run(c);
     expect(emits[0]?.invoked).toStrictEqual(['old-skill']);
     expect(emits[0]?.unenforceable).toBe(true);
   });

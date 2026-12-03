@@ -47,14 +47,20 @@ async function patchConfig(root: string, mut: (c: Record<string, unknown>) => vo
 
 /** Seed state.skillAudit.invoked (state.json exists after `draft approve`).
  *  Phase 362: each seeded skill is also stamped now, after the fixture's
- *  `draft approve` opened the slice, so it counts as invoked in this slice. */
+ *  `draft approve` opened the slice, so it counts as invoked in this slice.
+ *  Phase 363: the stamps go to `.cadence/local/skill-stamps.json`, where the
+ *  skill-invoke hook now writes them. */
 async function seedInvoked(root: string, invoked: string[]): Promise<void> {
   const p = join(root, '.cadence/state.json');
   const s = JSON.parse(await readFile(p, 'utf8'));
-  const at = new Date().toISOString();
-  const lastInvokedAt = Object.fromEntries(invoked.map((name) => [name, at]));
-  s.skillAudit = { ...(s.skillAudit ?? { required: [] }), invoked, lastInvokedAt };
+  s.skillAudit = { ...(s.skillAudit ?? { required: [] }), invoked };
   await writeFile(p, JSON.stringify(s, null, 2));
+  const at = new Date().toISOString();
+  await mkdir(join(root, '.cadence/local'), { recursive: true });
+  await writeFile(
+    join(root, '.cadence/local/skill-stamps.json'),
+    JSON.stringify(Object.fromEntries(invoked.map((name) => [name, at])), null, 2),
+  );
 }
 
 /** Add a `requiredSkills:` line into the DRAFT frontmatter (before approve). */

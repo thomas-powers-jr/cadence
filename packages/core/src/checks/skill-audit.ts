@@ -34,18 +34,23 @@ export function skillsInvokedSince(
 }
 
 /** Phase 362: the slice's invoked list — the windowed stamps when the active
- *  draft has an open time, else `invoked` whole. SUMMARYs record this list. */
-export function sliceInvokedSkills(state: WindowState): string[] {
+ *  draft has an open time, else `invoked` whole. SUMMARYs record this list.
+ *  Phase 363: `stamps` are supplied by the caller (settle reads them from
+ *  `.cadence/local/skill-stamps.json`, merged with legacy state stamps, at
+ *  check time); they are no longer read from `state`. */
+export function sliceInvokedSkills(state: WindowState, stamps: Readonly<Record<string, string>> = {}): string[] {
   const open = sliceOpenTime(state);
-  return open === undefined
-    ? [...state.skillAudit.invoked]
-    : skillsInvokedSince(state.skillAudit.lastInvokedAt ?? {}, open);
+  return open === undefined ? [...state.skillAudit.invoked] : skillsInvokedSince(stamps, open);
 }
 
 /** Phase 362: `skill` followed by why it is missing, when there is a reason. */
-function missingWithReason(skill: string, state: WindowState, open: string | undefined): string {
+function missingWithReason(
+  skill: string,
+  state: WindowState,
+  open: string | undefined,
+  stamps: Readonly<Record<string, string>>,
+): string {
   if (open === undefined) return skill;
-  const stamps = state.skillAudit.lastInvokedAt ?? {};
   let latest: string | undefined;
   for (const [name, stamp] of Object.entries(stamps)) {
     if (!satisfies(skill, [name]) || !Number.isFinite(Date.parse(stamp))) continue;
@@ -154,6 +159,7 @@ const hooksUnobservedSuffix = (ids: readonly string[]): string =>
 export const runSkillAuditCheck = async (
   ctx: SettleContext,
   resolvedPacks: ResolvedPack[] = [],
+  stamps: Readonly<Record<string, string>> = {},
 ): Promise<SkillAuditResult> => {
   const config = ctx.config;
 
@@ -196,14 +202,14 @@ export const runSkillAuditCheck = async (
         unenforceable: true,
       });
     } else {
-      const invoked = sliceInvokedSkills(ctx.state);
+      const invoked = sliceInvokedSkills(ctx.state, stamps);
       if (open === undefined) {
         ctx.io.err(
           "skill-audit: the active draft has no open time; counting invocations from this checkout's whole history\n",
         );
       }
       const missing = missingSkills(effectiveRequired, invoked);
-      const missingList = missing.map((s) => missingWithReason(s, ctx.state, open)).join(', ');
+      const missingList = missing.map((s) => missingWithReason(s, ctx.state, open, stamps)).join(', ');
       if (missing.length > 0) {
         // Phase 349: ids in draft task order; key-absent rows count as
         // observed, and a PROGRESS row for an id not in the draft is never

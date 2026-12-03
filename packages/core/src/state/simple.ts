@@ -245,22 +245,6 @@ export class SimpleStateBackend implements StateBackend {
     await atomicWriteText(join(dir, 'STATE.md'), renderStateMd(onDisk));
   }
 
-  /**
-   * Phase 362: revision-exempt stamp of a repeat skill invocation. See the
-   * `StateBackend` interface doc; same shape and race as `stampHookEvent`.
-   */
-  async stampSkillInvocation(
-    update: (lastInvokedAt: Readonly<Record<string, string>>) => Record<string, string>,
-  ): Promise<void> {
-    const dir = await this.resolveStateDir();
-    const statePath = join(dir, 'state.json');
-    if (!existsSync(statePath)) return;
-    const onDisk = await this.readState();
-    onDisk.skillAudit.lastInvokedAt = update(onDisk.skillAudit.lastInvokedAt ?? {});
-    await this.writeState(onDisk);
-    await atomicWriteText(join(dir, 'STATE.md'), renderStateMd(onDisk));
-  }
-
   /** Internal `state.json` primitive (Phase 41.1: private — use `commit`). */
   private async writeState(state: CadenceState): Promise<void> {
     const dir = await this.resolveStateDir();

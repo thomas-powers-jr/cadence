@@ -67,9 +67,9 @@ which internal-first was approved.
   `grep -rn "skills/\|SKILL\.md" --include=*.ts packages/core/src`
   returning nothing. `runSkillAuditCheck` (`packages/core/src/checks/
   skill-audit.ts`) only ever asks *"was this skill name invoked during this
-  slice?"* against telemetry (`ctx.state.skillAudit.lastInvokedAt` stamps at or
-  after the active draft's open time, since phase 362; `invoked` when there is
-  no open time). A pack **declares skills by
+  slice?"* against telemetry (stamps in `.cadence/local/skill-stamps.json`, read at check time,
+  at or after the active draft's open time, since phases 362 and 363;
+  `invoked` when there is no open time). A pack **declares skills by
   name**; the host supplies the content. This is §5's invariant I-6, and it
   is the reason a pack — even a third-party one, later — cannot inject
   agent-facing prose through CADENCE's own surfaces. It genuinely shrinks

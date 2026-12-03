@@ -5002,6 +5002,35 @@ later slice there. Tier `standard`.
   - the window starts at `draft new`, so a required skill run before the
     slice's DRAFT exists does not count.
 
+### Phase 363 — skill stamps leave state.json (rec-20261203-003)
+
+**Objective.** Fix the stamp race the Codex review of v1.77.0 found in phase
+362 (findings 362-1, 362-3, 362-4): stamps in `state.json` written without the
+revision check could lose a structural commit, be erased by a stale commit,
+and were audited from settle's start-of-run copy. Tier `complex`: the first
+phase drafted and built in a cloud session and settled on the PC with Codex
+under dec-20261203-001.
+
+**As built.**
+- T1: new `state/skill-stamps.ts` (pure `applySkillInvokeAt`, moved from
+  hooks; `mergeSkillStamps`; `parseSkillStamps`; best-effort
+  `readSkillStamps` and `writeSkillStamp`). The skill-invoke hook writes
+  `.cadence/local/skill-stamps.json` on every invocation; a repeat never
+  writes `state.json`; a first one commits `invoked` only.
+  `StateBackend.stampSkillInvocation` is gone.
+- T2: `runSkillAuditCheck` and `sliceInvokedSkills` take the stamps as data;
+  settle reads them right before the audit and records that read in the
+  success SUMMARY; a refused SUMMARY reads them fresh. v1.77.0's
+  `lastInvokedAt` is still read and merged.
+- T3: config.md, commands.md, packs-design.md; a patch changeset.
+- Known limits, documented rather than fixed:
+  - `cadence state save`/`load` does not carry the stamps file, so a slice
+    moved between machines needs its required skills invoked again on the
+    settling machine;
+  - two hooks stamping at once can lose one stamp (the later write wins);
+  - a first invocation during a long settle still bumps `revision` and can
+    make settle's final commit refuse, as before this phase.
+
 ### Phase 237 — Invariant promotion from recurring findings *(sketch — contingent)*
 
 **Gate to entry.** Phase 236 settled and has produced enough routed findings for

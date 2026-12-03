@@ -3,12 +3,32 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tempRepo, type Fixture } from '@thomas-powers-jr/cadence-testkit';
 import { HookDispatcher } from '../../src/hooks/dispatcher.js';
-import { applySkillInvokeAt } from '../../src/hooks/handlers.js';
+import { applySkillInvokeAt, handleSkillInvoke } from '../../src/hooks/handlers.js';
 import { SimpleStateBackend } from '../../src/state/simple.js';
+import { skillStampsPath } from '../../src/state/skill-stamps.js';
+import { defaultConfig } from '@thomas-powers-jr/cadence-types';
 
-// Phase 362 (362-01, T1): the skill-invoke hook stamps each invocation's time
-// into state.skillAudit.lastInvokedAt, so settle can tell whether a required
-// skill ran during the slice being settled.
+// Phase 362 (362-01, T1): the skill-invoke hook stamps each invocation's time,
+// so settle can tell whether a required skill ran during the slice being
+// settled. Phase 363 (363-01, T1): the stamps live in
+// `.cadence/local/skill-stamps.json`, outside the compare-and-swap-guarded
+// state.json, and a repeat invocation never writes state.json.
+
+/** The stamps file's object, or `{}` when it does not exist. */
+async function fileStamps(root: string): Promise<Record<string, string>> {
+  try {
+    return JSON.parse(await readFile(skillStampsPath(join(root, '.cadence')), 'utf8')) as Record<string, string>;
+  } catch {
+    return {};
+  }
+}
+
+async function seedInvoked(root: string, invoked: string[]): Promise<void> {
+  const path = join(root, '.cadence/state.json');
+  const raw = JSON.parse(await readFile(path, 'utf8')) as { skillAudit: { invoked: string[] } };
+  raw.skillAudit.invoked = invoked;
+  await writeFile(path, JSON.stringify(raw, null, 2));
+}
 
 let active: Fixture | null = null;
 afterEach(async () => {
@@ -51,7 +71,7 @@ describe('skill-invoke stamps (phase 362)', () => {
 
     const state = await new SimpleStateBackend(active.root).readState();
     expect(state.skillAudit.invoked).toStrictEqual(['phase-build']);
-    expect(state.skillAudit.lastInvokedAt?.['phase-build']).toBe('2026-12-01T10:00:00.000Z');
+    expect((await fileStamps(active.root))['phase-build']).toBe('2026-12-01T10:00:00.000Z');
   });
 
   it('362-01/AC-2: a repeat invocation stamps without bumping revision', async () => {
@@ -66,7 +86,66 @@ describe('skill-invoke stamps (phase 362)', () => {
     const after = await new SimpleStateBackend(active.root).readState();
     expect(after.revision).toBe(before.revision);
     expect(after.skillAudit.invoked).toStrictEqual(['phase-build']);
-    expect(after.skillAudit.lastInvokedAt?.['phase-build']).toBe('2026-12-01T11:00:00.000Z');
+    expect((await fileStamps(active.root))['phase-build']).toBe('2026-12-01T11:00:00.000Z');
+  });
+
+  it("363-01/AC-1: a repeat invocation stamps the file and leaves the state's skill audit and revision alone", async () => {
+    active = await tempRepo({ initialized: true });
+    await seedInvoked(active.root, ['phase-build']);
+    const before = await new SimpleStateBackend(active.root).readState();
+
+    const d = new HookDispatcher(active.root, () => new Date('2026-12-01T10:00:00.000Z'));
+    await d.dispatch('skill-invoke', { cwd: active.root, event: 'skill-invoke', raw: { skill: 'phase-build' } });
+
+    const after = await new SimpleStateBackend(active.root).readState();
+    expect(await fileStamps(active.root)).toStrictEqual({ 'phase-build': '2026-12-01T10:00:00.000Z' });
+    expect(after.revision).toBe(before.revision);
+    expect(after.skillAudit).toStrictEqual({ required: [], invoked: ['phase-build'] });
+  });
+
+  it('363-01/AC-2: a first invocation is recorded in both places, and state gains no stamp', async () => {
+    active = await tempRepo({ initialized: true });
+    const d = new HookDispatcher(active.root, () => new Date('2026-12-01T10:00:00.000Z'));
+    await d.dispatch('skill-invoke', { cwd: active.root, event: 'skill-invoke', raw: { skill: 'phase-build' } });
+
+    const state = await new SimpleStateBackend(active.root).readState();
+    expect(state.skillAudit.invoked).toStrictEqual(['phase-build']);
+    expect(Object.keys(state.skillAudit)).not.toContain('lastInvokedAt');
+    expect(await fileStamps(active.root)).toStrictEqual({ 'phase-build': '2026-12-01T10:00:00.000Z' });
+  });
+
+  it('363-01/AC-3: a stale commit no longer erases a stamp', async () => {
+    active = await tempRepo({ initialized: true });
+    await seedInvoked(active.root, ['phase-build']);
+    const backend = new SimpleStateBackend(active.root);
+    const snapshot = await backend.readState();
+
+    const d = new HookDispatcher(active.root, () => new Date('2026-12-01T10:00:00.000Z'));
+    await d.dispatch('skill-invoke', { cwd: active.root, event: 'skill-invoke', raw: { skill: 'phase-build' } });
+
+    await expect(backend.commit(snapshot)).resolves.toBeUndefined();
+    expect((await fileStamps(active.root))['phase-build']).toBe('2026-12-01T10:00:00.000Z');
+  });
+
+  it('363-01/AC-4: a repeat invocation cannot overwrite a newer structural commit', async () => {
+    active = await tempRepo({ initialized: true });
+    await seedInvoked(active.root, ['phase-build']);
+    const backend = new SimpleStateBackend(active.root);
+    const older = await backend.readState();
+    const newer = structuredClone(older);
+    newer.activeDraft = '01-01';
+    await backend.commit(newer);
+
+    await handleSkillInvoke(
+      { cwd: active.root, event: 'skill-invoke', raw: { skill: 'phase-build' } },
+      older,
+      defaultConfig,
+      backend,
+      () => new Date('2026-12-01T10:00:00.000Z'),
+    );
+
+    expect((await backend.readState()).activeDraft).toBe('01-01');
+    expect((await fileStamps(active.root))['phase-build']).toBe('2026-12-01T10:00:00.000Z');
   });
 
   it('362-01/AC-3: past the cap the key with the smallest stamp is evicted', () => {
