@@ -1,0 +1,2 @@
+# Prompts built by run.sh --dry-run; the findings files are what gets committed.
+*.dry-run.md
