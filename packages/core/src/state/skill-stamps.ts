@@ -139,18 +139,28 @@ export async function readSkillStamps(
 /**
  * Best-effort stamp write for the skill-invoke hook: reads the file (an
  * unreadable one is replaced), applies `applySkillInvokeAt`, and writes it
- * atomically, creating `local/`. Throws only on an I/O failure, which the
- * hook catches and logs.
+ * atomically, creating `local/`. Returns `replacedUnreadable: true` when an
+ * existing file could not be used and was replaced, so the hook can say so.
+ * Throws only on an I/O failure, which the hook catches and logs.
  */
-export async function writeSkillStamp(stateDir: string, skill: string, at: string, cap: number): Promise<void> {
+export async function writeSkillStamp(
+  stateDir: string,
+  skill: string,
+  at: string,
+  cap: number,
+): Promise<{ replacedUnreadable: boolean }> {
   let current: Record<string, string> = {};
+  let replacedUnreadable = false;
   try {
     const parsed = parseSkillStamps(await readFile(skillStampsPath(stateDir), 'utf8'));
     if (parsed.ok) current = parsed.stamps;
-  } catch {
+    else replacedUnreadable = true;
+  } catch (err) {
     current = {};
+    if ((err as NodeJS.ErrnoException).code !== 'ENOENT') replacedUnreadable = true;
   }
   const next = applySkillInvokeAt(current, skill, at, cap);
   await mkdir(dirname(skillStampsPath(stateDir)), { recursive: true });
   await atomicWriteText(skillStampsPath(stateDir), `${JSON.stringify(next, null, 2)}\n`);
+  return { replacedUnreadable };
 }

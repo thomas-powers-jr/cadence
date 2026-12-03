@@ -538,7 +538,12 @@ export async function handleSkillInvoke(
   // Best-effort: a failed stamp write is logged and never fails the hook or
   // skips the first-invocation commit below.
   try {
-    await writeSkillStamp(await backend.resolveStateDir(), skill, now().toISOString(), SKILL_AUDIT_CAP);
+    const written = await writeSkillStamp(await backend.resolveStateDir(), skill, now().toISOString(), SKILL_AUDIT_CAP);
+    if (written.replacedUnreadable) {
+      process.stderr.write(
+        'cadence skill-invoke: .cadence/local/skill-stamps.json was unreadable and has been replaced; earlier stamps in it are lost\n',
+      );
+    }
   } catch (err) {
     getLogger().debug('skill-invoke: stamp write failed', { skill, error: (err as Error).message });
   }

@@ -143,4 +143,16 @@ describe('settle records the slice skill audit (362-01)', () => {
     expect(Object.keys(raw.skillAudit)).not.toContain('lastInvokedAt');
     expect(verifySummaryContentHash(SummaryZ.parse(raw))).toBe('MATCH');
   });
+
+  it('363-01/AC-8: a refused settle prints the unreadable-stamps notice once', async () => {
+    const root = await setupRepo('file');
+    await writeFile(join(root, '.cadence', 'local', 'skill-stamps.json'), 'not json');
+    const err: string[] = [];
+    const io: CommandIO = { out: () => {}, err: (s) => err.push(s) };
+    const res = await settleService(root, { auto: true, now: () => FIXED_NOW }, io);
+    expect(res.exitCode).toBe(1);
+    const notices = err.join('').split('\n').filter((l) => l.includes('skill-stamps.json is unreadable'));
+    expect(notices).toHaveLength(1);
+  });
 });
+

@@ -135,6 +135,8 @@ describe('skill-invoke stamps (phase 362)', () => {
     const newer = structuredClone(older);
     newer.activeDraft = '01-01';
     await backend.commit(newer);
+    const statePath = join(active.root, '.cadence/state.json');
+    const before = await readFile(statePath, 'utf8');
 
     await handleSkillInvoke(
       { cwd: active.root, event: 'skill-invoke', raw: { skill: 'phase-build' } },
@@ -145,6 +147,9 @@ describe('skill-invoke stamps (phase 362)', () => {
     );
 
     expect((await backend.readState()).activeDraft).toBe('01-01');
+    // The repeat invocation must not rewrite state.json at all: phase 362's
+    // read-modify-write is what could overwrite a commit landing mid-write.
+    expect(await readFile(statePath, 'utf8')).toBe(before);
     expect((await fileStamps(active.root))['phase-build']).toBe('2026-12-01T10:00:00.000Z');
   });
 

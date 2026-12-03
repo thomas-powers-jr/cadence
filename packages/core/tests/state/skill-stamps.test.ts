@@ -79,9 +79,15 @@ describe('skill stamps file (363-01)', () => {
     const dir = await stateDir();
     await mkdir(join(dir, 'local'), { recursive: true });
     await writeFile(skillStampsPath(dir), 'not json');
-    await writeSkillStamp(dir, 'phase-build', '2026-12-01T10:00:00.000Z', 100);
+    expect(await writeSkillStamp(dir, 'phase-build', '2026-12-01T10:00:00.000Z', 100)).toStrictEqual({
+      replacedUnreadable: true,
+    });
+    expect(await writeSkillStamp(dir, 'tdd', '2026-12-01T10:05:00.000Z', 100)).toStrictEqual({
+      replacedUnreadable: false,
+    });
     expect(JSON.parse(await readFile(skillStampsPath(dir), 'utf8'))).toStrictEqual({
       'phase-build': '2026-12-01T10:00:00.000Z',
+      tdd: '2026-12-01T10:05:00.000Z',
     });
   });
 });

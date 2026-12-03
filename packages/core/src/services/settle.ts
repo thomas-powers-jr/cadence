@@ -1152,12 +1152,16 @@ async function writeRefusedSettleSummary(
   foreignBinaryMismatch: { runningBinaryPath: string; repoToplevel: string } | null,
   now: () => string,
   io: CommandIO,
+  auditStamps?: Readonly<Record<string, string>>,
 ): Promise<CommandResult> {
-  // Phase 363: a refused SUMMARY is written before (or instead of) the
-  // skill-audit check, so it reads the stamps fresh here.
-  const refusedStamps = await readSkillStamps(join(cwd, '.cadence'), state.skillAudit.lastInvokedAt, {
-    err: (line) => io.err(line),
-  });
+  // Phase 363: when the skill-audit check already read the stamps, record
+  // that read (so the notice for an unreadable file prints once and the
+  // SUMMARY shows what was audited); a refusal before the audit reads fresh.
+  const refusedStamps =
+    auditStamps ??
+    (await readSkillStamps(join(cwd, '.cadence'), state.skillAudit.lastInvokedAt, {
+      err: (line) => io.err(line),
+    }));
   const refusedSummary: Summary = {
     schemaVersion: 2,
     draftId: state.activeDraft!,
@@ -1431,7 +1435,14 @@ type AnomalyAndSkillAuditResult =
        *  the success SUMMARY records the same read. */
       skillStamps: Record<string, string>;
     }
-  | { ok: false; result: CommandResult; refusal: DryRunRefusal };
+  | {
+      ok: false;
+      result: CommandResult;
+      refusal: DryRunRefusal;
+      /** Phase 363: present when the skill-audit check itself refused, so the
+       *  refused SUMMARY records the read the audit counted. */
+      skillStamps?: Record<string, string>;
+    };
 
 /**
  * Concern 7 (phase 228 T3): anomaly collection + notify + skill-audit check.
@@ -1606,6 +1617,7 @@ async function runAnomalyAndSkillAuditChecks(
       return {
         ok: false,
         result: { exitCode: 1 },
+        skillStamps,
         // The full line `runSkillAuditCheck` printed (checks/skill-audit.ts),
         // returned by it rather than rebuilt here (phase 349), so the dry run
         // and the real run cannot drift apart.
@@ -2408,6 +2420,7 @@ export async function settleService(
       return await writeRefusedSettleSummary(
         cwd, activePhase, state, draft, progress, gates,
         acc.codeReview, acc.securityAudit, cadenceConfig, foreignBinaryMismatch, now, io,
+        anomalyResult.skillStamps,
       );
     }
     // Phase 332 (332-01, T3, D-CA dec-20261016-004): code-review/security-
@@ -2443,6 +2456,7 @@ export async function settleService(
       return await writeRefusedSettleSummary(
         cwd, activePhase, state, draft, progress, gates,
         acc.codeReview, acc.securityAudit, cadenceConfig, foreignBinaryMismatch, now, io,
+        anomalyResult.skillStamps,
       );
     }
     const { acResultsWithEvidence, evidenceFloorBypassesUsed, offLadderExcludedIds } = evidenceResult.data;

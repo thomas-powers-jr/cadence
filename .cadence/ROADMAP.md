@@ -5029,7 +5029,13 @@ under dec-20261203-001.
     settling machine;
   - two hooks stamping at once can lose one stamp (the later write wins);
   - a first invocation during a long settle still bumps `revision` and can
-    make settle's final commit refuse, as before this phase.
+    make settle's final commit refuse, as before this phase;
+  - settle reads the stamps file on every run, so a corrupt file prints its
+    notice even when nothing is required (whole-branch review, accepted).
+- Whole-branch review fixes: the unreadable-file notice prints once on a
+  skill-audit refusal (the refused SUMMARY reuses the audit's read); a
+  replaced unreadable file is announced on stderr; AC-4's test now requires
+  `state.json` byte-identical, which v1.77.0's code fails.
 
 ### Phase 237 — Invariant promotion from recurring findings *(sketch — contingent)*
 
