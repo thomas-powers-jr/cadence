@@ -1940,3 +1940,20 @@ docs/agents/domain.md (lines 9, 20, 31) describes a docs/adr/ layout; this repo 
 - next: cadence milestone propose
 
 When SessionStart fires with source compact, clear or startup, checkpoint's session-start walks the gate back to idle (packages/checkpoint/src/session-start.ts walkToIdle). From armed (the Stop gate demanded a handoff that was never written) it takes the guarded armed -> idle edge with ctx.sessionReset, and nothing is printed: transitionStore (packages/checkpoint/src/state.ts) writes stderr only on a refusal, and walkToIdle adds no notice of its own. So when auto-compaction wins the race against the Stop gate (which only acts at a Stop, i.e. at turn end), the owed handoff vanishes without a trace, against the house Quiet Fallback rule. Ask: when the walk starts from armed, print one stderr line naming the source and that a handoff was owed and not written (pointing at the newest .cadence/local/precompact record when one exists, since core's PreCompact handler writes it just before), and record it in the machine store extras so a later read can tell a reset-from-armed from a clean one. Never block, never write stdout (cadence's own SessionStart owns the context injection). Related: rec-20261101-002 (blocking auto PreCompact, needs-evidence; gap M10).
+
+## rec-20261203-002 — Enforce the settle-location rule: warn when a gate-touching DRAFT declares a tier below complex, or settles without a real reviewer
+
+- status: candidate
+- ready: ready-for-cadence-spec
+- priority: medium
+- leverage: 5/10
+- risk: 5/10
+- confidence: 70%
+- decay: fresh
+- areas: gates, coherence, settle
+- files: packages/core/src/coherence/check.ts, packages/core/src/services/settle.ts
+- decisions: dec-20261203-001 (active)
+- evidence: 2 Dec 2026 state assessment: 349-362 settled mixed with ai-verified 0; 350/351/352/362 changed gates
+- next: cadence milestone propose
+
+dec (2026-12-03) makes it a rule that a phase whose DRAFT files: touch packages/core/src/gates/, checks/, verify/ or settle (services/settle*.ts) declares tier complex (standard profile then adds code-review and deep-verify) and settles on the PC with Codex (host-cli). It is operator-review only today, which is how phases 349-362 shipped with no recorded review. Ask: cadence draft check emits a warning (like UNBOUNDED_AC_THEN, never a block) when such a DRAFT declares quick-fix or standard; and settle prints a loud notice, recorded in the SUMMARY, when such a phase settles with code-review or deep-verify skipped or served by mock. The path list should be config, defaulting to those four.

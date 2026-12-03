@@ -3516,6 +3516,13 @@
       "kind": "note",
       "summary": "Autocompact assessment 2026-12-03: walkToIdle and transitionStore only write stderr on refusal; the armed -> idle sessionReset edge succeeds silently",
       "createdAt": "2026-12-03T15:45:13.622Z"
+    },
+    {
+      "id": "ev-20261203-002",
+      "recommendationId": "rec-20261203-002",
+      "kind": "note",
+      "summary": "2 Dec 2026 state assessment: 349-362 settled mixed with ai-verified 0; 350/351/352/362 changed gates",
+      "createdAt": "2026-12-03T18:05:03.442Z"
     }
   ]
 }

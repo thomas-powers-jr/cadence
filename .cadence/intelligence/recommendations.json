@@ -3496,6 +3496,38 @@
       "decisionIds": [],
       "createdAt": "2026-12-03T15:45:13.622Z",
       "updatedAt": "2026-12-03T15:45:13.622Z"
+    },
+    {
+      "id": "rec-20261203-002",
+      "title": "Enforce the settle-location rule: warn when a gate-touching DRAFT declares a tier below complex, or settles without a real reviewer",
+      "summary": "dec (2026-12-03) makes it a rule that a phase whose DRAFT files: touch packages/core/src/gates/, checks/, verify/ or settle (services/settle*.ts) declares tier complex (standard profile then adds code-review and deep-verify) and settles on the PC with Codex (host-cli). It is operator-review only today, which is how phases 349-362 shipped with no recorded review. Ask: cadence draft check emits a warning (like UNBOUNDED_AC_THEN, never a block) when such a DRAFT declares quick-fix or standard; and settle prints a loud notice, recorded in the SUMMARY, when such a phase settles with code-review or deep-verify skipped or served by mock. The path list should be config, defaulting to those four.",
+      "source": "manual",
+      "status": "candidate",
+      "readiness": "ready-for-cadence-spec",
+      "priority": "medium",
+      "leverageScore": 5,
+      "riskScore": 5,
+      "confidence": 0.7,
+      "decayState": "fresh",
+      "affectedAreas": [
+        "gates",
+        "coherence",
+        "settle"
+      ],
+      "affectedFiles": [
+        "packages/core/src/coherence/check.ts",
+        "packages/core/src/services/settle.ts"
+      ],
+      "suggestedBackendAction": "cadence milestone propose",
+      "evidenceIds": [
+        "ev-20261203-002"
+      ],
+      "assumptionIds": [],
+      "decisionIds": [
+        "dec-20261203-001"
+      ],
+      "createdAt": "2026-12-03T18:05:03.442Z",
+      "updatedAt": "2026-12-03T18:05:03.442Z"
     }
   ],
   "archived": [

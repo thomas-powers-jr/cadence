@@ -420,6 +420,20 @@ the rule that prevents it — with the enforcement layer where one exists.
 - **The Mock Mirage.** Treating a green `deep-verify` under the `mock`
   provider as real verification. → Mock is a deterministic placeholder;
   `cadence doctor` reports whether real verification is wired.
+- **The Cloud Settle.** Settling a phase that changes what a gate does
+  where no cross-model review can run. → A phase whose DRAFT `files:` touch
+  `packages/core/src/gates/`, `packages/core/src/checks/`,
+  `packages/core/src/verify/` or settle (`packages/core/src/services/settle*.ts`)
+  declares `tier: complex` (under the standard profile that cell adds
+  `code-review` and `deep-verify`) and settles on the PC with Codex:
+  `CADENCE_HOST_CLI_BIN=codex cadence settle run --auto`, then its
+  `SUMMARY.json` must show `provider: "host-cli"` for both gates, not a mock
+  fallback. A cloud session may draft and build such a phase but stops
+  before settle and says so in its handoff; docs-only, test-only and
+  record-only phases may settle in the cloud. Precedent: phases 349–362
+  (all of v1.77.0) settled in cloud sessions with no recorded review, four
+  of them gate changes (dec-20261203-001). *(Operator review only —
+  rec-20261203-002 proposes the warning.)*
 - **The Speculative Stamp.** Hardcoding a next version number or release
   date into docs mid-feature. → Version strings enter docs in the release
   phase via changesets. A whole-branch review has caught exactly this.
