@@ -3509,6 +3509,13 @@
       "kind": "note",
       "summary": "grep -n adr docs/agents/domain.md on main 95c9a612",
       "createdAt": "2026-12-01T18:15:28.787Z"
+    },
+    {
+      "id": "ev-20261203-001",
+      "recommendationId": "rec-20261203-001",
+      "kind": "note",
+      "summary": "Autocompact assessment 2026-12-03: walkToIdle and transitionStore only write stderr on refusal; the armed -> idle sessionReset edge succeeds silently",
+      "createdAt": "2026-12-03T15:45:13.622Z"
     }
   ]
 }

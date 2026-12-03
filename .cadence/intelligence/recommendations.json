@@ -3467,6 +3467,35 @@
       "decisionIds": [],
       "createdAt": "2026-12-01T18:15:28.787Z",
       "updatedAt": "2026-12-01T18:15:28.787Z"
+    },
+    {
+      "id": "rec-20261203-001",
+      "title": "Checkpoint SessionStart reset drops an owed handoff silently: announce armed -> idle on compact/clear/startup",
+      "summary": "When SessionStart fires with source compact, clear or startup, checkpoint's session-start walks the gate back to idle (packages/checkpoint/src/session-start.ts walkToIdle). From armed (the Stop gate demanded a handoff that was never written) it takes the guarded armed -> idle edge with ctx.sessionReset, and nothing is printed: transitionStore (packages/checkpoint/src/state.ts) writes stderr only on a refusal, and walkToIdle adds no notice of its own. So when auto-compaction wins the race against the Stop gate (which only acts at a Stop, i.e. at turn end), the owed handoff vanishes without a trace, against the house Quiet Fallback rule. Ask: when the walk starts from armed, print one stderr line naming the source and that a handoff was owed and not written (pointing at the newest .cadence/local/precompact record when one exists, since core's PreCompact handler writes it just before), and record it in the machine store extras so a later read can tell a reset-from-armed from a clean one. Never block, never write stdout (cadence's own SessionStart owns the context injection). Related: rec-20261101-002 (blocking auto PreCompact, needs-evidence; gap M10).",
+      "source": "manual",
+      "status": "candidate",
+      "readiness": "ready-for-cadence-spec",
+      "priority": "medium",
+      "leverageScore": 5,
+      "riskScore": 5,
+      "confidence": 0.7,
+      "decayState": "fresh",
+      "affectedAreas": [
+        "checkpoint",
+        "hooks"
+      ],
+      "affectedFiles": [
+        "packages/checkpoint/src/session-start.ts",
+        "packages/checkpoint/src/state.ts"
+      ],
+      "suggestedBackendAction": "cadence milestone propose",
+      "evidenceIds": [
+        "ev-20261203-001"
+      ],
+      "assumptionIds": [],
+      "decisionIds": [],
+      "createdAt": "2026-12-03T15:45:13.622Z",
+      "updatedAt": "2026-12-03T15:45:13.622Z"
     }
   ],
   "archived": [
@@ -13332,12 +13361,12 @@
       ],
       "assumptionIds": [],
       "decisionIds": [],
-      "scoutId": "scout-20260917-expansion-1",
-      "createdAt": "2026-09-17T23:54:45.845Z",
-      "updatedAt": "2026-12-02T16:22:24.116Z",
       "shippedRef": "phase 362 (PR #630): config.md skillAudit section names the slice window (AC-14)",
+      "scoutId": "scout-20260917-expansion-1",
       "archivedAt": "2026-12-02T16:22:24.116Z",
-      "archiveReason": "shipped"
+      "archiveReason": "shipped",
+      "createdAt": "2026-09-17T23:54:45.845Z",
+      "updatedAt": "2026-12-02T16:22:24.116Z"
     }
   ]
 }
