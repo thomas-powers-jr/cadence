@@ -1,0 +1,9 @@
+1. **Should-fix — [draft-check.ts](/C:/Users/Thomas/Documents/Projects/cadence/packages/core/src/services/draft-check.ts:39):** A warning forces configuration loading, so a warning-only coherence result can exit 1 instead of the documented 0. With a valid DRAFT whose Then-text is `Every row passes` and a malformed `.cadence/config.json`, the command prints `UNBOUNDED_AC_THEN` and then fails while loading config; a clean DRAFT skips that load and exits 0. The current tree still has this behavior.
+
+2. **Should-fix — [check-unbounded-then.test.ts](/C:/Users/Thomas/Documents/Projects/cadence/packages/core/tests/coherence/check-unbounded-then.test.ts:116):** The AC-3 test calls the renderer directly, so it does not prove that `draft new --template` produces the tested DRAFT. For example, if the command stopped using the requested template or altered its output before writing, this test could still pass. The current tree still tests the renderer rather than the command’s generated files.
+
+3. **Should-fix — [commands.md](/C:/Users/Thomas/Documents/Projects/cadence/docs/reference/commands.md:361):** The reference says `draft check` modifies no files, but its warning notification can append to a file. With `notify.transport` set to `file`, `anomaly-notify` in the effective gate set, and an AC containing `every`, checking the DRAFT appends an event to the configured anomaly log. The current tree still makes that write.
+
+4. **Nit — [commands.md](/C:/Users/Thomas/Documents/Projects/cadence/docs/reference/commands.md:389):** The reference says approval shows an anomaly line whenever `anomaly-notify` is in the cell, although delivery depends on the configured transport. With `notify.transport: "none"`, approval emits no line; with `file`, it writes an event to the log. The current tree still has this wording.
+
+Nothing blocking.

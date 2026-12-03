@@ -3523,6 +3523,62 @@
       "kind": "note",
       "summary": "2 Dec 2026 state assessment: 349-362 settled mixed with ai-verified 0; 350/351/352/362 changed gates",
       "createdAt": "2026-12-03T18:05:03.442Z"
+    },
+    {
+      "id": "ev-20261203-003",
+      "recommendationId": "rec-20261203-003",
+      "kind": "note",
+      "summary": "Codex cross-model review of v1.77.0, 2026-12-03 (docs/handoffs/codex-review-1.77.0/)",
+      "createdAt": "2026-12-03T18:34:45.757Z"
+    },
+    {
+      "id": "ev-20261203-004",
+      "recommendationId": "rec-20261203-004",
+      "kind": "note",
+      "summary": "Codex cross-model review of v1.77.0, 2026-12-03 (docs/handoffs/codex-review-1.77.0/)",
+      "createdAt": "2026-12-03T18:34:46.175Z"
+    },
+    {
+      "id": "ev-20261203-005",
+      "recommendationId": "rec-20261203-005",
+      "kind": "note",
+      "summary": "Codex cross-model review of v1.77.0, 2026-12-03 (docs/handoffs/codex-review-1.77.0/)",
+      "createdAt": "2026-12-03T18:34:46.509Z"
+    },
+    {
+      "id": "ev-20261203-006",
+      "recommendationId": "rec-20261203-006",
+      "kind": "note",
+      "summary": "Codex cross-model review of v1.77.0, 2026-12-03 (docs/handoffs/codex-review-1.77.0/)",
+      "createdAt": "2026-12-03T18:34:46.864Z"
+    },
+    {
+      "id": "ev-20261203-007",
+      "recommendationId": "rec-20261203-007",
+      "kind": "note",
+      "summary": "Codex cross-model review of v1.77.0, 2026-12-03 (docs/handoffs/codex-review-1.77.0/)",
+      "createdAt": "2026-12-03T18:34:47.263Z"
+    },
+    {
+      "id": "ev-20261203-008",
+      "recommendationId": "rec-20261203-008",
+      "kind": "note",
+      "summary": "Codex cross-model review of v1.77.0, 2026-12-03 (docs/handoffs/codex-review-1.77.0/)",
+      "createdAt": "2026-12-03T18:34:47.613Z"
+    },
+    {
+      "id": "ev-20261203-009",
+      "recommendationId": "rec-20261203-009",
+      "kind": "note",
+      "summary": "Codex cross-model review of v1.77.0, 2026-12-03 (docs/handoffs/codex-review-1.77.0/)",
+      "createdAt": "2026-12-03T18:34:47.994Z"
+    },
+    {
+      "id": "ev-20261203-010",
+      "recommendationId": "rec-20261203-010",
+      "kind": "note",
+      "summary": "Codex cross-model review of v1.77.0, 2026-12-03 (docs/handoffs/codex-review-1.77.0/)",
+      "createdAt": "2026-12-03T18:34:48.374Z"
     }
   ]
 }
