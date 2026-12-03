@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { mkdir, readdir, readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { atomicWriteText } from './atomic-write.js';
@@ -12,13 +13,17 @@ import { atomicWriteText } from './atomic-write.js';
  * erase a stamp, and leave settle auditing a stale copy (Codex findings
  * 362-1/3/4).
  *
- * One file per skill (as built, after the settle-time Codex code review): each
- * hook writes only its own skill's file, atomically, with no read-modify-write,
- * so concurrent hooks for different skills cannot overwrite each other's
- * stamps. Two invocations of the same skill at once both write a current time;
- * the later rename wins, which is harmless. The file name is the skill name's
- * UTF-8 bytes in lowercase hex, safe on case-insensitive file systems and for
- * names such as `superpowers:brainstorming`.
+ * Append-only entries (as built, after two settle-time Codex code reviews): every
+ * invocation writes a NEW, uniquely named file `<hex(skill)>.<random>.json`
+ * holding `{ skill, at }`, and no file is ever overwritten. A reader takes the
+ * newest parseable time per skill, so concurrent hooks cannot lose each
+ * other's stamps and a late write of an older time cannot hide a newer one.
+ * Pruning deletes only files that were in its own listing and were already
+ * superseded (an older entry of the same skill, or every listed entry of a
+ * skill evicted past the cap), so a stamp written after that listing is never
+ * deleted. The hex prefix is the skill name's UTF-8 bytes, safe on
+ * case-insensitive file systems and for names such as
+ * `superpowers:brainstorming`.
  *
  * Pure: `applySkillInvokeAt`, `mergeSkillStamps`, `parseSkillStampEntry`,
  * `skillStampFileName`. Impure, best-effort: `readSkillStamps` (never throws),
@@ -33,9 +38,9 @@ export function skillStampsDir(stateDir: string): string {
 /** The directory as operators see it, used in notices. */
 const STAMPS_DISPLAY_DIR = '.cadence/local/skill-stamps/';
 
-/** Pure: a skill's stamp file name, its UTF-8 bytes in lowercase hex plus `.json`. */
-export function skillStampFileName(skill: string): string {
-  return `${Buffer.from(skill, 'utf8').toString('hex')}.json`;
+/** Pure: a skill's stamp file-name prefix, its UTF-8 bytes in lowercase hex. */
+export function skillStampFileName(skill: string, unique: string = randomUUID()): string {
+  return `${Buffer.from(skill, 'utf8').toString('hex')}.${unique}.json`;
 }
 
 /**
@@ -115,10 +120,20 @@ export interface SkillStampsIO {
   err(line: string): void;
 }
 
-/** Best-effort: every readable entry in the stamps directory, and the names of unreadable ones. */
-async function readStampEntries(
-  stateDir: string,
-): Promise<{ entries: { file: string; skill: string; at: string }[]; unreadable: string[] }> {
+/** One listed stamp entry. */
+export interface SkillStampEntry {
+  file: string;
+  skill: string;
+  at: string;
+}
+
+/**
+ * Best-effort listing of the stamps directory: every readable entry, and the
+ * names of entries that exist but cannot be read or parsed. A missing
+ * directory, or an entry removed between the listing and its read (another
+ * writer's pruning), is no entry and not unreadable. Never throws.
+ */
+async function listEntries(stateDir: string): Promise<{ entries: SkillStampEntry[]; unreadable: string[] }> {
   const dir = skillStampsDir(stateDir);
   let names: string[];
   try {
@@ -126,25 +141,40 @@ async function readStampEntries(
   } catch {
     return { entries: [], unreadable: [] };
   }
-  const entries: { file: string; skill: string; at: string }[] = [];
+  const entries: SkillStampEntry[] = [];
   const unreadable: string[] = [];
   for (const file of names.filter((n) => n.endsWith('.json')).sort()) {
+    let text: string;
     try {
-      const parsed = parseSkillStampEntry(await readFile(join(dir, file), 'utf8'));
-      if (parsed.ok) entries.push({ file, skill: parsed.skill, at: parsed.at });
-      else unreadable.push(file);
-    } catch {
-      // Removed between readdir and read (an eviction): not unreadable, just gone.
+      text = await readFile(join(dir, file), 'utf8');
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code !== 'ENOENT') unreadable.push(file);
+      continue;
     }
+    const parsed = parseSkillStampEntry(text);
+    if (parsed.ok) entries.push({ file, skill: parsed.skill, at: parsed.at });
+    else unreadable.push(file);
   }
   return { entries, unreadable };
 }
 
+/** Best-effort: the readable entries in the stamps directory (for pruning). */
+export async function listSkillStampEntries(stateDir: string): Promise<SkillStampEntry[]> {
+  return (await listEntries(stateDir)).entries;
+}
+
+/** Pure: the newest parseable time per skill (an unparseable time only when a skill has nothing better). */
+function newestPerSkill(entries: readonly SkillStampEntry[]): Record<string, string> {
+  let out: Record<string, string> = {};
+  for (const e of entries) out = mergeSkillStamps({ [e.skill]: e.at }, out);
+  return out;
+}
+
 /**
- * Best-effort read of the stamps for an audit: every readable entry in the
- * stamps directory, merged with the legacy state stamps. A missing directory
- * is no stamps, silently; unreadable entries are skipped with one stderr line
- * naming them. Never throws.
+ * Best-effort read of the stamps for an audit: the newest entry per skill in
+ * the stamps directory, merged with the legacy state stamps. A missing
+ * directory is no stamps, silently; entries that exist but cannot be read or
+ * parsed are skipped with one stderr line naming them. Never throws.
  */
 export async function readSkillStamps(
   stateDir: string,
@@ -152,42 +182,73 @@ export async function readSkillStamps(
   io: SkillStampsIO,
 ): Promise<Record<string, string>> {
   try {
-    const { entries, unreadable } = await readStampEntries(stateDir);
+    const { entries, unreadable } = await listEntries(stateDir);
     if (unreadable.length > 0) {
       io.err(
         `skill-audit: ${unreadable.length} unreadable stamp file(s) in ${STAMPS_DISPLAY_DIR} skipped (${unreadable.join(', ')}); counting the rest and the stamps in state.json\n`,
       );
     }
-    const file: Record<string, string> = {};
-    for (const e of entries) file[e.skill] = e.at;
-    return mergeSkillStamps(file, legacy);
+    return mergeSkillStamps(newestPerSkill(entries), legacy);
   } catch {
     return mergeSkillStamps({}, legacy);
   }
 }
 
 /**
- * Best-effort stamp write for the skill-invoke hook: writes the skill's own
- * file atomically (replacing an unreadable one), creating the directory, then
- * evicts past `cap` with `applySkillInvokeAt`'s rule (oldest stamp first,
- * unparseable first, never the skill just stamped). An eviction that races
- * another is harmless: it only removes files. Throws only on an I/O failure of
- * the skill's own write, which the hook catches and logs.
+ * Pure: which files in `listing` pruning may delete. Only listed files are ever
+ * named, so an entry written after the listing survives. Deleted: every listed
+ * entry of a skill except that skill's newest listed one (superseded), and,
+ * past `cap` skills, every listed entry of the skills `applySkillInvokeAt`'s
+ * rule evicts (oldest newest-stamp first, never `keepSkill`).
+ */
+export function planSkillStampDeletions(
+  listing: readonly SkillStampEntry[],
+  cap: number,
+  keepSkill: string,
+): string[] {
+  const newest = newestPerSkill(listing);
+  const keepNewestFile = new Map<string, string>();
+  for (const e of listing) {
+    const cur = keepNewestFile.get(e.skill);
+    if (cur === undefined || e.at === newest[e.skill]) keepNewestFile.set(e.skill, e.file);
+  }
+  let survivors = newest;
+  if (Object.keys(newest).length > cap) {
+    const keepAt = newest[keepSkill];
+    survivors = keepAt === undefined ? newest : Object.fromEntries(
+      Object.entries(newest).filter(([s]) => s in applySkillInvokeAt(newest, keepSkill, keepAt, cap)),
+    );
+  }
+  return listing
+    .filter((e) => !(e.skill in survivors) || keepNewestFile.get(e.skill) !== e.file)
+    .map((e) => e.file);
+}
+
+/** Best-effort: deletes the files `planSkillStampDeletions` names for `listing`. Never throws. */
+export async function pruneSkillStamps(
+  stateDir: string,
+  listing: readonly SkillStampEntry[],
+  cap: number,
+  keepSkill: string,
+): Promise<void> {
+  for (const file of planSkillStampDeletions(listing, cap, keepSkill)) {
+    try {
+      await rm(join(skillStampsDir(stateDir), file), { force: true });
+    } catch {
+      // Best-effort.
+    }
+  }
+}
+
+/**
+ * Best-effort stamp write for the skill-invoke hook: writes a NEW uniquely
+ * named entry atomically (never overwriting one), creating the directory, then
+ * prunes from a fresh listing. Throws only on an I/O failure of the entry's own
+ * write, which the hook catches and logs.
  */
 export async function writeSkillStamp(stateDir: string, skill: string, at: string, cap: number): Promise<void> {
   const dir = skillStampsDir(stateDir);
   await mkdir(dir, { recursive: true });
   await atomicWriteText(join(dir, skillStampFileName(skill)), `${JSON.stringify({ skill, at }, null, 2)}\n`);
-  try {
-    const { entries } = await readStampEntries(stateDir);
-    if (entries.length <= cap) return;
-    const all: Record<string, string> = {};
-    for (const e of entries) all[e.skill] = e.at;
-    const keep = applySkillInvokeAt(all, skill, at, cap);
-    for (const e of entries) {
-      if (!(e.skill in keep)) await rm(join(dir, e.file), { force: true });
-    }
-  } catch {
-    // Eviction is best-effort; the stamp itself is already written.
-  }
+  await pruneSkillStamps(stateDir, await listSkillStampEntries(stateDir), cap, skill);
 }

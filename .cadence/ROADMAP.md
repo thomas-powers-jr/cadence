@@ -5015,8 +5015,8 @@ under dec-20261203-001.
 - T1: new `state/skill-stamps.ts` (pure `applySkillInvokeAt`, moved from
   hooks; `mergeSkillStamps`; `parseSkillStamps`; best-effort
   `readSkillStamps` and `writeSkillStamp`). The skill-invoke hook writes
-  its own file in `.cadence/local/skill-stamps/` on every invocation (one
-  file per skill, so concurrent hooks cannot overwrite each other); a repeat never
+  a new, uniquely named entry in `.cadence/local/skill-stamps/` on every
+  invocation (append-only; the newest entry per skill counts); a repeat never
   writes `state.json`; a first one commits `invoked` only.
   `StateBackend.stampSkillInvocation` is gone.
 - T2: `runSkillAuditCheck` and `sliceInvokedSkills` take the stamps as data;
@@ -5032,10 +5032,15 @@ under dec-20261203-001.
     make settle's final commit refuse, as before this phase;
   - settle reads the stamps file on every run, so a corrupt file prints its
     notice even when nothing is required (whole-branch review, accepted).
-- Settle-time Codex code review (PC): one HIGH, concurrent hooks overwriting
-  each other's stamps in a single file (the read-modify-write). Fixed by one
-  file per skill; a 20-way concurrent write test lost 19 stamps before and
-  none after. DRAFT amended in BUILD.
+- Settle-time Codex code review (PC), two dry runs. First: one HIGH,
+  concurrent hooks overwriting each other's stamps in a single file (a
+  20-way concurrent write test lost 19 stamps). Second, on one file per
+  skill: two HIGHs, an eviction deleting a stamp refreshed after its listing,
+  and an older same-skill write renaming over a newer one, plus a MEDIUM, read
+  errors treated as eviction. Fixed by append-only entries (never
+  overwritten; the newest per skill counts; pruning deletes only listed,
+  superseded entries) and by reporting non-ENOENT read errors. DRAFT
+  amended in BUILD.
 - Whole-branch review fixes: the unreadable-file notice prints once on a
   skill-audit refusal (the refused SUMMARY reuses the audit's read); an
   unreadable stamps file no longer costs other skills' stamps (a hook replaces

@@ -3,7 +3,9 @@ import { mkdtemp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promis
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
+  listSkillStampEntries,
   mergeSkillStamps,
+  pruneSkillStamps,
   readSkillStamps,
   skillStampFileName,
   skillStampsDir,
@@ -27,14 +29,16 @@ async function stateDir(): Promise<string> {
 }
 
 describe('skill stamps directory (363-01)', () => {
-  it('writes one file per skill under local/skill-stamps/ and reads it back', async () => {
+  it('writes a uniquely named entry under local/skill-stamps/ and reads it back', async () => {
     const dir = await stateDir();
     await writeSkillStamp(dir, 'superpowers:brainstorming', '2026-12-01T10:00:00.000Z', 100);
     expect(skillStampsDir(dir)).toBe(join(dir, 'local', 'skill-stamps'));
-    expect(skillStampFileName('superpowers:brainstorming')).toMatch(/^[0-9a-f]+\.json$/);
-    const onDisk = JSON.parse(
-      await readFile(join(skillStampsDir(dir), skillStampFileName('superpowers:brainstorming')), 'utf8'),
-    ) as unknown;
+    const hex = Buffer.from('superpowers:brainstorming', 'utf8').toString('hex');
+    expect(skillStampFileName('superpowers:brainstorming', 'u1')).toBe(`${hex}.u1.json`);
+    const files = await readdir(skillStampsDir(dir));
+    expect(files).toHaveLength(1);
+    expect(files[0]?.startsWith(`${hex}.`)).toBe(true);
+    const onDisk = JSON.parse(await readFile(join(skillStampsDir(dir), files[0] as string), 'utf8')) as unknown;
     expect(onDisk).toStrictEqual({ skill: 'superpowers:brainstorming', at: '2026-12-01T10:00:00.000Z' });
     const errs: string[] = [];
     expect(await readSkillStamps(dir, undefined, { err: (l) => errs.push(l) })).toStrictEqual({
@@ -82,7 +86,7 @@ describe('skill stamps directory (363-01)', () => {
     expect(errs.join('')).toContain('skill-audit: 1 unreadable stamp file(s) in .cadence/local/skill-stamps/ skipped');
   });
 
-  it("a write replaces the skill's own unreadable file", async () => {
+  it("an unreadable entry does not hide the skill's new stamp", async () => {
     const dir = await stateDir();
     await mkdir(skillStampsDir(dir), { recursive: true });
     await writeFile(join(skillStampsDir(dir), skillStampFileName('phase-build')), 'not json');
@@ -100,4 +104,34 @@ describe('skill stamps directory (363-01)', () => {
     expect((await readdir(skillStampsDir(dir))).length).toBe(2);
     expect(Object.keys(await readSkillStamps(dir, undefined, { err: () => {} })).sort()).toStrictEqual(['b', 'c']);
   });
+
+  it('363-01/AC-3: a later write of an older time never replaces a newer stamp', async () => {
+    const dir = await stateDir();
+    await writeSkillStamp(dir, 'phase-build', '2026-12-01T10:00:02.000Z', 100);
+    await writeSkillStamp(dir, 'phase-build', '2026-12-01T10:00:01.000Z', 100);
+    expect(await readSkillStamps(dir, undefined, { err: () => {} })).toStrictEqual({
+      'phase-build': '2026-12-01T10:00:02.000Z',
+    });
+  });
+
+  it('363-01/AC-3: pruning never deletes a stamp written after its listing', async () => {
+    const dir = await stateDir();
+    await writeSkillStamp(dir, 'a', '2026-12-01T08:00:00.000Z', 100);
+    await writeSkillStamp(dir, 'b', '2026-12-01T09:00:00.000Z', 100);
+    const staleListing = await listSkillStampEntries(dir);
+    // 'a' is refreshed after the listing was taken ...
+    await writeSkillStamp(dir, 'a', '2026-12-01T11:00:00.000Z', 100);
+    // ... then a pruner acting on the stale listing evicts down to one skill.
+    await pruneSkillStamps(dir, staleListing, 1, 'b');
+    expect((await readSkillStamps(dir, undefined, { err: () => {} }))['a']).toBe('2026-12-01T11:00:00.000Z');
+  });
+
+  it('363-01/AC-8: an entry that cannot be read (not just gone) is reported', async () => {
+    const dir = await stateDir();
+    await mkdir(join(skillStampsDir(dir), 'not-a-file.json'), { recursive: true });
+    const errs: string[] = [];
+    await readSkillStamps(dir, undefined, { err: (l) => errs.push(l) });
+    expect(errs.join('')).toContain('1 unreadable stamp file(s)');
+  });
 });
+

@@ -3,7 +3,7 @@
   "tasks": {
     "T1": {
       "status": "DONE",
-      "notes": "As T1 before, then as built after the settle-time Codex code review on the PC (one HIGH: concurrent hooks overwrite each other's stamps through the single file's read-modify-write): the store became one file per skill in .cadence/local/skill-stamps/ (hex-encoded name, {skill, at}, atomic write, cap eviction by applySkillInvokeAt's rule, best-effort). New 20-way concurrent-write test (AC-3) lost 19 of 20 stamps against the single-file code, none after. Unreadable entries are skipped with one stderr line naming them. DRAFT amended (Definitions, AC-3 note, AC-8, AC-10) and re-approved. 166 files / 1345 tests.",
+      "notes": "T1 as built after two settle-time Codex dry runs on the PC. Run 1: HIGH, concurrent hooks overwrote each other in the single stamps file (20-way test lost 19). Run 2 on one-file-per-skill: HIGH eviction deleting a stamp refreshed after its listing; HIGH an older same-skill rename landing over a newer one; MEDIUM non-ENOENT read errors treated as eviction. Final: append-only entries <hex(skill)>.<uuid>.json, never overwritten; readers take the newest per skill; planSkillStampDeletions deletes only listed, superseded entries (pure, tested with a stale listing); non-ENOENT read errors reported. Tests for each failed against the code they fix (the older-overwrite and read-error tests on behaviour; the stale-listing prune test needed the new prune API). 102 state tests; DRAFT amended and re-approved.",
       "touchedFiles": [
         "packages/core/src/hooks/handlers.ts",
         "packages/core/src/state/backend.ts",
@@ -12,7 +12,7 @@
         "packages/core/tests/hooks/skill-invoke-stamp.test.ts",
         "packages/core/tests/state/skill-stamps.test.ts"
       ],
-      "updatedAt": "2026-12-03T20:21:40.025Z",
+      "updatedAt": "2026-12-03T21:57:33.202Z",
       "execution": "inline",
       "isolation": "none",
       "hooksObserved": false

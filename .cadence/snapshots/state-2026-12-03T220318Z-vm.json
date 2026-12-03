@@ -1,0 +1,52 @@
+{
+  "snapshotVersion": 1,
+  "savedAt": "2026-12-03T22:03:18.750Z",
+  "host": "vm",
+  "cadenceVersion": "1.77.0",
+  "state": {
+    "schemaVersion": 1,
+    "revision": 45,
+    "project": {
+      "name": "CADENCE",
+      "createdAt": "2026-11-29T00:12:15.585Z"
+    },
+    "activePhase": "363-skill-stamps-leave-state-json",
+    "activeDraft": "363-01",
+    "activeSpec": null,
+    "loopPosition": "BUILD",
+    "tier": "complex",
+    "draftReadAt": "2026-12-03T21:57:32.216Z",
+    "draftReadHash": "ee74dc0048224b9d74a2c169ecd0630df0c623e045617e4ff5535527085bdd2b",
+    "openDrafts": [
+      {
+        "id": "363-01",
+        "since": "2026-12-03T19:03:33.164Z"
+      }
+    ],
+    "decisions": [],
+    "deferred": [],
+    "session": {
+      "tokenUtilization": 0,
+      "lastHandoff": "SESSION-2026-12-02-v1.77.0-released.md",
+      "subagentSpawns": 0,
+      "subagentBaselines": {}
+    },
+    "skillAudit": {
+      "required": [
+        "phase-build"
+      ],
+      "invoked": [],
+      "provenance": [
+        {
+          "skill": "phase-build",
+          "source": "pack:cadence/core-skills"
+        }
+      ]
+    },
+    "activeTask": {
+      "id": "T1",
+      "status": "DONE",
+      "touchedFiles": []
+    }
+  }
+}

@@ -146,6 +146,9 @@ describe('settle records the slice skill audit (362-01)', () => {
 
   it('363-01/AC-8: a refused settle prints the unreadable-stamps notice once', async () => {
     const root = await setupRepo('file');
+    // Only an unreadable entry is left: the valid stamps are removed first.
+    await rm(skillStampsDir(join(root, '.cadence')), { recursive: true, force: true });
+    await mkdir(skillStampsDir(join(root, '.cadence')), { recursive: true });
     await writeFile(join(skillStampsDir(join(root, '.cadence')), skillStampFileName('phase-build')), 'not json');
     const err: string[] = [];
     const io: CommandIO = { out: () => {}, err: (s) => err.push(s) };
