@@ -27,7 +27,7 @@ describe('phase 363: docs and records', () => {
   it('363-01/AC-10: the config reference names the stamps file', () => {
     const s = section(read('docs/reference/config.md'), '## skillAudit').replace(/\s+/g, ' ');
     expect(s).not.toBe('');
-    expect(s).toContain('.cadence/local/skill-stamps.json');
+    expect(s).toContain('.cadence/local/skill-stamps/');
     expect(s).toContain('cadence state save');
     expect(s).not.toContain('time into `state.skillAudit.lastInvokedAt`');
   });

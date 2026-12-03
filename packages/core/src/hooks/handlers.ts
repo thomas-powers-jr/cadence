@@ -533,17 +533,12 @@ export async function handleSkillInvoke(
   if (!config.telemetry.skillInvocations) return { ok: true };
   const skill = (ctx.raw as { skill?: unknown } | undefined)?.skill;
   if (typeof skill !== 'string' || skill.length === 0) return { ok: true };
-  // Phase 363: the stamp goes to its own file (`.cadence/local/skill-stamps.json`),
+  // Phase 363: the stamp goes to its own file in `.cadence/local/skill-stamps/`,
   // never into state.json, so it cannot race the state's compare-and-swap.
   // Best-effort: a failed stamp write is logged and never fails the hook or
   // skips the first-invocation commit below.
   try {
-    const written = await writeSkillStamp(await backend.resolveStateDir(), skill, now().toISOString(), SKILL_AUDIT_CAP);
-    if (written.replacedUnreadable) {
-      process.stderr.write(
-        'cadence skill-invoke: .cadence/local/skill-stamps.json was unreadable and has been replaced; earlier stamps in it are lost\n',
-      );
-    }
+    await writeSkillStamp(await backend.resolveStateDir(), skill, now().toISOString(), SKILL_AUDIT_CAP);
   } catch (err) {
     getLogger().debug('skill-invoke: stamp write failed', { skill, error: (err as Error).message });
   }

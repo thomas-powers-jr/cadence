@@ -1,33 +1,33 @@
 {
   "snapshotVersion": 1,
-  "savedAt": "2026-11-22T01:51:42.509Z",
+  "savedAt": "2026-12-03T20:27:25.131Z",
   "host": "vm",
-  "cadenceVersion": "1.75.0",
+  "cadenceVersion": "1.77.0",
   "state": {
     "schemaVersion": 1,
-    "revision": 99,
+    "revision": 43,
     "project": {
       "name": "CADENCE",
-      "createdAt": "2026-11-02T18:14:38.063Z"
+      "createdAt": "2026-11-29T00:12:15.585Z"
     },
-    "activePhase": "344-verifier-isolation",
-    "activeDraft": "344-01",
+    "activePhase": "363-skill-stamps-leave-state-json",
+    "activeDraft": "363-01",
     "activeSpec": null,
     "loopPosition": "BUILD",
     "tier": "complex",
-    "draftReadAt": "2026-11-22T00:45:21.276Z",
-    "draftReadHash": "26402e95f701cbfbb7e473337cfc9da45cea93627d53ad277e6b17198185fab0",
+    "draftReadAt": "2026-12-03T20:21:31.185Z",
+    "draftReadHash": "68bfe027a204985763fb2278f8fe9956981ef1567f30c6708320e355b96ca59e",
     "openDrafts": [
       {
-        "id": "344-01",
-        "since": "2026-11-22T00:34:48.230Z"
+        "id": "363-01",
+        "since": "2026-12-03T19:03:33.164Z"
       }
     ],
     "decisions": [],
     "deferred": [],
     "session": {
       "tokenUtilization": 0,
-      "lastHandoff": "SESSION-2026-11-02-phase345-built-settle-on-pc.md",
+      "lastHandoff": "SESSION-2026-12-02-v1.77.0-released.md",
       "subagentSpawns": 0,
       "subagentBaselines": {}
     },
@@ -44,7 +44,7 @@
       ]
     },
     "activeTask": {
-      "id": "T4",
+      "id": "T1",
       "status": "DONE",
       "touchedFiles": []
     }

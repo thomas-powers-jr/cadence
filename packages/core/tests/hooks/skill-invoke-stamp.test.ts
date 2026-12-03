@@ -5,22 +5,18 @@ import { tempRepo, type Fixture } from '@thomas-powers-jr/cadence-testkit';
 import { HookDispatcher } from '../../src/hooks/dispatcher.js';
 import { applySkillInvokeAt, handleSkillInvoke } from '../../src/hooks/handlers.js';
 import { SimpleStateBackend } from '../../src/state/simple.js';
-import { skillStampsPath } from '../../src/state/skill-stamps.js';
+import { readSkillStamps } from '../../src/state/skill-stamps.js';
 import { defaultConfig } from '@thomas-powers-jr/cadence-types';
 
 // Phase 362 (362-01, T1): the skill-invoke hook stamps each invocation's time,
 // so settle can tell whether a required skill ran during the slice being
 // settled. Phase 363 (363-01, T1): the stamps live in
-// `.cadence/local/skill-stamps.json`, outside the compare-and-swap-guarded
+// `.cadence/local/skill-stamps/`, outside the compare-and-swap-guarded
 // state.json, and a repeat invocation never writes state.json.
 
-/** The stamps file's object, or `{}` when it does not exist. */
+/** The stamps directory's stamps, or `{}` when it does not exist. */
 async function fileStamps(root: string): Promise<Record<string, string>> {
-  try {
-    return JSON.parse(await readFile(skillStampsPath(join(root, '.cadence')), 'utf8')) as Record<string, string>;
-  } catch {
-    return {};
-  }
+  return readSkillStamps(join(root, '.cadence'), undefined, { err: () => {} });
 }
 
 async function seedInvoked(root: string, invoked: string[]): Promise<void> {

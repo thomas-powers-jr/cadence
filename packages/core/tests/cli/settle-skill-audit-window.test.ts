@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { SummaryZ, defaultConfig, emptyState, type CadenceConfig, type Summary } from '@thomas-powers-jr/cadence-types';
 import { settleService } from '../../src/services/settle.js';
 import { verifySummaryContentHash } from '../../src/services/summary-verify.js';
+import { skillStampFileName, skillStampsDir, writeSkillStamp } from '../../src/state/skill-stamps.js';
 import type { CommandIO } from '../../src/services/io.js';
 
 /**
@@ -93,8 +94,7 @@ async function setupRepo(stampsIn: 'state' | 'file' = 'state'): Promise<string> 
     },
   };
   if (stampsIn === 'file') {
-    await mkdir(join(root, '.cadence', 'local'), { recursive: true });
-    await writeFile(join(root, '.cadence', 'local', 'skill-stamps.json'), JSON.stringify(STAMPS, null, 2));
+    for (const [skill, at] of Object.entries(STAMPS)) await writeSkillStamp(join(root, '.cadence'), skill, at, 100);
   }
   await writeFile(join(root, '.cadence', 'state.json'), JSON.stringify(state, null, 2));
   await writeFile(join(phaseDir, `${DRAFT_ID}-DRAFT.md`), DRAFT);
@@ -146,12 +146,12 @@ describe('settle records the slice skill audit (362-01)', () => {
 
   it('363-01/AC-8: a refused settle prints the unreadable-stamps notice once', async () => {
     const root = await setupRepo('file');
-    await writeFile(join(root, '.cadence', 'local', 'skill-stamps.json'), 'not json');
+    await writeFile(join(skillStampsDir(join(root, '.cadence')), skillStampFileName('phase-build')), 'not json');
     const err: string[] = [];
     const io: CommandIO = { out: () => {}, err: (s) => err.push(s) };
     const res = await settleService(root, { auto: true, now: () => FIXED_NOW }, io);
     expect(res.exitCode).toBe(1);
-    const notices = err.join('').split('\n').filter((l) => l.includes('skill-stamps.json is unreadable'));
+    const notices = err.join('').split('\n').filter((l) => l.includes('unreadable stamp file(s) in .cadence/local/skill-stamps/'));
     expect(notices).toHaveLength(1);
   });
 });

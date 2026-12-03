@@ -3,16 +3,16 @@
   "tasks": {
     "T1": {
       "status": "DONE",
-      "notes": "Tests first: tests/state/skill-stamps.test.ts (AC-7, AC-8 + read/write) failed on the missing module; tests/hooks/skill-invoke-stamp.test.ts AC-1..4 plus phase 362's two rewritten stamp tests (claims kept, titles kept, now reading the stamps file) then failed against the OLD handler with the module present (6 behaviour failures). New state/skill-stamps.ts: pure applySkillInvokeAt (moved from hooks, re-exported there), mergeSkillStamps (later parseable wins), parseSkillStamps; best-effort readSkillStamps (missing silent, unreadable -> {} + stderr line, never throws) and writeSkillStamp (replaces an unreadable file, mkdir local/, atomicWriteText). handleSkillInvoke stamps the file on every invocation via backend.resolveStateDir(), logs a failed write at debug and carries on; a repeat returns without touching state.json; a first commits invoked only. stampSkillInvocation removed from StateBackend/SimpleStateBackend (internal). tests/hooks + tests/state: 23 files / 241 tests; core src tsc clean.",
+      "notes": "As T1 before, then as built after the settle-time Codex code review on the PC (one HIGH: concurrent hooks overwrite each other's stamps through the single file's read-modify-write): the store became one file per skill in .cadence/local/skill-stamps/ (hex-encoded name, {skill, at}, atomic write, cap eviction by applySkillInvokeAt's rule, best-effort). New 20-way concurrent-write test (AC-3) lost 19 of 20 stamps against the single-file code, none after. Unreadable entries are skipped with one stderr line naming them. DRAFT amended (Definitions, AC-3 note, AC-8, AC-10) and re-approved. 166 files / 1345 tests.",
       "touchedFiles": [
         "packages/core/src/hooks/handlers.ts",
         "packages/core/src/state/backend.ts",
         "packages/core/src/state/simple.ts",
-        "packages/core/tests/hooks/skill-invoke-stamp.test.ts",
         "packages/core/src/state/skill-stamps.ts",
+        "packages/core/tests/hooks/skill-invoke-stamp.test.ts",
         "packages/core/tests/state/skill-stamps.test.ts"
       ],
-      "updatedAt": "2026-12-03T19:10:32.120Z",
+      "updatedAt": "2026-12-03T20:21:40.025Z",
       "execution": "inline",
       "isolation": "none",
       "hooksObserved": false

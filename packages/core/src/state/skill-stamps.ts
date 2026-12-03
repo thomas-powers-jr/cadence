@@ -1,30 +1,42 @@
-import { mkdir, readFile } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { mkdir, readdir, readFile, rm } from 'node:fs/promises';
+import { join } from 'node:path';
 import { atomicWriteText } from './atomic-write.js';
 
 /**
  * Phase 363 (363-01, T1): skill-invocation stamps (skill name, as the host
- * reported it → ISO time of its latest invocation) live in their own
- * per-machine file, `<stateDir>/local/skill-stamps.json`, gitignored with the
- * rest of `.cadence/local/`. Phase 362 kept them in `state.json` and stamped a
- * repeat invocation by rewriting the whole state without the revision
+ * reported it → ISO time of its latest invocation) live outside `state.json`,
+ * per machine, in `<stateDir>/local/skill-stamps/` (gitignored with the rest of
+ * `.cadence/local/`). Phase 362 kept them in `state.json` and stamped a repeat
+ * invocation by rewriting the whole state without the revision
  * compare-and-swap, which could lose a structural commit, let a stale commit
  * erase a stamp, and leave settle auditing a stale copy (Codex findings
- * 362-1/3/4). Here the file is written on every invocation, `state.json` is
- * never touched for a stamp, and settle reads the stamps at check time.
+ * 362-1/3/4).
  *
- * Pure: `applySkillInvokeAt`, `mergeSkillStamps`, `parseSkillStamps`.
- * Impure, best-effort, never throwing: `readSkillStamps`, `writeSkillStamp`.
- * Two hooks writing at once: the later write wins and one stamp can be lost.
+ * One file per skill (as built, after the settle-time Codex code review): each
+ * hook writes only its own skill's file, atomically, with no read-modify-write,
+ * so concurrent hooks for different skills cannot overwrite each other's
+ * stamps. Two invocations of the same skill at once both write a current time;
+ * the later rename wins, which is harmless. The file name is the skill name's
+ * UTF-8 bytes in lowercase hex, safe on case-insensitive file systems and for
+ * names such as `superpowers:brainstorming`.
+ *
+ * Pure: `applySkillInvokeAt`, `mergeSkillStamps`, `parseSkillStampEntry`,
+ * `skillStampFileName`. Impure, best-effort: `readSkillStamps` (never throws),
+ * `writeSkillStamp` (throws only on an I/O failure, which the hook catches).
  */
 
-/** The stamps file's path under the directory that holds `state.json`. */
-export function skillStampsPath(stateDir: string): string {
-  return join(stateDir, 'local', 'skill-stamps.json');
+/** The stamps directory under the directory that holds `state.json`. */
+export function skillStampsDir(stateDir: string): string {
+  return join(stateDir, 'local', 'skill-stamps');
 }
 
-/** The path as operators see it, used in notices. */
-const STAMPS_DISPLAY_PATH = '.cadence/local/skill-stamps.json';
+/** The directory as operators see it, used in notices. */
+const STAMPS_DISPLAY_DIR = '.cadence/local/skill-stamps/';
+
+/** Pure: a skill's stamp file name, its UTF-8 bytes in lowercase hex plus `.json`. */
+export function skillStampFileName(skill: string): string {
+  return `${Buffer.from(skill, 'utf8').toString('hex')}.json`;
+}
 
 /**
  * Pure stamp update (phase 362, moved here in 363). Sets `skill`'s stamp to
@@ -82,85 +94,100 @@ export function mergeSkillStamps(
   return merged;
 }
 
-export type ParseSkillStampsResult = { ok: true; stamps: Record<string, string> } | { ok: false; reason: string };
+export type ParseSkillStampEntryResult = { ok: true; skill: string; at: string } | { ok: false; reason: string };
 
-/** Pure: the file's text as stamps, or why it is unreadable. */
-export function parseSkillStamps(text: string): ParseSkillStampsResult {
+/** Pure: one stamp file's text as `{ skill, at }`, or why it is unreadable. */
+export function parseSkillStampEntry(text: string): ParseSkillStampEntryResult {
   let raw: unknown;
   try {
     raw = JSON.parse(text);
   } catch {
     return { ok: false, reason: 'not valid JSON' };
   }
-  if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) {
-    return { ok: false, reason: 'not a JSON object' };
-  }
-  const stamps: Record<string, string> = {};
-  for (const [name, stamp] of Object.entries(raw as Record<string, unknown>)) {
-    if (typeof stamp !== 'string') return { ok: false, reason: `the stamp for "${name}" is not a string` };
-    stamps[name] = stamp;
-  }
-  return { ok: true, stamps };
+  if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) return { ok: false, reason: 'not a JSON object' };
+  const { skill, at } = raw as { skill?: unknown; at?: unknown };
+  if (typeof skill !== 'string' || skill.length === 0) return { ok: false, reason: 'no string "skill"' };
+  if (typeof at !== 'string') return { ok: false, reason: 'no string "at"' };
+  return { ok: true, skill, at };
 }
 
 export interface SkillStampsIO {
   err(line: string): void;
 }
 
+/** Best-effort: every readable entry in the stamps directory, and the names of unreadable ones. */
+async function readStampEntries(
+  stateDir: string,
+): Promise<{ entries: { file: string; skill: string; at: string }[]; unreadable: string[] }> {
+  const dir = skillStampsDir(stateDir);
+  let names: string[];
+  try {
+    names = await readdir(dir);
+  } catch {
+    return { entries: [], unreadable: [] };
+  }
+  const entries: { file: string; skill: string; at: string }[] = [];
+  const unreadable: string[] = [];
+  for (const file of names.filter((n) => n.endsWith('.json')).sort()) {
+    try {
+      const parsed = parseSkillStampEntry(await readFile(join(dir, file), 'utf8'));
+      if (parsed.ok) entries.push({ file, skill: parsed.skill, at: parsed.at });
+      else unreadable.push(file);
+    } catch {
+      // Removed between readdir and read (an eviction): not unreadable, just gone.
+    }
+  }
+  return { entries, unreadable };
+}
+
 /**
- * Best-effort read of the stamps for an audit: the file merged with the
- * legacy state stamps. A missing file is no stamps, silently; an unreadable
- * one is no stamps plus one stderr line. Never throws.
+ * Best-effort read of the stamps for an audit: every readable entry in the
+ * stamps directory, merged with the legacy state stamps. A missing directory
+ * is no stamps, silently; unreadable entries are skipped with one stderr line
+ * naming them. Never throws.
  */
 export async function readSkillStamps(
   stateDir: string,
   legacy: Readonly<Record<string, string>> | undefined,
   io: SkillStampsIO,
 ): Promise<Record<string, string>> {
-  let text: string;
   try {
-    text = await readFile(skillStampsPath(stateDir), 'utf8');
-  } catch (err) {
-    if ((err as NodeJS.ErrnoException).code !== 'ENOENT') {
+    const { entries, unreadable } = await readStampEntries(stateDir);
+    if (unreadable.length > 0) {
       io.err(
-        `skill-audit: ${STAMPS_DISPLAY_PATH} is unreadable (${(err as Error).message}); counting only the stamps in state.json\n`,
+        `skill-audit: ${unreadable.length} unreadable stamp file(s) in ${STAMPS_DISPLAY_DIR} skipped (${unreadable.join(', ')}); counting the rest and the stamps in state.json\n`,
       );
     }
+    const file: Record<string, string> = {};
+    for (const e of entries) file[e.skill] = e.at;
+    return mergeSkillStamps(file, legacy);
+  } catch {
     return mergeSkillStamps({}, legacy);
   }
-  const parsed = parseSkillStamps(text);
-  if (!parsed.ok) {
-    io.err(`skill-audit: ${STAMPS_DISPLAY_PATH} is unreadable (${parsed.reason}); counting only the stamps in state.json\n`);
-    return mergeSkillStamps({}, legacy);
-  }
-  return mergeSkillStamps(parsed.stamps, legacy);
 }
 
 /**
- * Best-effort stamp write for the skill-invoke hook: reads the file (an
- * unreadable one is replaced), applies `applySkillInvokeAt`, and writes it
- * atomically, creating `local/`. Returns `replacedUnreadable: true` when an
- * existing file could not be used and was replaced, so the hook can say so.
- * Throws only on an I/O failure, which the hook catches and logs.
+ * Best-effort stamp write for the skill-invoke hook: writes the skill's own
+ * file atomically (replacing an unreadable one), creating the directory, then
+ * evicts past `cap` with `applySkillInvokeAt`'s rule (oldest stamp first,
+ * unparseable first, never the skill just stamped). An eviction that races
+ * another is harmless: it only removes files. Throws only on an I/O failure of
+ * the skill's own write, which the hook catches and logs.
  */
-export async function writeSkillStamp(
-  stateDir: string,
-  skill: string,
-  at: string,
-  cap: number,
-): Promise<{ replacedUnreadable: boolean }> {
-  let current: Record<string, string> = {};
-  let replacedUnreadable = false;
+export async function writeSkillStamp(stateDir: string, skill: string, at: string, cap: number): Promise<void> {
+  const dir = skillStampsDir(stateDir);
+  await mkdir(dir, { recursive: true });
+  await atomicWriteText(join(dir, skillStampFileName(skill)), `${JSON.stringify({ skill, at }, null, 2)}\n`);
   try {
-    const parsed = parseSkillStamps(await readFile(skillStampsPath(stateDir), 'utf8'));
-    if (parsed.ok) current = parsed.stamps;
-    else replacedUnreadable = true;
-  } catch (err) {
-    current = {};
-    if ((err as NodeJS.ErrnoException).code !== 'ENOENT') replacedUnreadable = true;
+    const { entries } = await readStampEntries(stateDir);
+    if (entries.length <= cap) return;
+    const all: Record<string, string> = {};
+    for (const e of entries) all[e.skill] = e.at;
+    const keep = applySkillInvokeAt(all, skill, at, cap);
+    for (const e of entries) {
+      if (!(e.skill in keep)) await rm(join(dir, e.file), { force: true });
+    }
+  } catch {
+    // Eviction is best-effort; the stamp itself is already written.
   }
-  const next = applySkillInvokeAt(current, skill, at, cap);
-  await mkdir(dirname(skillStampsPath(stateDir)), { recursive: true });
-  await atomicWriteText(skillStampsPath(stateDir), `${JSON.stringify(next, null, 2)}\n`);
-  return { replacedUnreadable };
 }

@@ -1607,7 +1607,7 @@ async function runAnomalyAndSkillAuditChecks(
     }
 
     // Phase 363: read the stamps now, at check time, from
-    // `.cadence/local/skill-stamps.json` merged with v1.77.0's legacy state
+    // `.cadence/local/skill-stamps/` merged with v1.77.0's legacy state
     // stamps — not from the state settle read when it started.
     skillStamps = await readSkillStamps(join(cwd, '.cadence'), state.skillAudit.lastInvokedAt, {
       err: (line) => io.err(line),

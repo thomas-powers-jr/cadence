@@ -5015,7 +5015,8 @@ under dec-20261203-001.
 - T1: new `state/skill-stamps.ts` (pure `applySkillInvokeAt`, moved from
   hooks; `mergeSkillStamps`; `parseSkillStamps`; best-effort
   `readSkillStamps` and `writeSkillStamp`). The skill-invoke hook writes
-  `.cadence/local/skill-stamps.json` on every invocation; a repeat never
+  its own file in `.cadence/local/skill-stamps/` on every invocation (one
+  file per skill, so concurrent hooks cannot overwrite each other); a repeat never
   writes `state.json`; a first one commits `invoked` only.
   `StateBackend.stampSkillInvocation` is gone.
 - T2: `runSkillAuditCheck` and `sliceInvokedSkills` take the stamps as data;
@@ -5024,17 +5025,21 @@ under dec-20261203-001.
   `lastInvokedAt` is still read and merged.
 - T3: config.md, commands.md, packs-design.md; a patch changeset.
 - Known limits, documented rather than fixed:
-  - `cadence state save`/`load` does not carry the stamps file, so a slice
+  - `cadence state save`/`load` does not carry the stamps, so a slice
     moved between machines needs its required skills invoked again on the
     settling machine;
-  - two hooks stamping at once can lose one stamp (the later write wins);
   - a first invocation during a long settle still bumps `revision` and can
     make settle's final commit refuse, as before this phase;
   - settle reads the stamps file on every run, so a corrupt file prints its
     notice even when nothing is required (whole-branch review, accepted).
+- Settle-time Codex code review (PC): one HIGH, concurrent hooks overwriting
+  each other's stamps in a single file (the read-modify-write). Fixed by one
+  file per skill; a 20-way concurrent write test lost 19 stamps before and
+  none after. DRAFT amended in BUILD.
 - Whole-branch review fixes: the unreadable-file notice prints once on a
-  skill-audit refusal (the refused SUMMARY reuses the audit's read); a
-  replaced unreadable file is announced on stderr; AC-4's test now requires
+  skill-audit refusal (the refused SUMMARY reuses the audit's read); an
+  unreadable stamps file no longer costs other skills' stamps (a hook replaces
+  only its own skill's file); AC-4's test now requires
   `state.json` byte-identical, which v1.77.0's code fails.
 
 ### Phase 237 — Invariant promotion from recurring findings *(sketch — contingent)*

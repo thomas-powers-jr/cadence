@@ -36,7 +36,7 @@ export function skillsInvokedSince(
 /** Phase 362: the slice's invoked list — the windowed stamps when the active
  *  draft has an open time, else `invoked` whole. SUMMARYs record this list.
  *  Phase 363: `stamps` are supplied by the caller (settle reads them from
- *  `.cadence/local/skill-stamps.json`, merged with legacy state stamps, at
+ *  `.cadence/local/skill-stamps/`, merged with legacy state stamps, at
  *  check time); they are no longer read from `state`. */
 export function sliceInvokedSkills(state: WindowState, stamps: Readonly<Record<string, string>> = {}): string[] {
   const open = sliceOpenTime(state);
