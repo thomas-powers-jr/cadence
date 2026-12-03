@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { mkdir, readdir, readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { atomicWriteText } from './atomic-write.js';
@@ -23,7 +23,8 @@ import { atomicWriteText } from './atomic-write.js';
  * skill evicted past the cap), so a stamp written after that listing is never
  * deleted. The hex prefix is the skill name's UTF-8 bytes, safe on
  * case-insensitive file systems and for names such as
- * `superpowers:brainstorming`.
+ * `superpowers:brainstorming`. (As built: the prefix is a fixed-size hash of
+ * the name, see `skillStampFileName`.)
  *
  * Pure: `applySkillInvokeAt`, `mergeSkillStamps`, `parseSkillStampEntry`,
  * `skillStampFileName`. Impure, best-effort: `readSkillStamps` (never throws),
@@ -38,9 +39,15 @@ export function skillStampsDir(stateDir: string): string {
 /** The directory as operators see it, used in notices. */
 const STAMPS_DISPLAY_DIR = '.cadence/local/skill-stamps/';
 
-/** Pure: a skill's stamp file-name prefix, its UTF-8 bytes in lowercase hex. */
+/**
+ * Pure: a stamp entry's file name, `<prefix>.<unique>.json`. The prefix is the
+ * first 32 hex characters of the skill name's SHA-256, a fixed size whatever
+ * the name's length (a hex-encoded name of 107 characters or more would pass
+ * the 255-byte file-name limit; Codex settle-time review). It only groups a
+ * skill's entries on disk: readers take the skill from each entry's content.
+ */
 export function skillStampFileName(skill: string, unique: string = randomUUID()): string {
-  return `${Buffer.from(skill, 'utf8').toString('hex')}.${unique}.json`;
+  return `${createHash('sha256').update(skill, 'utf8').digest('hex').slice(0, 32)}.${unique}.json`;
 }
 
 /**
@@ -136,13 +143,15 @@ export interface SkillStampEntry {
 async function listEntries(
   stateDir: string,
   afterList?: () => Promise<void>,
-): Promise<{ entries: SkillStampEntry[]; unreadable: string[]; vanished: boolean }> {
+): Promise<{ entries: SkillStampEntry[]; unreadable: string[]; vanished: boolean; listError?: string }> {
   const dir = skillStampsDir(stateDir);
   let names: string[];
   try {
     names = await readdir(dir);
-  } catch {
-    return { entries: [], unreadable: [], vanished: false };
+  } catch (err) {
+    // A missing directory is no stamps; any other listing failure is reported.
+    const code = (err as NodeJS.ErrnoException).code;
+    return { entries: [], unreadable: [], vanished: false, ...(code === 'ENOENT' ? {} : { listError: code ?? String(err) }) };
   }
   if (afterList) await afterList();
   const entries: SkillStampEntry[] = [];
@@ -208,6 +217,11 @@ export async function readSkillStamps(
       listed = await listEntries(stateDir);
     }
     const { entries, unreadable } = listed;
+    if (listed.listError !== undefined) {
+      io.err(
+        `skill-audit: cannot list ${STAMPS_DISPLAY_DIR} (${listed.listError}); counting only the stamps in state.json\n`,
+      );
+    }
     if (unreadable.length > 0) {
       io.err(
         `skill-audit: ${unreadable.length} unreadable stamp file(s) in ${STAMPS_DISPLAY_DIR} skipped (${unreadable.join(', ')}); counting the rest and the stamps in state.json\n`,

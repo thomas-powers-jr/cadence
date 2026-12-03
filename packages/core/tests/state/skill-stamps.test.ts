@@ -1,5 +1,6 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { mkdtemp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
@@ -33,7 +34,7 @@ describe('skill stamps directory (363-01)', () => {
     const dir = await stateDir();
     await writeSkillStamp(dir, 'superpowers:brainstorming', '2026-12-01T10:00:00.000Z', 100);
     expect(skillStampsDir(dir)).toBe(join(dir, 'local', 'skill-stamps'));
-    const hex = Buffer.from('superpowers:brainstorming', 'utf8').toString('hex');
+    const hex = createHash('sha256').update('superpowers:brainstorming', 'utf8').digest('hex').slice(0, 32);
     expect(skillStampFileName('superpowers:brainstorming', 'u1')).toBe(`${hex}.u1.json`);
     const files = await readdir(skillStampsDir(dir));
     expect(files).toHaveLength(1);
@@ -148,6 +149,25 @@ describe('skill stamps directory (363-01)', () => {
     });
     expect(fired).toBe(true);
     expect(stamps).toStrictEqual({ 'phase-build': '2026-12-01T11:00:00.000Z' });
+  });
+
+  it('363-01/AC-1: a long skill name still gets a stamp (fixed-size file name)', async () => {
+    const dir = await stateDir();
+    const longName = `plugin:${'x'.repeat(200)}`;
+    await writeSkillStamp(dir, longName, '2026-12-01T10:00:00.000Z', 100);
+    expect(await readSkillStamps(dir, undefined, { err: () => {} })).toStrictEqual({
+      [longName]: '2026-12-01T10:00:00.000Z',
+    });
+  });
+
+  it('363-01/AC-8: a stamps directory that cannot be listed is reported, not read as empty', async () => {
+    const dir = await stateDir();
+    await mkdir(join(dir, 'local'), { recursive: true });
+    await writeFile(skillStampsDir(dir), 'a file where the directory should be');
+    const errs: string[] = [];
+    const stamps = await readSkillStamps(dir, { 'phase-build': '2026-12-01T10:00:00.000Z' }, { err: (l) => errs.push(l) });
+    expect(stamps).toStrictEqual({ 'phase-build': '2026-12-01T10:00:00.000Z' });
+    expect(errs.join('')).toContain('skill-audit: cannot list .cadence/local/skill-stamps/');
   });
 });
 

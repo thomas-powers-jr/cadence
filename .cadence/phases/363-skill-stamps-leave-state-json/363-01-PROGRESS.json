@@ -3,7 +3,7 @@
   "tasks": {
     "T1": {
       "status": "DONE",
-      "notes": "T1 as built after three settle-time Codex dry runs on the PC. Run 1: single-file read-modify-write lost concurrent stamps. Run 2: eviction from a stale listing and out-of-order same-skill renames (plus non-ENOENT read errors swallowed). Final store: append-only <hex(skill)>.<uuid>.json entries, newest per skill wins, pruning deletes only listed superseded entries, real read errors reported. Run 3: a read could miss a skill whose listed entry was pruned mid-read; readSkillStamps re-lists (up to 5 listings) when an entry vanishes. Each fix has a test that failed against the code it fixes (run 3's via a test seam firing after the first listing: {} before, the new stamp after). 103 state tests; DRAFT amended and re-approved.",
+      "notes": "T1 as built after four settle-time Codex dry runs on the PC (see the DRAFT's AC-3 note and the ROADMAP). Round 4: the hex file-name prefix passed the 255-byte limit for 107+-character skill names (ENAMETOOLONG; test failed on it), now the first 32 hex chars of SHA-256; a non-ENOENT readdir error read as empty (test: silence), now a 'cannot list' stderr line. 105 state tests; DRAFT amended and re-approved.",
       "touchedFiles": [
         "packages/core/src/hooks/handlers.ts",
         "packages/core/src/state/backend.ts",
@@ -12,7 +12,7 @@
         "packages/core/tests/hooks/skill-invoke-stamp.test.ts",
         "packages/core/tests/state/skill-stamps.test.ts"
       ],
-      "updatedAt": "2026-12-03T23:34:35.682Z",
+      "updatedAt": "2026-12-03T23:53:08.902Z",
       "execution": "inline",
       "isolation": "none",
       "hooksObserved": false

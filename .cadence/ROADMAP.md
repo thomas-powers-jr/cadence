@@ -5042,7 +5042,11 @@ under dec-20261203-001.
   superseded entries) and by reporting non-ENOENT read errors. Third: one
   HIGH, a read missing a skill whose listed entry was pruned mid-read by a
   hook that had just written a newer one; fixed by re-listing (up to five
-  listings) whenever an entry vanishes. DRAFT amended in BUILD.
+  listings) whenever an entry vanishes. Fourth: one HIGH, a hex-encoded
+  file-name prefix passing the 255-byte limit for skill names of 107+
+  characters, fixed by a fixed-size SHA-256 prefix; and a MEDIUM, a listing
+  error other than ENOENT read as an empty directory, now reported. DRAFT
+  amended in BUILD.
 - Whole-branch review fixes: the unreadable-file notice prints once on a
   skill-audit refusal (the refused SUMMARY reuses the audit's read); an
   unreadable stamps file no longer costs other skills' stamps (a hook replaces
