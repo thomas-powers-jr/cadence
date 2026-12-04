@@ -1,0 +1,52 @@
+{
+  "draftId": "363-01",
+  "tasks": {
+    "T1": {
+      "status": "DONE",
+      "notes": "T1 as built after four settle-time Codex dry runs on the PC (see the DRAFT's AC-3 note and the ROADMAP). Round 4: the hex file-name prefix passed the 255-byte limit for 107+-character skill names (ENAMETOOLONG; test failed on it), now the first 32 hex chars of SHA-256; a non-ENOENT readdir error read as empty (test: silence), now a 'cannot list' stderr line. 105 state tests; DRAFT amended and re-approved.",
+      "touchedFiles": [
+        "packages/core/src/hooks/handlers.ts",
+        "packages/core/src/state/backend.ts",
+        "packages/core/src/state/simple.ts",
+        "packages/core/src/state/skill-stamps.ts",
+        "packages/core/tests/hooks/skill-invoke-stamp.test.ts",
+        "packages/core/tests/state/skill-stamps.test.ts"
+      ],
+      "updatedAt": "2026-12-03T23:53:08.902Z",
+      "execution": "inline",
+      "isolation": "none",
+      "hooksObserved": false
+    },
+    "T2": {
+      "status": "DONE",
+      "notes": "Tests first: skill-audit-stamps.test.ts AC-5 failed (AC-6 already passed, pinning the legacy-state behaviour to keep). runSkillAuditCheck(ctx, packs = [], stamps = {}) and sliceInvokedSkills(state, stamps = {}) take stamps as data; missingWithReason uses them. Settle (runAnomalyAndSkillAuditChecks) reads readSkillStamps(.cadence, state.lastInvokedAt) immediately before the one audit call site (real and --dry-run share it), returns that read, and finalize records it in the success SUMMARY; writeRefusedSettleSummary reads fresh. Phase 362 window fixtures now hand their stamps over through a run() wrapper (claims kept); seedInvoked writes the stamps file. AC-9 settle test written after the change, proven failing against HEAD's settle.ts + skill-audit.ts (exit 1), then passing. Gotcha: CLI tests run the built dist, so pnpm build before judging them. 76 files / 809 tests; test typecheck clean; full forced pipeline 28/28.",
+      "touchedFiles": [
+        "packages/core/src/checks/skill-audit.ts",
+        "packages/core/src/services/settle.ts",
+        "packages/core/tests/checks/skill-audit-window.test.ts",
+        "packages/core/tests/cli/settle-skill-audit-window.test.ts",
+        "packages/core/tests/cli/settle-skill-audit.test.ts",
+        "packages/core/tests/checks/skill-audit-stamps.test.ts"
+      ],
+      "updatedAt": "2026-12-03T19:19:50.862Z",
+      "execution": "inline",
+      "isolation": "none",
+      "hooksObserved": false
+    },
+    "T3": {
+      "status": "DONE",
+      "notes": "Tests first (AC-10, AC-11 failed). config.md skillAudit section names .cadence/local/skill-stamps.json, that state save/load does not carry it (re-invoke on the settling machine), the legacy lastInvokedAt merge (token kept so phase 362's AC-14 test stays green unedited) and the unreadable-file notice; commands.md --allow-skill-audit-miss row and packs-design.md name the file. Patch changeset skill-stamps-file.md. ROADMAP/MILESTONES entries. Doc tests 90/90; full forced pipeline 28/28 on the final tree. NOT settled: per dec-20261203-001 this phase settles on the PC with Codex.",
+      "touchedFiles": [
+        "docs/packs-design.md",
+        "docs/reference/commands.md",
+        "docs/reference/config.md",
+        ".changeset/skill-stamps-file.md",
+        "packages/core/tests/docs/phase363-skill-stamps-docs.test.ts"
+      ],
+      "updatedAt": "2026-12-03T19:25:54.516Z",
+      "execution": "inline",
+      "isolation": "none",
+      "hooksObserved": false
+    }
+  }
+}

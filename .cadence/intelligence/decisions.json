@@ -2071,6 +2071,15 @@
       "status": "active",
       "decidedAt": "2026-12-03T18:05:08.792Z",
       "supersedes": []
+    },
+    {
+      "id": "dec-20261204-001",
+      "recommendationId": "rec-20261203-003",
+      "title": "Settle phase 363 with the skill-audit bypass",
+      "rationale": "Built inline in a cloud session where host hooks do not fire, so phase-build was neither used nor recordable; invoking it now only to satisfy the gate would game it. Settled on the PC under dec-20261203-001: deep-verify and code-review ran on host-cli (Codex); five dry runs found and fixed six issues before a clean review.",
+      "status": "active",
+      "decidedAt": "2026-12-04T00:21:02.843Z",
+      "supersedes": []
     }
   ]
 }

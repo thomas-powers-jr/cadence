@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { SummaryZ, defaultConfig, emptyState, type CadenceConfig, type Summary } from '@thomas-powers-jr/cadence-types';
 import { settleService } from '../../src/services/settle.js';
 import { verifySummaryContentHash } from '../../src/services/summary-verify.js';
+import { skillStampFileName, skillStampsDir, writeSkillStamp } from '../../src/state/skill-stamps.js';
 import type { CommandIO } from '../../src/services/io.js';
 
 /**
@@ -51,6 +52,11 @@ Then an observable outcome
 - none
 `;
 
+const STAMPS = {
+  'old-skill': '2026-12-01T08:00:00.000Z',
+  'phase-build': '2026-12-01T10:00:00.000Z',
+};
+
 let parent: string;
 beforeAll(async () => {
   parent = await realpath(await mkdtemp(join(tmpdir(), 'cadence-362-')));
@@ -59,7 +65,7 @@ afterAll(async () => {
   await rm(parent, { recursive: true, force: true });
 });
 
-async function setupRepo(): Promise<string> {
+async function setupRepo(stampsIn: 'state' | 'file' = 'state'): Promise<string> {
   const root = await realpath(await mkdtemp(join(parent, 'repo-')));
   const phaseDir = join(root, '.cadence', 'phases', PHASE);
   await mkdir(phaseDir, { recursive: true });
@@ -84,12 +90,12 @@ async function setupRepo(): Promise<string> {
     skillAudit: {
       required: [],
       invoked: ['old-skill', 'phase-build'],
-      lastInvokedAt: {
-        'old-skill': '2026-12-01T08:00:00.000Z',
-        'phase-build': '2026-12-01T10:00:00.000Z',
-      },
+      ...(stampsIn === 'state' ? { lastInvokedAt: STAMPS } : {}),
     },
   };
+  if (stampsIn === 'file') {
+    for (const [skill, at] of Object.entries(STAMPS)) await writeSkillStamp(join(root, '.cadence'), skill, at, 100);
+  }
   await writeFile(join(root, '.cadence', 'state.json'), JSON.stringify(state, null, 2));
   await writeFile(join(phaseDir, `${DRAFT_ID}-DRAFT.md`), DRAFT);
   await writeFile(
@@ -119,4 +125,37 @@ describe('settle records the slice skill audit (362-01)', () => {
     expect(Object.keys(raw.skillAudit)).not.toContain('lastInvokedAt');
     expect(verifySummaryContentHash(SummaryZ.parse(raw))).toBe('MATCH');
   });
+
+  it("363-01/AC-9: settle audits and records the stamps file's stamps", async () => {
+    const root = await setupRepo('file');
+    const err: string[] = [];
+    const io: CommandIO = { out: () => {}, err: (s) => err.push(s) };
+    const res = await settleService(root, { auto: true, now: () => FIXED_NOW }, io);
+    expect({ exitCode: res.exitCode, err: err.join('') }).toMatchObject({ exitCode: 0 });
+    const state = JSON.parse(await readFile(join(root, '.cadence', 'state.json'), 'utf8')) as {
+      skillAudit: Record<string, unknown>;
+    };
+    expect(Object.keys(state.skillAudit)).not.toContain('lastInvokedAt');
+    const raw = JSON.parse(
+      await readFile(join(root, '.cadence', 'phases', PHASE, `${DRAFT_ID}-SUMMARY.json`), 'utf8'),
+    ) as Summary & { skillAudit: Record<string, unknown> };
+    expect(raw.skillAudit.invoked).toStrictEqual(['phase-build']);
+    expect(Object.keys(raw.skillAudit)).not.toContain('lastInvokedAt');
+    expect(verifySummaryContentHash(SummaryZ.parse(raw))).toBe('MATCH');
+  });
+
+  it('363-01/AC-8: a refused settle prints the unreadable-stamps notice once', async () => {
+    const root = await setupRepo('file');
+    // Only an unreadable entry is left: the valid stamps are removed first.
+    await rm(skillStampsDir(join(root, '.cadence')), { recursive: true, force: true });
+    await mkdir(skillStampsDir(join(root, '.cadence')), { recursive: true });
+    await writeFile(join(skillStampsDir(join(root, '.cadence')), skillStampFileName('phase-build')), 'not json');
+    const err: string[] = [];
+    const io: CommandIO = { out: () => {}, err: (s) => err.push(s) };
+    const res = await settleService(root, { auto: true, now: () => FIXED_NOW }, io);
+    expect(res.exitCode).toBe(1);
+    const notices = err.join('').split('\n').filter((l) => l.includes('unreadable stamp file(s) in .cadence/local/skill-stamps/'));
+    expect(notices).toHaveLength(1);
+  });
 });
+

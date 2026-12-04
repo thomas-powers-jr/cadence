@@ -2,6 +2,7 @@ import { describe, it, expect, afterEach } from 'vitest';
 import { spawn, execSync } from 'node:child_process';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
+import { writeSkillStamp } from '../../src/state/skill-stamps.js';
 import { fileURLToPath } from 'node:url';
 import { join, dirname } from 'node:path';
 import { tempRepo, type Fixture } from '@thomas-powers-jr/cadence-testkit';
@@ -47,14 +48,16 @@ async function patchConfig(root: string, mut: (c: Record<string, unknown>) => vo
 
 /** Seed state.skillAudit.invoked (state.json exists after `draft approve`).
  *  Phase 362: each seeded skill is also stamped now, after the fixture's
- *  `draft approve` opened the slice, so it counts as invoked in this slice. */
+ *  `draft approve` opened the slice, so it counts as invoked in this slice.
+ *  Phase 363: the stamps go to `.cadence/local/skill-stamps/`, where the
+ *  skill-invoke hook now writes them. */
 async function seedInvoked(root: string, invoked: string[]): Promise<void> {
   const p = join(root, '.cadence/state.json');
   const s = JSON.parse(await readFile(p, 'utf8'));
-  const at = new Date().toISOString();
-  const lastInvokedAt = Object.fromEntries(invoked.map((name) => [name, at]));
-  s.skillAudit = { ...(s.skillAudit ?? { required: [] }), invoked, lastInvokedAt };
+  s.skillAudit = { ...(s.skillAudit ?? { required: [] }), invoked };
   await writeFile(p, JSON.stringify(s, null, 2));
+  const at = new Date().toISOString();
+  for (const name of invoked) await writeSkillStamp(join(root, '.cadence'), name, at, 100);
 }
 
 /** Add a `requiredSkills:` line into the DRAFT frontmatter (before approve). */

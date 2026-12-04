@@ -1452,6 +1452,10 @@ changeset (example/test-only change, no published-package surface).*
   each invocation's time and settle counts a required skill only when it ran
   at or after the active draft's open time, so skill-audit proves the skill
   ran during the slice, not sometime in the checkout (rec-20260917-006).
+- **Phase 363** — skill stamps leave state.json: the stamps move to a
+  per-machine, append-only `.cadence/local/skill-stamps/` read at audit time, fixing
+  the lost-update, erased-stamp and stale-audit defects the Codex review of
+  v1.77.0 found in phase 362 (rec-20261203-003).
 
 
 

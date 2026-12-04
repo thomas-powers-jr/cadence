@@ -5002,6 +5002,57 @@ later slice there. Tier `standard`.
   - the window starts at `draft new`, so a required skill run before the
     slice's DRAFT exists does not count.
 
+### Phase 363 — skill stamps leave state.json (rec-20261203-003)
+
+**Objective.** Fix the stamp race the Codex review of v1.77.0 found in phase
+362 (findings 362-1, 362-3, 362-4): stamps in `state.json` written without the
+revision check could lose a structural commit, be erased by a stale commit,
+and were audited from settle's start-of-run copy. Tier `complex`: the first
+phase drafted and built in a cloud session and settled on the PC with Codex
+under dec-20261203-001.
+
+**As built.**
+- T1: new `state/skill-stamps.ts` (pure `applySkillInvokeAt`, moved from
+  hooks; `mergeSkillStamps`; `parseSkillStamps`; best-effort
+  `readSkillStamps` and `writeSkillStamp`). The skill-invoke hook writes
+  a new, uniquely named entry in `.cadence/local/skill-stamps/` on every
+  invocation (append-only; the newest entry per skill counts); a repeat never
+  writes `state.json`; a first one commits `invoked` only.
+  `StateBackend.stampSkillInvocation` is gone.
+- T2: `runSkillAuditCheck` and `sliceInvokedSkills` take the stamps as data;
+  settle reads them right before the audit and records that read in the
+  success SUMMARY; a refused SUMMARY reads them fresh. v1.77.0's
+  `lastInvokedAt` is still read and merged.
+- T3: config.md, commands.md, packs-design.md; a patch changeset.
+- Known limits, documented rather than fixed:
+  - `cadence state save`/`load` does not carry the stamps, so a slice
+    moved between machines needs its required skills invoked again on the
+    settling machine;
+  - a first invocation during a long settle still bumps `revision` and can
+    make settle's final commit refuse, as before this phase;
+  - settle reads the stamps file on every run, so a corrupt file prints its
+    notice even when nothing is required (whole-branch review, accepted).
+- Settle-time Codex code review (PC), two dry runs. First: one HIGH,
+  concurrent hooks overwriting each other's stamps in a single file (a
+  20-way concurrent write test lost 19 stamps). Second, on one file per
+  skill: two HIGHs, an eviction deleting a stamp refreshed after its listing,
+  and an older same-skill write renaming over a newer one, plus a MEDIUM, read
+  errors treated as eviction. Fixed by append-only entries (never
+  overwritten; the newest per skill counts; pruning deletes only listed,
+  superseded entries) and by reporting non-ENOENT read errors. Third: one
+  HIGH, a read missing a skill whose listed entry was pruned mid-read by a
+  hook that had just written a newer one; fixed by re-listing (up to five
+  listings) whenever an entry vanishes. Fourth: one HIGH, a hex-encoded
+  file-name prefix passing the 255-byte limit for skill names of 107+
+  characters, fixed by a fixed-size SHA-256 prefix; and a MEDIUM, a listing
+  error other than ENOENT read as an empty directory, now reported. DRAFT
+  amended in BUILD.
+- Whole-branch review fixes: the unreadable-file notice prints once on a
+  skill-audit refusal (the refused SUMMARY reuses the audit's read); an
+  unreadable stamps file no longer costs other skills' stamps (a hook replaces
+  only its own skill's file); AC-4's test now requires
+  `state.json` byte-identical, which v1.77.0's code fails.
+
 ### Phase 237 — Invariant promotion from recurring findings *(sketch — contingent)*
 
 **Gate to entry.** Phase 236 settled and has produced enough routed findings for

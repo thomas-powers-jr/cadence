@@ -51,6 +51,7 @@ import {
 } from '../gates/assurance-record.js';
 import { effectiveEvidenceFloor, evidenceFloorRefusalReason } from '../gates/engine.js';
 import { runSkillAuditCheck, sliceInvokedSkills } from '../checks/skill-audit.js';
+import { readSkillStamps } from '../state/skill-stamps.js';
 import { checkUnresolvablePacks } from '../checks/pack-resolution.js';
 // Phase 291 (Slice 2, T2) introduced this as the ONE deliberate
 // services/ -> packs/ import. Phase 292 (Slice 3, T2) widened that bar to
@@ -101,10 +102,10 @@ import { renderSettleDryRunReport, type DryRunRefusal } from './settle-dry-run-r
  * strip them and `cadence summary verify` would then report the file as
  * tampered) and `invoked` is the slice's list, the one the audit checked.
  */
-function summarySkillAudit(state: CadenceState): Summary['skillAudit'] {
+function summarySkillAudit(state: CadenceState, stamps: Readonly<Record<string, string>>): Summary['skillAudit'] {
   return {
     required: state.skillAudit.required,
-    invoked: sliceInvokedSkills(state),
+    invoked: sliceInvokedSkills(state, stamps),
     ...(state.skillAudit.provenance !== undefined ? { provenance: state.skillAudit.provenance } : {}),
   };
 }
@@ -1151,7 +1152,16 @@ async function writeRefusedSettleSummary(
   foreignBinaryMismatch: { runningBinaryPath: string; repoToplevel: string } | null,
   now: () => string,
   io: CommandIO,
+  auditStamps?: Readonly<Record<string, string>>,
 ): Promise<CommandResult> {
+  // Phase 363: when the skill-audit check already read the stamps, record
+  // that read (so the notice for an unreadable file prints once and the
+  // SUMMARY shows what was audited); a refusal before the audit reads fresh.
+  const refusedStamps =
+    auditStamps ??
+    (await readSkillStamps(join(cwd, '.cadence'), state.skillAudit.lastInvokedAt, {
+      err: (line) => io.err(line),
+    }));
   const refusedSummary: Summary = {
     schemaVersion: 2,
     draftId: state.activeDraft!,
@@ -1161,7 +1171,7 @@ async function writeRefusedSettleSummary(
     taskResults: buildTaskResults(draft, progress),
     decisions: [],
     deferred: [],
-    skillAudit: summarySkillAudit(state),
+    skillAudit: summarySkillAudit(state, refusedStamps),
     // Phase 239 (T6, AC-7): a refused settle writes a SUMMARY too, and the
     // scheme is exactly the context needed to interpret WHY a coverage gate
     // refused — so record it here as well, not only on the success path.
@@ -1417,8 +1427,22 @@ function deriveSettleAcResults(
 }
 
 type AnomalyAndSkillAuditResult =
-  | { ok: true; anomalies: AnomalyEvent[]; gateBypasses: GateBypass[] }
-  | { ok: false; result: CommandResult; refusal: DryRunRefusal };
+  | {
+      ok: true;
+      anomalies: AnomalyEvent[];
+      gateBypasses: GateBypass[];
+      /** Phase 363: the stamps the skill-audit check counted, read at check time;
+       *  the success SUMMARY records the same read. */
+      skillStamps: Record<string, string>;
+    }
+  | {
+      ok: false;
+      result: CommandResult;
+      refusal: DryRunRefusal;
+      /** Phase 363: present when the skill-audit check itself refused, so the
+       *  refused SUMMARY records the read the audit counted. */
+      skillStamps?: Record<string, string>;
+    };
 
 /**
  * Concern 7 (phase 228 T3): anomaly collection + notify + skill-audit check.
@@ -1536,6 +1560,9 @@ async function runAnomalyAndSkillAuditChecks(
     }
   }
 
+  // Phase 363: assigned at the skill-audit check below, returned for the
+  // success SUMMARY.
+  let skillStamps: Record<string, string> = {};
   {
     // Phase 291 (Slice 2, T3): the enabled-but-unresolvable-pack refusal runs
     // BEFORE the skill-audit check, deliberately. If a broken pack were left
@@ -1579,11 +1606,18 @@ async function runAnomalyAndSkillAuditChecks(
       });
     }
 
-    const res = await runSkillAuditCheck(ctx, resolvedPacks);
+    // Phase 363: read the stamps now, at check time, from
+    // `.cadence/local/skill-stamps/` merged with v1.77.0's legacy state
+    // stamps — not from the state settle read when it started.
+    skillStamps = await readSkillStamps(join(cwd, '.cadence'), state.skillAudit.lastInvokedAt, {
+      err: (line) => io.err(line),
+    });
+    const res = await runSkillAuditCheck(ctx, resolvedPacks, skillStamps);
     if (res.outcome === 'refuse') {
       return {
         ok: false,
         result: { exitCode: 1 },
+        skillStamps,
         // The full line `runSkillAuditCheck` printed (checks/skill-audit.ts),
         // returned by it rather than rebuilt here (phase 349), so the dry run
         // and the real run cannot drift apart.
@@ -1622,7 +1656,7 @@ async function runAnomalyAndSkillAuditChecks(
     }
   }
 
-  return { ok: true, anomalies, gateBypasses };
+  return { ok: true, anomalies, gateBypasses, skillStamps };
 }
 
 interface EvidenceFloorData {
@@ -1844,6 +1878,7 @@ async function finalizeAndCloseSettle(
   foreignBinaryMismatch: { runningBinaryPath: string; repoToplevel: string } | null,
   now: () => string,
   offLadderExcludedIds: ReadonlySet<string>,
+  skillStamps: Readonly<Record<string, string>>,
 ): Promise<CommandResult> {
   // issue #177: snapshot loop state as it stands DURING settle, before the
   // reset-to-IDLE block below mutates it. This is the only place this data
@@ -1864,7 +1899,7 @@ async function finalizeAndCloseSettle(
     taskResults: buildTaskResults(draft, progress),
     decisions: [],
     deferred: [],
-    skillAudit: summarySkillAudit(state),
+    skillAudit: summarySkillAudit(state, skillStamps),
     ...coverageProvenance(cadenceConfig),
     ...(deepVerify ? { deepVerify } : {}),
     ...(deepVerifyMeta ? { deepVerifyMeta } : {}),
@@ -2385,6 +2420,7 @@ export async function settleService(
       return await writeRefusedSettleSummary(
         cwd, activePhase, state, draft, progress, gates,
         acc.codeReview, acc.securityAudit, cadenceConfig, foreignBinaryMismatch, now, io,
+        anomalyResult.skillStamps,
       );
     }
     // Phase 332 (332-01, T3, D-CA dec-20261016-004): code-review/security-
@@ -2420,6 +2456,7 @@ export async function settleService(
       return await writeRefusedSettleSummary(
         cwd, activePhase, state, draft, progress, gates,
         acc.codeReview, acc.securityAudit, cadenceConfig, foreignBinaryMismatch, now, io,
+        anomalyResult.skillStamps,
       );
     }
     const { acResultsWithEvidence, evidenceFloorBypassesUsed, offLadderExcludedIds } = evidenceResult.data;
@@ -2453,6 +2490,7 @@ export async function settleService(
       foreignBinaryMismatch,
       now,
       offLadderExcludedIds,
+      anomalyResult.skillStamps,
     );
   } catch (err) {
     const formatted = formatCommandError('settle run', err);

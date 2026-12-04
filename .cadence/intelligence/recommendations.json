@@ -3530,38 +3530,6 @@
       "updatedAt": "2026-12-03T18:05:03.442Z"
     },
     {
-      "id": "rec-20261203-003",
-      "title": "Skill-invocation stamps race state.json: move them out of the CAS-guarded state and read them fresh at audit time",
-      "summary": "Codex findings 362-1, 362-3, 362-4, all confirmed. StateBackend.stampSkillInvocation (packages/core/src/state/simple.ts) re-reads state.json and writes the whole snapshot without a revision compare-and-swap, so (1) a structural commit landing between its read and write is lost: e.g. draft new commits DRAFT, the stamp then writes its older IDLE snapshot back and the draft is orphaned; unlike stampHookEvent it is not throttled. (3) Because the stamp does not bump revision, a later normal commit holding an older snapshot passes the CAS and erases the stamp. (4) settle audits the state read at its start (settle.ts ~470), so a stamp written during a long settle is not seen. Root cause: per-invocation telemetry stored in the CAS-guarded state.json while bypassing CAS. Fix: keep the stamps in their own file (e.g. .cadence/local/skill-stamps.json, atomic write, per machine), have runSkillAuditCheck read it fresh at check time, and leave state.json alone on a repeat invocation. Touches state/, hooks/ and checks/: under dec-20261203-001 it settles at tier complex on the PC with Codex.",
-      "source": "manual",
-      "status": "candidate",
-      "readiness": "ready-for-cadence-spec",
-      "priority": "high",
-      "leverageScore": 5,
-      "riskScore": 5,
-      "confidence": 0.7,
-      "decayState": "fresh",
-      "affectedAreas": [
-        "state",
-        "hooks",
-        "skill-audit"
-      ],
-      "affectedFiles": [
-        "packages/core/src/state/simple.ts",
-        "packages/core/src/hooks/handlers.ts",
-        "packages/core/src/checks/skill-audit.ts",
-        "packages/core/src/services/settle.ts"
-      ],
-      "suggestedBackendAction": "cadence milestone propose",
-      "evidenceIds": [
-        "ev-20261203-003"
-      ],
-      "assumptionIds": [],
-      "decisionIds": [],
-      "createdAt": "2026-12-03T18:34:45.757Z",
-      "updatedAt": "2026-12-03T18:34:45.757Z"
-    },
-    {
       "id": "rec-20261203-004",
       "title": "Skill-audit window trusts wall-clock order: a backward clock or a cross-machine state load can admit a pre-slice invocation",
       "summary": "Codex finding 362-2, confirmed by reading: skillsInvokedSince compares Date.parse of stamps to the open draft's since. If the clock moves back (manual correction, NTP step) or state moves between machines with skewed clocks via cadence state save/load, a stamp from before the slice can be later than the open time and settle passes without an in-slice invocation. Fix options: a per-checkout monotonic invocation counter recorded both on each stamp and on the open draft, compared instead of times; or refuse when a stamp is later than now.",
@@ -13627,6 +13595,44 @@
       "archiveReason": "shipped",
       "createdAt": "2026-09-17T23:54:45.845Z",
       "updatedAt": "2026-12-02T16:22:24.116Z"
+    },
+    {
+      "id": "rec-20261203-003",
+      "title": "Skill-invocation stamps race state.json: move them out of the CAS-guarded state and read them fresh at audit time",
+      "summary": "Codex findings 362-1, 362-3, 362-4, all confirmed. StateBackend.stampSkillInvocation (packages/core/src/state/simple.ts) re-reads state.json and writes the whole snapshot without a revision compare-and-swap, so (1) a structural commit landing between its read and write is lost: e.g. draft new commits DRAFT, the stamp then writes its older IDLE snapshot back and the draft is orphaned; unlike stampHookEvent it is not throttled. (3) Because the stamp does not bump revision, a later normal commit holding an older snapshot passes the CAS and erases the stamp. (4) settle audits the state read at its start (settle.ts ~470), so a stamp written during a long settle is not seen. Root cause: per-invocation telemetry stored in the CAS-guarded state.json while bypassing CAS. Fix: keep the stamps in their own file (e.g. .cadence/local/skill-stamps.json, atomic write, per machine), have runSkillAuditCheck read it fresh at check time, and leave state.json alone on a repeat invocation. Touches state/, hooks/ and checks/: under dec-20261203-001 it settles at tier complex on the PC with Codex.",
+      "source": "manual",
+      "status": "shipped",
+      "readiness": "ready-for-cadence-spec",
+      "priority": "high",
+      "leverageScore": 5,
+      "riskScore": 5,
+      "confidence": 0.7,
+      "decayState": "fresh",
+      "affectedAreas": [
+        "state",
+        "hooks",
+        "skill-audit"
+      ],
+      "affectedFiles": [
+        "packages/core/src/state/simple.ts",
+        "packages/core/src/hooks/handlers.ts",
+        "packages/core/src/checks/skill-audit.ts",
+        "packages/core/src/services/settle.ts"
+      ],
+      "suggestedBackendAction": "cadence milestone propose",
+      "evidenceIds": [
+        "ev-20261203-003"
+      ],
+      "assumptionIds": [],
+      "decisionIds": [
+        "dec-20261204-001"
+      ],
+      "convertedToPhaseId": "363-skill-stamps-leave-state-json",
+      "createdAt": "2026-12-03T18:34:45.757Z",
+      "updatedAt": "2026-12-04T00:50:39.263Z",
+      "shippedRef": "phase 363 (PR #636)",
+      "archivedAt": "2026-12-04T00:50:39.263Z",
+      "archiveReason": "shipped"
     }
   ]
 }

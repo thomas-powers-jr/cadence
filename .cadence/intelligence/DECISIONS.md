@@ -1533,6 +1533,13 @@ Operator approved --allow-skill-audit-miss on 2026-12-02 via an explicit questio
 
 The 2 Dec 2026 assessment found phases 349-362 (all of v1.77.0) settled in cloud sessions with no AI code review in their records: every SUMMARY mixed with ai-verified 0, code-review and deep-verify skipped. The skip came from the tier as much as the location: the standard profile adds code-review and deep-verify only at tier complex, and every one was declared standard. Four of them changed gate behaviour (350, 351, 352, 362). Phases 344 and 348, declared complex and settled on the PC with Codex host-cli, graded strong. Rule: a phase whose DRAFT files: touch packages/core/src/gates/, checks/, verify/ or settle (services/settle*.ts) declares tier complex and settles on the PC with CADENCE_HOST_CLI_BIN=codex, then its SUMMARY must show provider host-cli for code-review and deep-verify, not a mock fallback. A cloud session may draft and build such a phase but stops before settle and says so in its handoff. Docs-only, test-only and record-only phases may settle in the cloud. Operator review only until rec-20261203-002 adds a warning.
 
+### dec-20261204-001 — Settle phase 363 with the skill-audit bypass
+
+- recommendation: rec-20261203-003
+- decided: 2026-12-04T00:21:02.843Z
+
+Built inline in a cloud session where host hooks do not fire, so phase-build was neither used nor recordable; invoking it now only to satisfy the gate would game it. Settled on the PC under dec-20261203-001: deep-verify and code-review ran on host-cli (Codex); five dry runs found and fixed six issues before a clean review.
+
 ## Superseded
 
 ### dec-20260730-002 — Finding identity uses an anchor-derived content hash; no fingerprint primitive is extracted from Deja

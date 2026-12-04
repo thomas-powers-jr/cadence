@@ -12,6 +12,8 @@ import { runRedundancyCheck, TERMINAL_TASK_STATUSES } from '../checks/task-redun
 import type { ProgressFile } from '../status.js';
 import { writePrecompactRecord, type PrecompactRecordPointer } from '../handoff/precompact.js';
 import { renderPrecompactPointerLine } from '../handoff/run-resume.js';
+import { writeSkillStamp } from '../state/skill-stamps.js';
+import { getLogger } from '../logging/logger.js';
 
 export interface HookResult {
   ok: boolean;
@@ -507,45 +509,19 @@ export function applySkillInvoke(invoked: readonly string[], skill: string, cap:
 }
 
 /**
- * Phase 362 (362-01, T1): pure stamp update for `state.skillAudit.lastInvokedAt`.
- * Sets `skill`'s stamp to `at` (an existing key keeps its position, so key
- * order is first-stamp order, except that JavaScript lists integer-like names
- * such as `42` first) and, past `cap`, drops the key with the smallest
- * `Date.parse` value, unparseable stamps first.
+ * Phase 362's pure stamp update, moved to `state/skill-stamps.ts` in phase 363
+ * and re-exported here for existing importers.
  */
-export function applySkillInvokeAt(
-  lastInvokedAt: Readonly<Record<string, string>>,
-  skill: string,
-  at: string,
-  cap: number,
-): Record<string, string> {
-  const next: Record<string, string> = { ...lastInvokedAt, [skill]: at };
-  while (Object.keys(next).length > cap) {
-    let victim: string | undefined;
-    let victimMs = Infinity;
-    for (const [name, stamp] of Object.entries(next)) {
-      if (name === skill) continue;
-      const ms = Date.parse(stamp);
-      const rank = Number.isFinite(ms) ? ms : -Infinity;
-      if (victim === undefined || rank < victimMs) {
-        victim = name;
-        victimMs = rank;
-      }
-    }
-    if (victim === undefined) break;
-    delete next[victim];
-  }
-  return next;
-}
+export { applySkillInvokeAt } from '../state/skill-stamps.js';
 
 /**
  * Phase 23.4 — skillAudit wiring. Records the skill name from `ctx.raw.skill`
  * into `state.skillAudit.invoked` when `config.telemetry.skillInvocations` is
  * enabled. Dedups (set-like) and caps the array at 100 entries with FIFO
  * eviction (via {@link applySkillInvoke}). Best-effort: missing skill or
- * telemetry disabled → no-op. Phase 362: every invocation, a repeat included,
- * also stamps `skillAudit.lastInvokedAt[skill]` with `now()` (the dispatcher's
- * clock), so settle can window the audit to the current slice.
+ * telemetry disabled → no-op. Phase 362/363: every invocation, a repeat
+ * included, also stamps `skill` with `now()` (the dispatcher's clock) in the
+ * stamps file, so settle can window the audit to the current slice.
  */
 export async function handleSkillInvoke(
   ctx: HookContext,
@@ -557,15 +533,19 @@ export async function handleSkillInvoke(
   if (!config.telemetry.skillInvocations) return { ok: true };
   const skill = (ctx.raw as { skill?: unknown } | undefined)?.skill;
   if (typeof skill !== 'string' || skill.length === 0) return { ok: true };
-  const at = now().toISOString();
-  if (state.skillAudit.invoked.includes(skill)) {
-    // A repeat only refreshes its stamp: revision-exempt, so a Skill call
-    // during a long settle never breaks settle's final compare-and-swap.
-    await backend.stampSkillInvocation((stamps) => applySkillInvokeAt(stamps, skill, at, SKILL_AUDIT_CAP));
-    return { ok: true };
+  // Phase 363: the stamp goes to its own file in `.cadence/local/skill-stamps/`,
+  // never into state.json, so it cannot race the state's compare-and-swap.
+  // Best-effort: a failed stamp write is logged and never fails the hook or
+  // skips the first-invocation commit below.
+  try {
+    await writeSkillStamp(await backend.resolveStateDir(), skill, now().toISOString(), SKILL_AUDIT_CAP);
+  } catch (err) {
+    getLogger().debug('skill-invoke: stamp write failed', { skill, error: (err as Error).message });
   }
+  // A repeat invocation leaves state.json alone; a first one records it in
+  // `invoked` through the normal compare-and-swap commit.
+  if (state.skillAudit.invoked.includes(skill)) return { ok: true };
   state.skillAudit.invoked = applySkillInvoke(state.skillAudit.invoked, skill, SKILL_AUDIT_CAP);
-  state.skillAudit.lastInvokedAt = applySkillInvokeAt(state.skillAudit.lastInvokedAt ?? {}, skill, at, SKILL_AUDIT_CAP);
   await backend.commit(state);
   return { ok: true };
 }
