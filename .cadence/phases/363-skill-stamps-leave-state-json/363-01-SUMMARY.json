@@ -1,0 +1,253 @@
+{
+  "schemaVersion": 2,
+  "draftId": "363-01",
+  "completedAt": "2026-12-04T00:45:56.815Z",
+  "acResults": [
+    {
+      "id": "AC-1",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-2",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-3",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-4",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-5",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-6",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-7",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-8",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-9",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-10",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-11",
+      "pass": true,
+      "evidence": "ai-verified"
+    }
+  ],
+  "gates": [
+    {
+      "gate": "draft-read",
+      "status": "ran"
+    },
+    {
+      "gate": "structural-verifier",
+      "status": "ran"
+    },
+    {
+      "gate": "boundary-scan",
+      "status": "skipped",
+      "skipReason": "boundaryEnforcement is not \"block\""
+    },
+    {
+      "gate": "task-verify-required",
+      "status": "ran"
+    },
+    {
+      "gate": "build-test-must-pass",
+      "status": "ran"
+    },
+    {
+      "gate": "test-coverage",
+      "status": "ran"
+    },
+    {
+      "gate": "interactive-verdict",
+      "status": "skipped",
+      "skipReason": "not requested (no --deep / --interactive, not in gate set)"
+    },
+    {
+      "gate": "deep-verify",
+      "status": "ran",
+      "observedProvider": "host-cli",
+      "hostCliIsolation": [
+        "--ignore-user-config"
+      ]
+    },
+    {
+      "gate": "code-review",
+      "status": "ran",
+      "provider": "host-cli",
+      "providerSelection": "configured",
+      "hostCliIsolation": [
+        "--ignore-user-config"
+      ]
+    },
+    {
+      "gate": "security-audit",
+      "status": "skipped",
+      "skipReason": "not in the active tier × profile gate set"
+    }
+  ],
+  "taskResults": [
+    {
+      "id": "T1",
+      "status": "DONE",
+      "notes": "T1 as built after four settle-time Codex dry runs on the PC (see the DRAFT's AC-3 note and the ROADMAP). Round 4: the hex file-name prefix passed the 255-byte limit for 107+-character skill names (ENAMETOOLONG; test failed on it), now the first 32 hex chars of SHA-256; a non-ENOENT readdir error read as empty (test: silence), now a 'cannot list' stderr line. 105 state tests; DRAFT amended and re-approved.",
+      "execution": "inline",
+      "isolation": "none"
+    },
+    {
+      "id": "T2",
+      "status": "DONE",
+      "notes": "Tests first: skill-audit-stamps.test.ts AC-5 failed (AC-6 already passed, pinning the legacy-state behaviour to keep). runSkillAuditCheck(ctx, packs = [], stamps = {}) and sliceInvokedSkills(state, stamps = {}) take stamps as data; missingWithReason uses them. Settle (runAnomalyAndSkillAuditChecks) reads readSkillStamps(.cadence, state.lastInvokedAt) immediately before the one audit call site (real and --dry-run share it), returns that read, and finalize records it in the success SUMMARY; writeRefusedSettleSummary reads fresh. Phase 362 window fixtures now hand their stamps over through a run() wrapper (claims kept); seedInvoked writes the stamps file. AC-9 settle test written after the change, proven failing against HEAD's settle.ts + skill-audit.ts (exit 1), then passing. Gotcha: CLI tests run the built dist, so pnpm build before judging them. 76 files / 809 tests; test typecheck clean; full forced pipeline 28/28.",
+      "execution": "inline",
+      "isolation": "none"
+    },
+    {
+      "id": "T3",
+      "status": "DONE",
+      "notes": "Tests first (AC-10, AC-11 failed). config.md skillAudit section names .cadence/local/skill-stamps.json, that state save/load does not carry it (re-invoke on the settling machine), the legacy lastInvokedAt merge (token kept so phase 362's AC-14 test stays green unedited) and the unreadable-file notice; commands.md --allow-skill-audit-miss row and packs-design.md name the file. Patch changeset skill-stamps-file.md. ROADMAP/MILESTONES entries. Doc tests 90/90; full forced pipeline 28/28 on the final tree. NOT settled: per dec-20261203-001 this phase settles on the PC with Codex.",
+      "execution": "inline",
+      "isolation": "none"
+    }
+  ],
+  "decisions": [],
+  "deferred": [],
+  "skillAudit": {
+    "required": [
+      "phase-build"
+    ],
+    "invoked": [],
+    "provenance": [
+      {
+        "skill": "phase-build",
+        "source": "pack:cadence/core-skills"
+      }
+    ]
+  },
+  "coverageScheme": "phase-qualified",
+  "coverageMode": "assertion",
+  "deepVerify": {
+    "AC-1": {
+      "pass": true,
+      "reason": "handleSkillInvoke writes an external stamp and returns on repeats; the linked dispatcher test asserts the exact timestamp, unchanged revision, and deep-equal skillAudit.",
+      "provider": "host-cli"
+    },
+    "AC-2": {
+      "pass": true,
+      "reason": "First invocation writes the stamp and commits invoked without adding lastInvokedAt; the linked dispatcher test asserts both records and the absent key.",
+      "provider": "host-cli"
+    },
+    "AC-3": {
+      "pass": true,
+      "reason": "Stamps live outside state commits. The linked test commits a pre-invocation snapshot successfully and verifies the stamp survives; additional tests exercise concurrency and pruning races.",
+      "provider": "host-cli"
+    },
+    "AC-4": {
+      "pass": true,
+      "reason": "The repeat handler returns without committing state. The linked test passes an older snapshot and verifies activeDraft stays '01-01' and state.json remains byte-identical.",
+      "provider": "host-cli"
+    },
+    "AC-5": {
+      "pass": true,
+      "reason": "runSkillAuditCheck windows the supplied stamps. The linked test supplies an in-window stamp with no state stamps and asserts pass with no skillAuditMiss.",
+      "provider": "host-cli"
+    },
+    "AC-6": {
+      "pass": true,
+      "reason": "readSkillStamps merges legacy stamps when the directory is absent. The linked test reads from an empty temporary directory and verifies the audit passes.",
+      "provider": "host-cli"
+    },
+    "AC-7": {
+      "pass": true,
+      "reason": "mergeSkillStamps compares parsed timestamps and retains the later value. The linked test asserts the specified 11:00 file stamp wins over the 10:00 legacy stamp.",
+      "provider": "host-cli"
+    },
+    "AC-8": {
+      "pass": true,
+      "reason": "Unreadable entries are skipped with an io.err notice, then legacy stamps are merged. The linked test uses 'not json' and asserts the exact returned map and required notice.",
+      "provider": "host-cli"
+    },
+    "AC-9": {
+      "pass": true,
+      "reason": "Settle reads stamps at audit time and passes that same map into SUMMARY creation. The linked integration test asserts exit 0, windowed invoked, no lastInvokedAt, and MATCH.",
+      "provider": "host-cli"
+    },
+    "AC-10": {
+      "pass": true,
+      "reason": "The config section documents the stamps directory and state save limitation. The linked docs test asserts both required strings and absence of the obsolete phrase.",
+      "provider": "host-cli"
+    },
+    "AC-11": {
+      "pass": true,
+      "reason": "The diff adds both Phase 363 headings. The linked docs test reads ROADMAP.md and MILESTONES.md and asserts exactly one line with each required prefix.",
+      "provider": "host-cli"
+    }
+  },
+  "deepVerifyMeta": {
+    "diffProvided": true,
+    "diffBytes": 77067,
+    "truncated": false,
+    "filesCount": 19,
+    "provider": "host-cli"
+  },
+  "codeReview": {},
+  "gateBypasses": [
+    {
+      "gate": "skill-audit",
+      "flag": "--allow-skill-audit-miss",
+      "reason": "required skill(s) not invoked: phase-build; host hooks were not observed when task(s) T1, T2, T3 were recorded, so a skill invoked in that session would not have been recorded",
+      "severity": "warn"
+    }
+  ],
+  "stateAtSettle": {
+    "loopPositionBeforeSettle": "BUILD",
+    "revision": 105,
+    "sessionSubagentSpawns": 0
+  },
+  "assurance": {
+    "verifierRollup": [
+      {
+        "provider": "host-cli",
+        "gateCount": 1
+      }
+    ],
+    "evidenceTally": {
+      "ai-verified": 11,
+      "executed": 0,
+      "assertion": 0,
+      "mention": 0,
+      "unverified": 0
+    },
+    "overall": "strong"
+  },
+  "contentHash": {
+    "algorithm": "sha256",
+    "value": "1cb70b7268823f8d8d004191ea58a49e9a416561e3f7328b84a3e6f509e0e62d"
+  }
+}

@@ -1958,22 +1958,6 @@ When SessionStart fires with source compact, clear or startup, checkpoint's sess
 
 dec (2026-12-03) makes it a rule that a phase whose DRAFT files: touch packages/core/src/gates/, checks/, verify/ or settle (services/settle*.ts) declares tier complex (standard profile then adds code-review and deep-verify) and settles on the PC with Codex (host-cli). It is operator-review only today, which is how phases 349-362 shipped with no recorded review. Ask: cadence draft check emits a warning (like UNBOUNDED_AC_THEN, never a block) when such a DRAFT declares quick-fix or standard; and settle prints a loud notice, recorded in the SUMMARY, when such a phase settles with code-review or deep-verify skipped or served by mock. The path list should be config, defaulting to those four.
 
-## rec-20261203-003 — Skill-invocation stamps race state.json: move them out of the CAS-guarded state and read them fresh at audit time
-
-- status: converted
-- ready: ready-for-cadence-spec
-- priority: high
-- leverage: 5/10
-- risk: 5/10
-- confidence: 70%
-- decay: fresh
-- areas: state, hooks, skill-audit
-- files: packages/core/src/state/simple.ts, packages/core/src/hooks/handlers.ts, packages/core/src/checks/skill-audit.ts, packages/core/src/services/settle.ts
-- evidence: Codex cross-model review of v1.77.0, 2026-12-03 (docs/handoffs/codex-review-1.77.0/)
-- next: cadence milestone propose
-
-Codex findings 362-1, 362-3, 362-4, all confirmed. StateBackend.stampSkillInvocation (packages/core/src/state/simple.ts) re-reads state.json and writes the whole snapshot without a revision compare-and-swap, so (1) a structural commit landing between its read and write is lost: e.g. draft new commits DRAFT, the stamp then writes its older IDLE snapshot back and the draft is orphaned; unlike stampHookEvent it is not throttled. (3) Because the stamp does not bump revision, a later normal commit holding an older snapshot passes the CAS and erases the stamp. (4) settle audits the state read at its start (settle.ts ~470), so a stamp written during a long settle is not seen. Root cause: per-invocation telemetry stored in the CAS-guarded state.json while bypassing CAS. Fix: keep the stamps in their own file (e.g. .cadence/local/skill-stamps.json, atomic write, per machine), have runSkillAuditCheck read it fresh at check time, and leave state.json alone on a repeat invocation. Touches state/, hooks/ and checks/: under dec-20261203-001 it settles at tier complex on the PC with Codex.
-
 ## rec-20261203-004 — Skill-audit window trusts wall-clock order: a backward clock or a cross-machine state load can admit a pre-slice invocation
 
 - status: candidate
