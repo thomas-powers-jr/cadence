@@ -147,3 +147,15 @@ describe('skill-audit counts a keyed slice by key (364-01)', () => {
     ]);
   });
 });
+
+describe('the whole-history notice (364-01)', () => {
+  it('a keyed slice with no usable open time does not claim to count the whole history', async () => {
+    const { errs } = await audit({
+      required: ['tdd'],
+      since: 'not-a-time',
+      key: 'K1',
+      entries: [{ skill: 'tdd', at: '2026-12-01T09:30:00.000Z', slice: 'K1' }],
+    });
+    expect(errs.join('')).not.toContain('counting invocations from this checkout');
+  });
+});

@@ -234,7 +234,9 @@ export const runSkillAuditCheck = async (
       });
     } else {
       const invoked = sliceInvokedSkills(ctx.state, stamps);
-      if (open === undefined) {
+      // Phase 364: a keyed slice counts by key, not the whole history, so the
+      // notice applies only to a keyless one.
+      if (open === undefined && sliceKey(ctx.state) === undefined) {
         ctx.io.err(
           "skill-audit: the active draft has no open time; counting invocations from this checkout's whole history\n",
         );

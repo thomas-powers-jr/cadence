@@ -23,14 +23,13 @@ function section(text: string, heading: string): string {
   return lines.slice(start, end).join('\n');
 }
 
-/** The changeset files naming rec-20261203-004, pending or already consumed into the core CHANGELOG. */
-function changesetText(): string {
+/** The pending changesets naming rec-20261203-004 (empty once a release consumed them). */
+function pendingChangesets(): string[] {
   const dir = join(REPO_ROOT, '.changeset');
-  const pending = readdirSync(dir)
+  return readdirSync(dir)
     .filter((n) => n.endsWith('.md') && n !== 'README.md')
     .map((n) => readFileSync(join(dir, n), 'utf8'))
     .filter((t) => t.includes('rec-20261203-004'));
-  return pending.length > 0 ? pending.join('\n') : read('packages/core/CHANGELOG.md');
 }
 
 describe('phase 364: docs and records', () => {
@@ -44,9 +43,13 @@ describe('phase 364: docs and records', () => {
   });
 
   it('364-01/AC-11: a core patch changeset names rec-20261203-004', () => {
-    const t = changesetText();
-    expect(t).toContain('rec-20261203-004');
-    expect(t).toMatch(/"@thomas-powers-jr\/cadence-core": patch|cadence-core/);
+    const pending = pendingChangesets();
+    if (pending.length === 0) {
+      // Consumed by a release: the entry lives in core's CHANGELOG.
+      expect(read('packages/core/CHANGELOG.md')).toContain('rec-20261203-004');
+      return;
+    }
+    expect(pending.some((t) => /^"@thomas-powers-jr\/cadence-core": patch$/m.test(t))).toBe(true);
   });
 
   it('364-01/AC-11: ROADMAP and MILESTONES carry the phase 364 entries', () => {

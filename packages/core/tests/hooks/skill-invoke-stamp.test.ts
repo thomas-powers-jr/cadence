@@ -5,7 +5,7 @@ import { tempRepo, type Fixture } from '@thomas-powers-jr/cadence-testkit';
 import { HookDispatcher } from '../../src/hooks/dispatcher.js';
 import { applySkillInvokeAt, handleSkillInvoke } from '../../src/hooks/handlers.js';
 import { SimpleStateBackend } from '../../src/state/simple.js';
-import { readSkillStamps, skillStampsDir } from '../../src/state/skill-stamps.js';
+import { readSkillStamps, skillStampsDir, writeSkillStamp } from '../../src/state/skill-stamps.js';
 import { defaultConfig } from '@thomas-powers-jr/cadence-types';
 
 // Phase 362 (362-01, T1): the skill-invoke hook stamps each invocation's time,
@@ -237,6 +237,35 @@ describe('skill-invoke stamps carry the slice key (364-01)', () => {
     await invokeTdd(active.root);
     expect(await rawEntries(active.root)).toStrictEqual([
       { skill: 'tdd', at: '2026-12-01T10:00:00.000Z', slice: 'none' },
+    ]);
+  });
+});
+
+describe('the hook keeps open slices\' stamps when pruning (364-01)', () => {
+  it("364-01/AC-8: an invocation under another draft does not prune an open slice's older stamp", async () => {
+    active = await tempRepo({ initialized: true });
+    const path = join(active.root, '.cadence/state.json');
+    const raw = JSON.parse(await readFile(path, 'utf8')) as Record<string, unknown> & {
+      skillAudit: { invoked: string[] };
+    };
+    raw.skillAudit.invoked = ['tdd'];
+    raw.activeDraft = '900-02';
+    raw.openDrafts = [
+      { id: '900-01', since: '2026-12-01T09:00:00.000Z', key: 'K1' },
+      { id: '900-02', since: '2026-12-01T09:45:00.000Z', key: 'K2' },
+    ];
+    await writeFile(path, JSON.stringify(raw, null, 2));
+    // 900-01's slice already invoked tdd at 09:30.
+    await writeSkillStamp(join(active.root, '.cadence'), 'tdd', '2026-12-01T09:30:00.000Z', 100, 'K1', ['K1', 'K2']);
+
+    await invokeTdd(active.root);
+
+    const kept = ((await rawEntries(active.root)) as Array<{ at: string; slice: string }>)
+      .map((e) => [e.at, e.slice])
+      .sort();
+    expect(kept).toStrictEqual([
+      ['2026-12-01T09:30:00.000Z', 'K1'],
+      ['2026-12-01T10:00:00.000Z', 'K2'],
     ]);
   });
 });
