@@ -1540,6 +1540,13 @@ The 2 Dec 2026 assessment found phases 349-362 (all of v1.77.0) settled in cloud
 
 Built inline in a cloud session where host hooks do not fire, so phase-build was neither used nor recordable; invoking it now only to satisfy the gate would game it. Settled on the PC under dec-20261203-001: deep-verify and code-review ran on host-cli (Codex); five dry runs found and fixed six issues before a clean review.
 
+### dec-20261205-001 — Settle phase 364 with the skill-audit bypass
+
+- recommendation: rec-20261203-004
+- decided: 2026-12-05T18:08:49.506Z
+
+Phase 364 was built inline in a cloud session without the phase-build skill, so skill-audit had no invocation to count; code-review and deep-verify ran on host-cli (Codex) and passed, so the bypass is recorded at warn severity.
+
 ## Superseded
 
 ### dec-20260730-002 — Finding identity uses an anchor-derived content hash; no fingerprint primitive is extracted from Deja

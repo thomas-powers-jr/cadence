@@ -3530,35 +3530,6 @@
       "updatedAt": "2026-12-03T18:05:03.442Z"
     },
     {
-      "id": "rec-20261203-004",
-      "title": "Skill-audit window trusts wall-clock order: a backward clock or a cross-machine state load can admit a pre-slice invocation",
-      "summary": "Codex finding 362-2, confirmed by reading: skillsInvokedSince compares Date.parse of stamps to the open draft's since. If the clock moves back (manual correction, NTP step) or state moves between machines with skewed clocks via cadence state save/load, a stamp from before the slice can be later than the open time and settle passes without an in-slice invocation. Fix options: a per-checkout monotonic invocation counter recorded both on each stamp and on the open draft, compared instead of times; or refuse when a stamp is later than now.",
-      "source": "manual",
-      "status": "converted",
-      "readiness": "needs-decision",
-      "priority": "medium",
-      "leverageScore": 5,
-      "riskScore": 5,
-      "confidence": 0.7,
-      "decayState": "fresh",
-      "affectedAreas": [
-        "skill-audit"
-      ],
-      "affectedFiles": [
-        "packages/core/src/checks/skill-audit.ts",
-        "packages/core/src/hooks/handlers.ts"
-      ],
-      "suggestedBackendAction": "cadence milestone propose",
-      "evidenceIds": [
-        "ev-20261203-004"
-      ],
-      "assumptionIds": [],
-      "decisionIds": [],
-      "createdAt": "2026-12-03T18:34:46.175Z",
-      "updatedAt": "2026-12-05T15:43:16.382Z",
-      "convertedToPhaseId": "364-skill-audit-slice-key"
-    },
-    {
       "id": "rec-20261203-005",
       "title": "Stamp eviction can drop a required skill invoked in the current slice",
       "summary": "Codex finding 362-5, confirmed: applySkillInvokeAt evicts the oldest stamp past 100 keys, so a required skill invoked early in a slice followed by 100 distinct other skills loses its stamp and settle refuses with 'no invocation time recorded'. Rare, but the cap should prefer evicting stamps older than the active slice's open time, or never evict a skill the current slice requires.",
@@ -13634,6 +13605,40 @@
       "archiveReason": "shipped",
       "createdAt": "2026-12-03T18:34:45.757Z",
       "updatedAt": "2026-12-04T00:50:39.263Z"
+    },
+    {
+      "id": "rec-20261203-004",
+      "title": "Skill-audit window trusts wall-clock order: a backward clock or a cross-machine state load can admit a pre-slice invocation",
+      "summary": "Codex finding 362-2, confirmed by reading: skillsInvokedSince compares Date.parse of stamps to the open draft's since. If the clock moves back (manual correction, NTP step) or state moves between machines with skewed clocks via cadence state save/load, a stamp from before the slice can be later than the open time and settle passes without an in-slice invocation. Fix options: a per-checkout monotonic invocation counter recorded both on each stamp and on the open draft, compared instead of times; or refuse when a stamp is later than now.",
+      "source": "manual",
+      "status": "shipped",
+      "readiness": "needs-decision",
+      "priority": "medium",
+      "leverageScore": 5,
+      "riskScore": 5,
+      "confidence": 0.7,
+      "decayState": "fresh",
+      "affectedAreas": [
+        "skill-audit"
+      ],
+      "affectedFiles": [
+        "packages/core/src/checks/skill-audit.ts",
+        "packages/core/src/hooks/handlers.ts"
+      ],
+      "suggestedBackendAction": "cadence milestone propose",
+      "evidenceIds": [
+        "ev-20261203-004"
+      ],
+      "assumptionIds": [],
+      "decisionIds": [
+        "dec-20261205-001"
+      ],
+      "convertedToPhaseId": "364-skill-audit-slice-key",
+      "createdAt": "2026-12-03T18:34:46.175Z",
+      "updatedAt": "2026-12-05T18:08:50.250Z",
+      "shippedRef": "phase 364, PR #638",
+      "archivedAt": "2026-12-05T18:08:50.250Z",
+      "archiveReason": "shipped"
     }
   ]
 }

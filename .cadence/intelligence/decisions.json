@@ -2080,6 +2080,15 @@
       "status": "active",
       "decidedAt": "2026-12-04T00:21:02.843Z",
       "supersedes": []
+    },
+    {
+      "id": "dec-20261205-001",
+      "recommendationId": "rec-20261203-004",
+      "title": "Settle phase 364 with the skill-audit bypass",
+      "rationale": "Phase 364 was built inline in a cloud session without the phase-build skill, so skill-audit had no invocation to count; code-review and deep-verify ran on host-cli (Codex) and passed, so the bypass is recorded at warn severity.",
+      "status": "active",
+      "decidedAt": "2026-12-05T18:08:49.506Z",
+      "supersedes": []
     }
   ]
 }

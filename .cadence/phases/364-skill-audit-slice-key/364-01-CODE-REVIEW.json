@@ -1,0 +1,19 @@
+{
+  "draftId": "364-01",
+  "converged": false,
+  "attempts": 1,
+  "maxAttempts": 3,
+  "history": [
+    {
+      "at": "2026-12-05T18:08:48.734Z",
+      "pass": false,
+      "findingsCount": 1,
+      "provider": "host-cli",
+      "verdict": "reloop"
+    }
+  ],
+  "pass": false,
+  "provider": "host-cli",
+  "findings": 1,
+  "at": "2026-12-05T18:08:48.734Z"
+}

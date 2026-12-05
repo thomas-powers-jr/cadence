@@ -1958,22 +1958,6 @@ When SessionStart fires with source compact, clear or startup, checkpoint's sess
 
 dec (2026-12-03) makes it a rule that a phase whose DRAFT files: touch packages/core/src/gates/, checks/, verify/ or settle (services/settle*.ts) declares tier complex (standard profile then adds code-review and deep-verify) and settles on the PC with Codex (host-cli). It is operator-review only today, which is how phases 349-362 shipped with no recorded review. Ask: cadence draft check emits a warning (like UNBOUNDED_AC_THEN, never a block) when such a DRAFT declares quick-fix or standard; and settle prints a loud notice, recorded in the SUMMARY, when such a phase settles with code-review or deep-verify skipped or served by mock. The path list should be config, defaulting to those four.
 
-## rec-20261203-004 — Skill-audit window trusts wall-clock order: a backward clock or a cross-machine state load can admit a pre-slice invocation
-
-- status: converted
-- ready: needs-decision
-- priority: medium
-- leverage: 5/10
-- risk: 5/10
-- confidence: 70%
-- decay: fresh
-- areas: skill-audit
-- files: packages/core/src/checks/skill-audit.ts, packages/core/src/hooks/handlers.ts
-- evidence: Codex cross-model review of v1.77.0, 2026-12-03 (docs/handoffs/codex-review-1.77.0/)
-- next: cadence milestone propose
-
-Codex finding 362-2, confirmed by reading: skillsInvokedSince compares Date.parse of stamps to the open draft's since. If the clock moves back (manual correction, NTP step) or state moves between machines with skewed clocks via cadence state save/load, a stamp from before the slice can be later than the open time and settle passes without an in-slice invocation. Fix options: a per-checkout monotonic invocation counter recorded both on each stamp and on the open draft, compared instead of times; or refuse when a stamp is later than now.
-
 ## rec-20261203-005 — Stamp eviction can drop a required skill invoked in the current slice
 
 - status: candidate
