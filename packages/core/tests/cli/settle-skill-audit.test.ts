@@ -57,7 +57,10 @@ async function seedInvoked(root: string, invoked: string[]): Promise<void> {
   s.skillAudit = { ...(s.skillAudit ?? { required: [] }), invoked };
   await writeFile(p, JSON.stringify(s, null, 2));
   const at = new Date().toISOString();
-  for (const name of invoked) await writeSkillStamp(join(root, '.cadence'), name, at, 100);
+  // Phase 364: a hook invoked during the slice stamps the active draft's key.
+  const open = (s.openDrafts ?? []) as Array<{ id: string; key?: string }>;
+  const slice = open.find((d) => d.id === s.activeDraft)?.key ?? 'none';
+  for (const name of invoked) await writeSkillStamp(join(root, '.cadence'), name, at, 100, slice);
 }
 
 /** Add a `requiredSkills:` line into the DRAFT frontmatter (before approve). */

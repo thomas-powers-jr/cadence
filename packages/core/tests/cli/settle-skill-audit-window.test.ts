@@ -159,3 +159,32 @@ describe('settle records the slice skill audit (362-01)', () => {
   });
 });
 
+
+describe('settle counts a keyed slice by key (364-01)', () => {
+  it('364-01/AC-10: settle refuses on an IDLE stamp later than the slice opening', async () => {
+    const root = await setupRepo('file');
+    // The approved draft's entry gets key K1 and since 09:01; the only stamp
+    // is an IDLE ("none") `tdd` one at 10:00, later than the opening by the clock.
+    const statePath = join(root, '.cadence', 'state.json');
+    const st = JSON.parse(await readFile(statePath, 'utf8')) as { openDrafts: unknown[] };
+    st.openDrafts = [{ id: DRAFT_ID, since: '2026-12-01T09:01:00.000Z', key: 'K1' }];
+    await writeFile(statePath, JSON.stringify(st, null, 2));
+    const configPath = join(root, '.cadence', 'config.json');
+    const config = JSON.parse(await readFile(configPath, 'utf8')) as CadenceConfig;
+    await writeFile(configPath, JSON.stringify({ ...config, skillAudit: { required: ['tdd'] } }, null, 2));
+    await rm(skillStampsDir(join(root, '.cadence')), { recursive: true, force: true });
+    await writeSkillStamp(join(root, '.cadence'), 'tdd', '2026-12-01T10:00:00.000Z', 100, 'none');
+
+    const err: string[] = [];
+    const io: CommandIO = { out: () => {}, err: (s) => err.push(s) };
+    const res = await settleService(root, { auto: true, now: () => FIXED_NOW }, io);
+
+    expect(res.exitCode).toBe(1);
+    expect(err.join('')).toContain('tdd (no invocation in this slice)');
+    expect((JSON.parse(await readFile(statePath, 'utf8')) as { loopPosition: string }).loopPosition).toBe('BUILD');
+    const refused = SummaryZ.parse(
+      JSON.parse(await readFile(join(root, '.cadence', 'phases', PHASE, `${DRAFT_ID}-SUMMARY.json`), 'utf8')),
+    );
+    expect(refused.skillAudit?.invoked ?? []).not.toContain('tdd');
+  });
+});

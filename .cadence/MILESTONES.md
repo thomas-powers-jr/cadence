@@ -1456,6 +1456,11 @@ changeset (example/test-only change, no published-package surface).*
   per-machine, append-only `.cadence/local/skill-stamps/` read at audit time, fixing
   the lost-update, erased-stamp and stale-audit defects the Codex review of
   v1.77.0 found in phase 362 (rec-20261203-003).
+- **Phase 364** — skill-audit slices counted by key, not clock: each draft
+  records a random slice key, the skill-invoke hook writes it on every stamp
+  (`"none"` outside a keyed slice), and settle counts a keyed slice's skills
+  by key, so a backward clock or a skewed second machine cannot admit an
+  invocation from before the slice (rec-20261203-004).
 
 
 

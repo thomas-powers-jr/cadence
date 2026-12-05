@@ -1,0 +1,52 @@
+{
+  "draftId": "364-01",
+  "tasks": {
+    "T1": {
+      "status": "DONE",
+      "notes": "Slice key on openDrafts (types, draft new/approve), slice on stamp entries (parse, write default none, keepKeys pruning), hook passes active key + open keys. Tests first: 9 new tests failed, then green. T1 verify: types 433 pass; core tests/state tests/hooks tests/services 717 pass; typecheck clean. One 363 test updated for the new on-disk shape (slice: none).",
+      "touchedFiles": [
+        "packages/core/src/hooks/handlers.ts",
+        "packages/core/src/services/draft-approve.ts",
+        "packages/core/src/services/draft-new.ts",
+        "packages/core/src/state/skill-stamps.ts",
+        "packages/core/tests/hooks/skill-invoke-stamp.test.ts",
+        "packages/core/tests/services/draft-new.test.ts",
+        "packages/core/tests/state/skill-stamps.test.ts",
+        "packages/types/src/state.ts",
+        "packages/core/tests/services/draft-approve-slice-key.test.ts",
+        "packages/types/tests/state-slice-key.test.ts"
+      ],
+      "updatedAt": "2026-12-05T15:46:43.321Z",
+      "execution": "inline",
+      "isolation": "none",
+      "hooksObserved": false
+    },
+    "T2": {
+      "status": "DONE",
+      "notes": "readSliceStamps view (times/unkeyedTimes/inSlice) from one listing; keyed slices count by key plus unkeyed stamps by time, sorted; miss reason '<skill> (no invocation in this slice)'; settle asks for the active key at both reads. Tests first (AC-5/6/7 check tests and AC-10 settle test red, AC-10 reproduced the clock hole on old code). seedInvoked fixture stamps the active key (CLI tests run dist). Full forced pipeline green 28/28.",
+      "touchedFiles": [
+        ".changeset/skill-audit-slice-key.md",
+        "docs/reference/config.md",
+        "packages/core/src/checks/skill-audit.ts",
+        "packages/core/src/services/settle.ts",
+        "packages/core/tests/checks/skill-audit-slice-key.test.ts",
+        "packages/core/tests/cli/settle-skill-audit-window.test.ts",
+        "packages/core/tests/cli/settle-skill-audit.test.ts",
+        "packages/core/tests/docs/phase364-slice-key-docs.test.ts"
+      ],
+      "updatedAt": "2026-12-05T16:12:25.200Z",
+      "execution": "inline",
+      "isolation": "none",
+      "hooksObserved": false
+    },
+    "T3": {
+      "status": "DONE",
+      "notes": "config.md skillAudit slice-key paragraph, patch changeset, ROADMAP/MILESTONES 364 entries; phase364 doc test. Whole-branch review: Fix then settle; fixed the hook keep-keys test gap (mutation-checked), keyed-slice notice, changeset regex, two doc sentences. Final forced pipeline green 28/28, core 6094 passed.",
+      "touchedFiles": [],
+      "updatedAt": "2026-12-05T16:12:25.611Z",
+      "execution": "inline",
+      "isolation": "none",
+      "hooksObserved": false
+    }
+  }
+}

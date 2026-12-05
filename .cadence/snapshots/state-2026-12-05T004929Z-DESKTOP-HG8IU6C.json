@@ -1,28 +1,23 @@
 {
   "snapshotVersion": 1,
-  "savedAt": "2026-12-03T23:40:03.117Z",
-  "host": "vm",
-  "cadenceVersion": "1.77.0",
+  "savedAt": "2026-12-05T00:49:29.538Z",
+  "host": "DESKTOP-HG8IU6C",
+  "cadenceVersion": "1.73.0",
   "state": {
     "schemaVersion": 1,
-    "revision": 47,
+    "revision": 106,
     "project": {
       "name": "CADENCE",
       "createdAt": "2026-11-29T00:12:15.585Z"
     },
     "activePhase": "363-skill-stamps-leave-state-json",
-    "activeDraft": "363-01",
+    "activeDraft": null,
     "activeSpec": null,
-    "loopPosition": "BUILD",
-    "tier": "complex",
-    "draftReadAt": "2026-12-03T23:34:34.739Z",
-    "draftReadHash": "d15689cdc37cea2d1bfea5ee7c38222b984e9883dab8f9224e29a20fdb8faa79",
-    "openDrafts": [
-      {
-        "id": "363-01",
-        "since": "2026-12-03T19:03:33.164Z"
-      }
-    ],
+    "loopPosition": "IDLE",
+    "tier": null,
+    "draftReadAt": "2026-12-03T23:53:08.551Z",
+    "draftReadHash": "a6c338ab76e00e4f3abcdbc98a742f712047bd5e4649a72bf1d8511f1da37883",
+    "openDrafts": [],
     "decisions": [],
     "deferred": [],
     "session": {
@@ -43,10 +38,6 @@
         }
       ]
     },
-    "activeTask": {
-      "id": "T1",
-      "status": "DONE",
-      "touchedFiles": []
-    }
+    "activeTask": null
   }
 }

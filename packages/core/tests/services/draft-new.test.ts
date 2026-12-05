@@ -97,3 +97,19 @@ describe('draftNewService — UI Contract seed (rec-20260711-004)', () => {
     expect(out.join('')).not.toMatch(/UI Contract/);
   });
 });
+
+describe('draftNewService — slice key (364-01)', () => {
+  it('364-01/AC-1: draft new records a slice key on the new openDrafts entry', async () => {
+    root = await mktemp();
+    const { io } = captureIO();
+    const res = await draftNewService(root, { phase: '900-test', num: '1', title: 'Keyed' }, io);
+    expect(res.exitCode).toBe(0);
+    const state = JSON.parse(await readFile(join(root, '.cadence', 'state.json'), 'utf8')) as {
+      openDrafts: Array<{ id: string; since: unknown; key?: unknown }>;
+    };
+    expect(state.openDrafts).toHaveLength(1);
+    expect(state.openDrafts[0]?.id).toBe('900-01');
+    expect(typeof state.openDrafts[0]?.since).toBe('string');
+    expect(state.openDrafts[0]?.key).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
+  });
+});

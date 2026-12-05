@@ -5053,6 +5053,53 @@ under dec-20261203-001.
   only its own skill's file); AC-4's test now requires
   `state.json` byte-identical, which v1.77.0's code fails.
 
+### Phase 364 — skill-audit slices counted by key, not clock (rec-20261203-004)
+
+**Objective.** Close the clock hole the Codex review of v1.77.0 found in
+phase 362 (finding 362-2): the slice window compared stamp times with the
+draft's opening, so a clock that moved back, or a slice moved to a machine
+whose clock runs behind, could let an invocation from before the slice
+count. Tier `complex`: drafted and built in a cloud session, settled on the
+PC with Codex under dec-20261203-001.
+
+**As built.**
+- T1: `openDrafts` entries gain an optional `key` (a random UUID) that
+  `draft new`, and `draft approve` when it creates the entry, record. Stamp
+  entries gain `slice`: the hook writes the active draft's key, or `"none"`
+  with no keyed draft active, and never writes `state.json` for it. Pruning
+  keeps each skill's newest entry plus its newest entry for every key in
+  `openDrafts`.
+- T2: `readSliceStamps` returns, from one listing, the times (phase 363's
+  read), the times of entries with no `slice` field, and the skills stamped
+  with the asked-for key. In a keyed slice the invoked list is the keyed
+  skills plus unkeyed stamps at or after the opening, sorted; a miss reads
+  `<skill> (no invocation in this slice)`. Settle asks for the active key at
+  both of its reads.
+- T3: config.md's `skillAudit` section; a patch changeset.
+- Known limits, documented rather than fixed:
+  - drafts opened before this release have no key and keep the time window;
+  - pre-364 stamp entries and v1.77.0's `lastInvokedAt` still count by
+    time, so one stamped in the future keeps matching until the clock
+    passes it;
+  - a core older than this change drops the key from `state.json` (Zod
+    strips it), and a pre-364 hook prunes keyed entries;
+  - an invocation counts for the draft active when it ran;
+  - a hook racing `draft new` stamps the key of the state it read.
+- Settle-time Codex code review (PC), first dry run: one HIGH, a delayed
+  hook pruning with stale open keys deleting a newer slice's stamp. Fixed by
+  re-reading the open keys from `state.json` after the stamps are listed
+  (nothing is pruned if that read fails); DRAFT amended in BUILD.
+- Settle-time Codex code review, first real settle (attempt 1 of 3): one
+  HIGH, the changeset naming only core though `cadence-types` gained
+  `openDrafts[].key`. Not a defect in practice (`.changeset/config.json`'s
+  `fixed` group bumps and publishes all five packages together, as
+  `changeset status` showed), but the changeset now names types too.
+- DRAFT reviewed twice by a fresh-context reviewer before approval: the
+  first pass found an IDLE invocation stamped with no `slice` would still
+  count by time (fixed by writing `"none"`), and pruning that could delete
+  a slice's older entry when another skill was written (fixed by keeping
+  the newest entry per open key for every skill).
+
 ### Phase 237 — Invariant promotion from recurring findings *(sketch — contingent)*
 
 **Gate to entry.** Phase 236 settled and has produced enough routed findings for
