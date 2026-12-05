@@ -1,0 +1,25 @@
+{
+  "draftId": "364-01",
+  "tasks": {
+    "T1": {
+      "status": "DONE",
+      "notes": "Slice key on openDrafts (types, draft new/approve), slice on stamp entries (parse, write default none, keepKeys pruning), hook passes active key + open keys. Tests first: 9 new tests failed, then green. T1 verify: types 433 pass; core tests/state tests/hooks tests/services 717 pass; typecheck clean. One 363 test updated for the new on-disk shape (slice: none).",
+      "touchedFiles": [
+        "packages/core/src/hooks/handlers.ts",
+        "packages/core/src/services/draft-approve.ts",
+        "packages/core/src/services/draft-new.ts",
+        "packages/core/src/state/skill-stamps.ts",
+        "packages/core/tests/hooks/skill-invoke-stamp.test.ts",
+        "packages/core/tests/services/draft-new.test.ts",
+        "packages/core/tests/state/skill-stamps.test.ts",
+        "packages/types/src/state.ts",
+        "packages/core/tests/services/draft-approve-slice-key.test.ts",
+        "packages/types/tests/state-slice-key.test.ts"
+      ],
+      "updatedAt": "2026-12-05T15:46:43.321Z",
+      "execution": "inline",
+      "isolation": "none",
+      "hooksObserved": false
+    }
+  }
+}

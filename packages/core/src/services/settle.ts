@@ -50,8 +50,8 @@ import {
   type AssuranceBypassInput,
 } from '../gates/assurance-record.js';
 import { effectiveEvidenceFloor, evidenceFloorRefusalReason } from '../gates/engine.js';
-import { runSkillAuditCheck, sliceInvokedSkills } from '../checks/skill-audit.js';
-import { readSkillStamps } from '../state/skill-stamps.js';
+import { runSkillAuditCheck, sliceInvokedSkills, sliceKey } from '../checks/skill-audit.js';
+import { readSliceStamps, toSliceStamps, type SliceStamps } from '../state/skill-stamps.js';
 import { checkUnresolvablePacks } from '../checks/pack-resolution.js';
 // Phase 291 (Slice 2, T2) introduced this as the ONE deliberate
 // services/ -> packs/ import. Phase 292 (Slice 3, T2) widened that bar to
@@ -102,7 +102,7 @@ import { renderSettleDryRunReport, type DryRunRefusal } from './settle-dry-run-r
  * strip them and `cadence summary verify` would then report the file as
  * tampered) and `invoked` is the slice's list, the one the audit checked.
  */
-function summarySkillAudit(state: CadenceState, stamps: Readonly<Record<string, string>>): Summary['skillAudit'] {
+function summarySkillAudit(state: CadenceState, stamps: SliceStamps): Summary['skillAudit'] {
   return {
     required: state.skillAudit.required,
     invoked: sliceInvokedSkills(state, stamps),
@@ -1152,16 +1152,20 @@ async function writeRefusedSettleSummary(
   foreignBinaryMismatch: { runningBinaryPath: string; repoToplevel: string } | null,
   now: () => string,
   io: CommandIO,
-  auditStamps?: Readonly<Record<string, string>>,
+  auditStamps?: SliceStamps,
 ): Promise<CommandResult> {
   // Phase 363: when the skill-audit check already read the stamps, record
   // that read (so the notice for an unreadable file prints once and the
   // SUMMARY shows what was audited); a refusal before the audit reads fresh.
+  // Phase 364: both reads ask for the active slice's key.
   const refusedStamps =
     auditStamps ??
-    (await readSkillStamps(join(cwd, '.cadence'), state.skillAudit.lastInvokedAt, {
-      err: (line) => io.err(line),
-    }));
+    (await readSliceStamps(
+      join(cwd, '.cadence'),
+      state.skillAudit.lastInvokedAt,
+      { err: (line) => io.err(line) },
+      sliceKey(state),
+    ));
   const refusedSummary: Summary = {
     schemaVersion: 2,
     draftId: state.activeDraft!,
@@ -1433,7 +1437,7 @@ type AnomalyAndSkillAuditResult =
       gateBypasses: GateBypass[];
       /** Phase 363: the stamps the skill-audit check counted, read at check time;
        *  the success SUMMARY records the same read. */
-      skillStamps: Record<string, string>;
+      skillStamps: SliceStamps;
     }
   | {
       ok: false;
@@ -1441,7 +1445,7 @@ type AnomalyAndSkillAuditResult =
       refusal: DryRunRefusal;
       /** Phase 363: present when the skill-audit check itself refused, so the
        *  refused SUMMARY records the read the audit counted. */
-      skillStamps?: Record<string, string>;
+      skillStamps?: SliceStamps;
     };
 
 /**
@@ -1562,7 +1566,7 @@ async function runAnomalyAndSkillAuditChecks(
 
   // Phase 363: assigned at the skill-audit check below, returned for the
   // success SUMMARY.
-  let skillStamps: Record<string, string> = {};
+  let skillStamps: SliceStamps = toSliceStamps({});
   {
     // Phase 291 (Slice 2, T3): the enabled-but-unresolvable-pack refusal runs
     // BEFORE the skill-audit check, deliberately. If a broken pack were left
@@ -1609,9 +1613,14 @@ async function runAnomalyAndSkillAuditChecks(
     // Phase 363: read the stamps now, at check time, from
     // `.cadence/local/skill-stamps/` merged with v1.77.0's legacy state
     // stamps — not from the state settle read when it started.
-    skillStamps = await readSkillStamps(join(cwd, '.cadence'), state.skillAudit.lastInvokedAt, {
-      err: (line) => io.err(line),
-    });
+    // Phase 364: the read also lists the skills stamped with the active
+    // slice's key, which is what a keyed slice counts.
+    skillStamps = await readSliceStamps(
+      join(cwd, '.cadence'),
+      state.skillAudit.lastInvokedAt,
+      { err: (line) => io.err(line) },
+      sliceKey(state),
+    );
     const res = await runSkillAuditCheck(ctx, resolvedPacks, skillStamps);
     if (res.outcome === 'refuse') {
       return {
@@ -1878,7 +1887,7 @@ async function finalizeAndCloseSettle(
   foreignBinaryMismatch: { runningBinaryPath: string; repoToplevel: string } | null,
   now: () => string,
   offLadderExcludedIds: ReadonlySet<string>,
-  skillStamps: Readonly<Record<string, string>>,
+  skillStamps: SliceStamps,
 ): Promise<CommandResult> {
   // issue #177: snapshot loop state as it stands DURING settle, before the
   // reset-to-IDLE block below mutates it. This is the only place this data

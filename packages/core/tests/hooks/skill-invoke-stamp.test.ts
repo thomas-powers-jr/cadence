@@ -1,11 +1,11 @@
 import { describe, it, expect, afterEach } from 'vitest';
-import { readFile, writeFile } from 'node:fs/promises';
+import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tempRepo, type Fixture } from '@thomas-powers-jr/cadence-testkit';
 import { HookDispatcher } from '../../src/hooks/dispatcher.js';
 import { applySkillInvokeAt, handleSkillInvoke } from '../../src/hooks/handlers.js';
 import { SimpleStateBackend } from '../../src/state/simple.js';
-import { readSkillStamps } from '../../src/state/skill-stamps.js';
+import { readSkillStamps, skillStampsDir } from '../../src/state/skill-stamps.js';
 import { defaultConfig } from '@thomas-powers-jr/cadence-types';
 
 // Phase 362 (362-01, T1): the skill-invoke hook stamps each invocation's time,
@@ -170,5 +170,73 @@ describe('skill-invoke stamps (phase 362)', () => {
       2,
     );
     expect(Object.keys(next).sort()).toStrictEqual(['new', 'old']);
+  });
+});
+
+/** Every stamp entry's parsed JSON, in file-name order. */
+async function rawEntries(root: string): Promise<unknown[]> {
+  const dir = skillStampsDir(join(root, '.cadence'));
+  const names = (await readdir(dir)).filter((n) => n.endsWith('.json')).sort();
+  return Promise.all(names.map(async (n) => JSON.parse(await readFile(join(dir, n), 'utf8')) as unknown));
+}
+
+/** Seeds `invoked`, the active draft and its openDrafts entry. */
+async function seedSlice(
+  root: string,
+  activeDraft: string | null,
+  entry: { id: string; since: string; key?: string } | null,
+): Promise<void> {
+  const path = join(root, '.cadence/state.json');
+  const raw = JSON.parse(await readFile(path, 'utf8')) as Record<string, unknown> & {
+    skillAudit: { invoked: string[] };
+  };
+  raw.skillAudit.invoked = ['tdd'];
+  raw.activeDraft = activeDraft;
+  raw.openDrafts = entry === null ? [] : [entry];
+  await writeFile(path, JSON.stringify(raw, null, 2));
+}
+
+async function invokeTdd(root: string): Promise<void> {
+  const backend = new SimpleStateBackend(root);
+  await handleSkillInvoke(
+    { cwd: root, event: 'skill-invoke', raw: { skill: 'tdd' } },
+    await backend.readState(),
+    defaultConfig,
+    backend,
+    () => new Date('2026-12-01T10:00:00.000Z'),
+  );
+}
+
+describe('skill-invoke stamps carry the slice key (364-01)', () => {
+  it("364-01/AC-3: the hook writes the active slice's key on the stamp and leaves state alone", async () => {
+    active = await tempRepo({ initialized: true });
+    await seedSlice(active.root, '900-01', { id: '900-01', since: '2026-12-01T09:00:00.000Z', key: 'K1' });
+    const statePath = join(active.root, '.cadence/state.json');
+    const before = await readFile(statePath, 'utf8');
+
+    await invokeTdd(active.root);
+
+    expect(await rawEntries(active.root)).toStrictEqual([
+      { skill: 'tdd', at: '2026-12-01T10:00:00.000Z', slice: 'K1' },
+    ]);
+    expect(await readFile(statePath, 'utf8')).toBe(before);
+  });
+
+  it('364-01/AC-4: with no active draft the hook writes slice "none"', async () => {
+    active = await tempRepo({ initialized: true });
+    await seedSlice(active.root, null, null);
+    await invokeTdd(active.root);
+    expect(await rawEntries(active.root)).toStrictEqual([
+      { skill: 'tdd', at: '2026-12-01T10:00:00.000Z', slice: 'none' },
+    ]);
+  });
+
+  it('364-01/AC-4: with a keyless active draft the hook writes slice "none"', async () => {
+    active = await tempRepo({ initialized: true });
+    await seedSlice(active.root, '900-01', { id: '900-01', since: '2026-12-01T09:00:00.000Z' });
+    await invokeTdd(active.root);
+    expect(await rawEntries(active.root)).toStrictEqual([
+      { skill: 'tdd', at: '2026-12-01T10:00:00.000Z', slice: 'none' },
+    ]);
   });
 });

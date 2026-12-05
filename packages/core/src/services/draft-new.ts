@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -150,7 +151,7 @@ export async function draftNewService(
     state.activeDraft = id;
     state.loopPosition = 'DRAFT';
     if (!state.openDrafts.some((d) => d.id === id)) {
-      state.openDrafts.push({ id, since: new Date().toISOString() });
+      state.openDrafts.push({ id, since: new Date().toISOString(), key: randomUUID() });
     }
     await backend.commit(state);
 

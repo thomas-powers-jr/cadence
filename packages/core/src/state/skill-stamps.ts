@@ -36,6 +36,9 @@ export function skillStampsDir(stateDir: string): string {
   return join(stateDir, 'local', 'skill-stamps');
 }
 
+/** Phase 364: the `slice` written on an entry when no keyed draft is active. */
+export const NO_SLICE = 'none';
+
 /** The directory as operators see it, used in notices. */
 const STAMPS_DISPLAY_DIR = '.cadence/local/skill-stamps/';
 
@@ -106,9 +109,15 @@ export function mergeSkillStamps(
   return merged;
 }
 
-export type ParseSkillStampEntryResult = { ok: true; skill: string; at: string } | { ok: false; reason: string };
+export type ParseSkillStampEntryResult =
+  | { ok: true; skill: string; at: string; slice?: string }
+  | { ok: false; reason: string };
 
-/** Pure: one stamp file's text as `{ skill, at }`, or why it is unreadable. */
+/**
+ * Pure: one stamp file's text as `{ skill, at }` plus its `slice` when present
+ * (phase 364), or why it is unreadable. A `slice` that is not a string makes
+ * the entry unreadable.
+ */
 export function parseSkillStampEntry(text: string): ParseSkillStampEntryResult {
   let raw: unknown;
   try {
@@ -117,10 +126,12 @@ export function parseSkillStampEntry(text: string): ParseSkillStampEntryResult {
     return { ok: false, reason: 'not valid JSON' };
   }
   if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) return { ok: false, reason: 'not a JSON object' };
-  const { skill, at } = raw as { skill?: unknown; at?: unknown };
+  const { skill, at, slice } = raw as { skill?: unknown; at?: unknown; slice?: unknown };
   if (typeof skill !== 'string' || skill.length === 0) return { ok: false, reason: 'no string "skill"' };
   if (typeof at !== 'string') return { ok: false, reason: 'no string "at"' };
-  return { ok: true, skill, at };
+  if (slice === undefined) return { ok: true, skill, at };
+  if (typeof slice !== 'string') return { ok: false, reason: 'non-string "slice"' };
+  return { ok: true, skill, at, slice };
 }
 
 export interface SkillStampsIO {
@@ -132,6 +143,8 @@ export interface SkillStampEntry {
   file: string;
   skill: string;
   at: string;
+  /** Phase 364: the slice key the hook wrote, `"none"` outside a keyed slice; absent on a pre-364 entry. */
+  slice?: string;
 }
 
 /**
@@ -167,7 +180,14 @@ async function listEntries(
       continue;
     }
     const parsed = parseSkillStampEntry(text);
-    if (parsed.ok) entries.push({ file, skill: parsed.skill, at: parsed.at });
+    if (parsed.ok) {
+      entries.push({
+        file,
+        skill: parsed.skill,
+        at: parsed.at,
+        ...(parsed.slice !== undefined ? { slice: parsed.slice } : {}),
+      });
+    }
     else unreadable.push(file);
   }
   return { entries, unreadable, vanished };
@@ -194,19 +214,38 @@ function newestPerSkill(entries: readonly SkillStampEntry[]): Record<string, str
 }
 
 /**
- * Best-effort read of the stamps for an audit: the newest entry per skill in
- * the stamps directory, merged with the legacy state stamps. A missing
- * directory is no stamps, silently; entries that exist but cannot be read or
- * parsed are skipped with one stderr line naming them; when an entry vanishes
- * mid-read (a concurrent prune) the directory is listed again, up to
- * `READ_ATTEMPTS` listings. Never throws.
+ * Phase 364: what the audit reads from one listing of the stamps directory.
+ * `times`: the newest time per skill over every entry, merged with the legacy
+ * state stamps (phase 363's read). `unkeyedTimes`: the same over entries with
+ * no `slice` field (written by a pre-364 hook) plus the legacy stamps.
+ * `inSlice`: the skills with an entry whose `slice` equals the key asked for,
+ * in listing order (empty when no key is asked for).
  */
-export async function readSkillStamps(
+export interface SliceStamps {
+  times: Record<string, string>;
+  unkeyedTimes: Record<string, string>;
+  inSlice: string[];
+}
+
+/** Phase 364: a plain stamps record as a view that never counts by key. */
+export function toSliceStamps(stamps: Readonly<Record<string, string>>): SliceStamps {
+  return { times: { ...stamps }, unkeyedTimes: { ...stamps }, inSlice: [] };
+}
+
+/**
+ * Best-effort read of the stamps for an audit, from one listing: see
+ * {@link SliceStamps}. A missing directory is no stamps, silently; entries that
+ * exist but cannot be read or parsed are skipped with one stderr line naming
+ * them; when an entry vanishes mid-read (a concurrent prune) the directory is
+ * listed again, up to `READ_ATTEMPTS` listings. Never throws.
+ */
+export async function readSliceStamps(
   stateDir: string,
   legacy: Readonly<Record<string, string>> | undefined,
   io: SkillStampsIO,
+  sliceKey?: string,
   seams: ReadSkillStampsSeams = {},
-): Promise<Record<string, string>> {
+): Promise<SliceStamps> {
   try {
     // An entry that vanishes between the listing and its read was pruned by a
     // concurrent hook, which prunes only after writing its newer entry; a
@@ -227,29 +266,62 @@ export async function readSkillStamps(
         `skill-audit: ${unreadable.length} unreadable stamp file(s) in ${STAMPS_DISPLAY_DIR} skipped (${unreadable.join(', ')}); counting the rest and the stamps in state.json\n`,
       );
     }
-    return mergeSkillStamps(newestPerSkill(entries), legacy);
+    const inSlice =
+      sliceKey === undefined ? [] : [...new Set(entries.filter((e) => e.slice === sliceKey).map((e) => e.skill))];
+    return {
+      times: mergeSkillStamps(newestPerSkill(entries), legacy),
+      unkeyedTimes: mergeSkillStamps(newestPerSkill(entries.filter((e) => e.slice === undefined)), legacy),
+      inSlice,
+    };
   } catch {
-    return mergeSkillStamps({}, legacy);
+    return toSliceStamps(mergeSkillStamps({}, legacy));
   }
 }
 
 /**
+ * Best-effort read of the stamps' times (phase 363): the newest entry per
+ * skill, merged with the legacy state stamps. Phase 364: `readSliceStamps`'s
+ * `times`. Never throws.
+ */
+export async function readSkillStamps(
+  stateDir: string,
+  legacy: Readonly<Record<string, string>> | undefined,
+  io: SkillStampsIO,
+  seams: ReadSkillStampsSeams = {},
+): Promise<Record<string, string>> {
+  return (await readSliceStamps(stateDir, legacy, io, undefined, seams)).times;
+}
+
+/** Pure: per skill, the file of its newest entry in `entries` (by `newestPerSkill`'s rule; a tie goes to the later-listed entry). */
+function newestFilePerSkill(entries: readonly SkillStampEntry[]): Map<string, string> {
+  const newest = newestPerSkill(entries);
+  const files = new Map<string, string>();
+  for (const e of entries) {
+    if (!files.has(e.skill) || e.at === newest[e.skill]) files.set(e.skill, e.file);
+  }
+  return files;
+}
+
+/**
  * Pure: which files in `listing` pruning may delete. Only listed files are ever
- * named, so an entry written after the listing survives. Deleted: every listed
- * entry of a skill except that skill's newest listed one (superseded), and,
- * past `cap` skills, every listed entry of the skills `applySkillInvokeAt`'s
- * rule evicts (oldest newest-stamp first, never `keepSkill`).
+ * named, so an entry written after the listing survives. Kept, per skill: its
+ * newest listed entry and (phase 364) its newest listed entry for each key in
+ * `keepKeys` (the slice keys currently in `openDrafts`), so a slice's entry is
+ * not deleted for being older than another slice's. Every other listed entry
+ * is deleted, and, past `cap` skills, every listed entry of the skills
+ * `applySkillInvokeAt`'s rule evicts (oldest newest-stamp first, never
+ * `keepSkill`).
  */
 export function planSkillStampDeletions(
   listing: readonly SkillStampEntry[],
   cap: number,
   keepSkill: string,
+  keepKeys: readonly string[] = [],
 ): string[] {
   const newest = newestPerSkill(listing);
-  const keepNewestFile = new Map<string, string>();
-  for (const e of listing) {
-    const cur = keepNewestFile.get(e.skill);
-    if (cur === undefined || e.at === newest[e.skill]) keepNewestFile.set(e.skill, e.file);
+  const keepFiles = new Set(newestFilePerSkill(listing).values());
+  for (const key of new Set(keepKeys)) {
+    for (const file of newestFilePerSkill(listing.filter((e) => e.slice === key)).values()) keepFiles.add(file);
   }
   let survivors = newest;
   if (Object.keys(newest).length > cap) {
@@ -258,9 +330,7 @@ export function planSkillStampDeletions(
       Object.entries(newest).filter(([s]) => s in applySkillInvokeAt(newest, keepSkill, keepAt, cap)),
     );
   }
-  return listing
-    .filter((e) => !(e.skill in survivors) || keepNewestFile.get(e.skill) !== e.file)
-    .map((e) => e.file);
+  return listing.filter((e) => !(e.skill in survivors) || !keepFiles.has(e.file)).map((e) => e.file);
 }
 
 /** Best-effort: deletes the files `planSkillStampDeletions` names for `listing`. Never throws. */
@@ -269,8 +339,9 @@ export async function pruneSkillStamps(
   listing: readonly SkillStampEntry[],
   cap: number,
   keepSkill: string,
+  keepKeys: readonly string[] = [],
 ): Promise<void> {
-  for (const file of planSkillStampDeletions(listing, cap, keepSkill)) {
+  for (const file of planSkillStampDeletions(listing, cap, keepSkill, keepKeys)) {
     try {
       await rm(join(skillStampsDir(stateDir), file), { force: true });
     } catch {
@@ -282,12 +353,21 @@ export async function pruneSkillStamps(
 /**
  * Best-effort stamp write for the skill-invoke hook: writes a NEW uniquely
  * named entry atomically (never overwriting one), creating the directory, then
- * prunes from a fresh listing. Throws only on an I/O failure of the entry's own
- * write, which the hook catches and logs.
+ * prunes from a fresh listing. Phase 364: the entry always carries `slice`
+ * (the active slice's key, `"none"` when omitted, never absent), and pruning
+ * keeps each skill's newest entry for every key in `keepKeys`. Throws only on
+ * an I/O failure of the entry's own write, which the hook catches and logs.
  */
-export async function writeSkillStamp(stateDir: string, skill: string, at: string, cap: number): Promise<void> {
+export async function writeSkillStamp(
+  stateDir: string,
+  skill: string,
+  at: string,
+  cap: number,
+  slice: string = NO_SLICE,
+  keepKeys: readonly string[] = [],
+): Promise<void> {
   const dir = skillStampsDir(stateDir);
   await mkdir(dir, { recursive: true });
-  await atomicWriteText(join(dir, skillStampFileName(skill)), `${JSON.stringify({ skill, at }, null, 2)}\n`);
-  await pruneSkillStamps(stateDir, await listSkillStampEntries(stateDir), cap, skill);
+  await atomicWriteText(join(dir, skillStampFileName(skill)), `${JSON.stringify({ skill, at, slice }, null, 2)}\n`);
+  await pruneSkillStamps(stateDir, await listSkillStampEntries(stateDir), cap, skill, keepKeys);
 }

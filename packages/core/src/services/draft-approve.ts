@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -127,7 +128,7 @@ export async function draftApproveService(
     state.draftReadAt = new Date().toISOString();
     state.draftReadHash = draftContentHash(draftRaw);
     if (!state.openDrafts.some((d) => d.id === id)) {
-      state.openDrafts.push({ id, since: new Date().toISOString() });
+      state.openDrafts.push({ id, since: new Date().toISOString(), key: randomUUID() });
     }
     await backend.commit(state);
     io.out(`Approved ${id}; loopPosition=BUILD\n`);

@@ -6,6 +6,8 @@ import { join } from 'node:path';
 import {
   listSkillStampEntries,
   mergeSkillStamps,
+  parseSkillStampEntry,
+  planSkillStampDeletions,
   pruneSkillStamps,
   readSkillStamps,
   skillStampFileName,
@@ -40,7 +42,8 @@ describe('skill stamps directory (363-01)', () => {
     expect(files).toHaveLength(1);
     expect(files[0]?.startsWith(`${hex}.`)).toBe(true);
     const onDisk = JSON.parse(await readFile(join(skillStampsDir(dir), files[0] as string), 'utf8')) as unknown;
-    expect(onDisk).toStrictEqual({ skill: 'superpowers:brainstorming', at: '2026-12-01T10:00:00.000Z' });
+    // Phase 364: every new entry carries `slice` (`"none"` when none is given).
+    expect(onDisk).toStrictEqual({ skill: 'superpowers:brainstorming', at: '2026-12-01T10:00:00.000Z', slice: 'none' });
     const errs: string[] = [];
     expect(await readSkillStamps(dir, undefined, { err: (l) => errs.push(l) })).toStrictEqual({
       'superpowers:brainstorming': '2026-12-01T10:00:00.000Z',
@@ -171,3 +174,58 @@ describe('skill stamps directory (363-01)', () => {
   });
 });
 
+
+describe('stamp entries carry a slice (364-01)', () => {
+  it('364-01/AC-9: a pre-364 stamp entry parses and has no slice', () => {
+    const parsed = parseSkillStampEntry('{ "skill": "tdd", "at": "2026-12-01T10:00:00.000Z" }');
+    expect(parsed).toStrictEqual({ ok: true, skill: 'tdd', at: '2026-12-01T10:00:00.000Z' });
+  });
+
+  it('364-01/AC-9: an entry with a string slice keeps it; a non-string slice is unreadable', () => {
+    expect(parseSkillStampEntry('{ "skill": "tdd", "at": "2026-12-01T10:00:00.000Z", "slice": "K1" }')).toStrictEqual({
+      ok: true,
+      skill: 'tdd',
+      at: '2026-12-01T10:00:00.000Z',
+      slice: 'K1',
+    });
+    expect(parseSkillStampEntry('{ "skill": "tdd", "at": "2026-12-01T10:00:00.000Z", "slice": 7 }').ok).toBe(false);
+  });
+
+  it('364-01/AC-8: pruning keeps each open slice\'s entry, whichever skill is written', () => {
+    const listing = [
+      { file: 'a', skill: 'tdd', at: '2026-12-01T10:00:00.000Z', slice: 'K0' },
+      { file: 'b', skill: 'tdd', at: '2026-12-01T09:30:00.000Z', slice: 'K1' },
+      { file: 'c', skill: 'tdd', at: '2026-12-01T09:00:00.000Z', slice: 'K1' },
+      { file: 'd', skill: 'tdd', at: '2026-12-01T08:00:00.000Z', slice: 'K2' },
+      { file: 'e', skill: 'brainstorming', at: '2026-12-01T09:40:00.000Z', slice: 'K1' },
+    ];
+    expect(planSkillStampDeletions(listing, 100, 'brainstorming', ['K1', 'K2'])).toStrictEqual(['c']);
+  });
+
+  it('364-01/AC-8: without keep-keys only the newest entry per skill survives (phase 363 rule)', () => {
+    const listing = [
+      { file: 'a', skill: 'tdd', at: '2026-12-01T10:00:00.000Z', slice: 'K0' },
+      { file: 'b', skill: 'tdd', at: '2026-12-01T09:30:00.000Z', slice: 'K1' },
+    ];
+    expect(planSkillStampDeletions(listing, 100, 'tdd')).toStrictEqual(['b']);
+  });
+
+  it('364-01/AC-4: an omitted slice is written as "none"', async () => {
+    const dir = await stateDir();
+    await writeSkillStamp(dir, 'tdd', '2026-12-01T10:00:00.000Z', 100);
+    const entries = await listSkillStampEntries(dir);
+    expect(entries.map((e) => [e.skill, e.at, e.slice])).toStrictEqual([['tdd', '2026-12-01T10:00:00.000Z', 'none']]);
+  });
+
+  it('364-01/AC-8: keep-keys reach the pruner, so an older entry of an open slice survives later writes', async () => {
+    const dir = await stateDir();
+    await writeSkillStamp(dir, 'tdd', '2026-12-01T09:30:00.000Z', 100, 'K1', ['K1']);
+    await writeSkillStamp(dir, 'tdd', '2026-12-01T10:00:00.000Z', 100, 'none', ['K1']);
+    await writeSkillStamp(dir, 'tdd', '2026-12-01T10:30:00.000Z', 100, 'none', ['K1']);
+    const after = await listSkillStampEntries(dir);
+    expect(after.map((e) => [e.at, e.slice]).sort()).toStrictEqual([
+      ['2026-12-01T09:30:00.000Z', 'K1'],
+      ['2026-12-01T10:30:00.000Z', 'none'],
+    ]);
+  });
+});

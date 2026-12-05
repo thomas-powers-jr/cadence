@@ -1960,7 +1960,7 @@ dec (2026-12-03) makes it a rule that a phase whose DRAFT files: touch packages/
 
 ## rec-20261203-004 — Skill-audit window trusts wall-clock order: a backward clock or a cross-machine state load can admit a pre-slice invocation
 
-- status: candidate
+- status: converted
 - ready: needs-decision
 - priority: medium
 - leverage: 5/10

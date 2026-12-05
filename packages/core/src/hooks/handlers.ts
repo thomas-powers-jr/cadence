@@ -12,7 +12,7 @@ import { runRedundancyCheck, TERMINAL_TASK_STATUSES } from '../checks/task-redun
 import type { ProgressFile } from '../status.js';
 import { writePrecompactRecord, type PrecompactRecordPointer } from '../handoff/precompact.js';
 import { renderPrecompactPointerLine } from '../handoff/run-resume.js';
-import { writeSkillStamp } from '../state/skill-stamps.js';
+import { NO_SLICE, writeSkillStamp } from '../state/skill-stamps.js';
 import { getLogger } from '../logging/logger.js';
 
 export interface HookResult {
@@ -538,7 +538,19 @@ export async function handleSkillInvoke(
   // Best-effort: a failed stamp write is logged and never fails the hook or
   // skips the first-invocation commit below.
   try {
-    await writeSkillStamp(await backend.resolveStateDir(), skill, now().toISOString(), SKILL_AUDIT_CAP);
+    // Phase 364: the stamp carries the active slice's key (`"none"` when no
+    // keyed draft is active), read from the state this hook already loaded;
+    // pruning keeps each open slice's newest entry per skill.
+    const sliceKey = state.openDrafts.find((d) => d.id === state.activeDraft)?.key ?? NO_SLICE;
+    const openKeys = state.openDrafts.flatMap((d) => (d.key !== undefined ? [d.key] : []));
+    await writeSkillStamp(
+      await backend.resolveStateDir(),
+      skill,
+      now().toISOString(),
+      SKILL_AUDIT_CAP,
+      sliceKey,
+      openKeys,
+    );
   } catch (err) {
     getLogger().debug('skill-invoke: stamp write failed', { skill, error: (err as Error).message });
   }

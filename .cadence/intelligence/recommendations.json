@@ -3534,7 +3534,7 @@
       "title": "Skill-audit window trusts wall-clock order: a backward clock or a cross-machine state load can admit a pre-slice invocation",
       "summary": "Codex finding 362-2, confirmed by reading: skillsInvokedSince compares Date.parse of stamps to the open draft's since. If the clock moves back (manual correction, NTP step) or state moves between machines with skewed clocks via cadence state save/load, a stamp from before the slice can be later than the open time and settle passes without an in-slice invocation. Fix options: a per-checkout monotonic invocation counter recorded both on each stamp and on the open draft, compared instead of times; or refuse when a stamp is later than now.",
       "source": "manual",
-      "status": "candidate",
+      "status": "converted",
       "readiness": "needs-decision",
       "priority": "medium",
       "leverageScore": 5,
@@ -3555,7 +3555,8 @@
       "assumptionIds": [],
       "decisionIds": [],
       "createdAt": "2026-12-03T18:34:46.175Z",
-      "updatedAt": "2026-12-03T18:34:46.175Z"
+      "updatedAt": "2026-12-05T15:43:16.382Z",
+      "convertedToPhaseId": "364-skill-audit-slice-key"
     },
     {
       "id": "rec-20261203-005",
@@ -13628,11 +13629,11 @@
         "dec-20261204-001"
       ],
       "convertedToPhaseId": "363-skill-stamps-leave-state-json",
-      "createdAt": "2026-12-03T18:34:45.757Z",
-      "updatedAt": "2026-12-04T00:50:39.263Z",
       "shippedRef": "phase 363 (PR #636)",
       "archivedAt": "2026-12-04T00:50:39.263Z",
-      "archiveReason": "shipped"
+      "archiveReason": "shipped",
+      "createdAt": "2026-12-03T18:34:45.757Z",
+      "updatedAt": "2026-12-04T00:50:39.263Z"
     }
   ]
 }

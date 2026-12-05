@@ -67,7 +67,13 @@ export const CadenceStateZ = z.object({
    * (legacy state, or no approve yet) means the gate falls back to mtime-only.
    */
   draftReadHash: z.string().regex(/^[0-9a-f]{64}$/).nullable().default(null),
-  openDrafts: z.array(z.object({ id: z.string(), since: z.string() })),
+  /**
+   * Phase 364: `key` is the slice key, a random UUID that `draft new`, or
+   * `draft approve` when it creates the entry, records so the skill audit can
+   * tell this slice's invocations by key rather than by clock. Optional with
+   * no default: a pre-364 entry has none and keeps phase 362's time window.
+   */
+  openDrafts: z.array(z.object({ id: z.string(), since: z.string(), key: z.string().optional() })),
   decisions: z.array(DecisionZ),
   deferred: z.array(DeferredItemZ),
   session: z.object({

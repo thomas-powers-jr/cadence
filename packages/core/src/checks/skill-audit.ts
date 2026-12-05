@@ -2,6 +2,7 @@ import type { CadenceState } from '@thomas-powers-jr/cadence-types';
 import type { SettleContext } from '../gates/types.js';
 import type { ResolvedPack } from '../packs/resolve.js';
 import { missingSkills, satisfies } from '../verify/skill-match.js';
+import { toSliceStamps, type SliceStamps } from '../state/skill-stamps.js';
 
 /** The state fields the slice window reads. Hand-built test contexts may omit
  *  `openDrafts`/`activeDraft`, so every read is defensive. */
@@ -16,6 +17,20 @@ type WindowState = Pick<CadenceState, 'skillAudit'> &
 export function sliceOpenTime(state: WindowState): string | undefined {
   const since = state.openDrafts?.find((d) => d.id === state.activeDraft)?.since;
   return since !== undefined && Number.isFinite(Date.parse(since)) ? since : undefined;
+}
+
+/** Phase 364: the active draft's slice key, when its openDrafts entry has one. */
+export function sliceKey(state: WindowState): string | undefined {
+  return state.openDrafts?.find((d) => d.id === state.activeDraft)?.key;
+}
+
+/** Phase 364: the stamps as a {@link SliceStamps} view. A plain record (phase
+ *  363's shape, still accepted from existing callers) is read as
+ *  `{ times: r, unkeyedTimes: r, inSlice: [] }`, so it never counts by key. */
+function asView(stamps: SliceStamps | Readonly<Record<string, string>>): SliceStamps {
+  return Array.isArray((stamps as Partial<SliceStamps>).inSlice)
+    ? (stamps as SliceStamps)
+    : toSliceStamps(stamps as Readonly<Record<string, string>>);
 }
 
 /** Phase 362: the stamped names whose stamp parses and is at or after
@@ -37,10 +52,23 @@ export function skillsInvokedSince(
  *  draft has an open time, else `invoked` whole. SUMMARYs record this list.
  *  Phase 363: `stamps` are supplied by the caller (settle reads them from
  *  `.cadence/local/skill-stamps/`, merged with legacy state stamps, at
- *  check time); they are no longer read from `state`. */
-export function sliceInvokedSkills(state: WindowState, stamps: Readonly<Record<string, string>> = {}): string[] {
+ *  check time); they are no longer read from `state`.
+ *  Phase 364: in a keyed slice the list is the skills stamped with the slice's
+ *  key plus the skills whose newest unkeyed stamp (a pre-364 entry or a legacy
+ *  state stamp) is at or after the open time, without duplicates, sorted by
+ *  name; clock order decides nothing else. A keyless draft keeps the phase 362
+ *  window over every stamp. */
+export function sliceInvokedSkills(
+  state: WindowState,
+  stamps: SliceStamps | Readonly<Record<string, string>> = {},
+): string[] {
+  const view = asView(stamps);
   const open = sliceOpenTime(state);
-  return open === undefined ? [...state.skillAudit.invoked] : skillsInvokedSince(stamps, open);
+  if (sliceKey(state) !== undefined) {
+    const timed = open === undefined ? [] : skillsInvokedSince(view.unkeyedTimes, open);
+    return [...new Set([...view.inSlice, ...timed])].sort();
+  }
+  return open === undefined ? [...state.skillAudit.invoked] : skillsInvokedSince(view.times, open);
 }
 
 /** Phase 362: `skill` followed by why it is missing, when there is a reason. */
@@ -50,6 +78,9 @@ function missingWithReason(
   open: string | undefined,
   stamps: Readonly<Record<string, string>>,
 ): string {
+  // Phase 364: in a keyed slice only a stamp carrying the slice's key (or an
+  // unkeyed one after the opening) counts, so the reason names the slice.
+  if (sliceKey(state) !== undefined) return `${skill} (no invocation in this slice)`;
   if (open === undefined) return skill;
   let latest: string | undefined;
   for (const [name, stamp] of Object.entries(stamps)) {
@@ -159,7 +190,7 @@ const hooksUnobservedSuffix = (ids: readonly string[]): string =>
 export const runSkillAuditCheck = async (
   ctx: SettleContext,
   resolvedPacks: ResolvedPack[] = [],
-  stamps: Readonly<Record<string, string>> = {},
+  stamps: SliceStamps | Readonly<Record<string, string>> = {},
 ): Promise<SkillAuditResult> => {
   const config = ctx.config;
 
@@ -209,7 +240,7 @@ export const runSkillAuditCheck = async (
         );
       }
       const missing = missingSkills(effectiveRequired, invoked);
-      const missingList = missing.map((s) => missingWithReason(s, ctx.state, open, stamps)).join(', ');
+      const missingList = missing.map((s) => missingWithReason(s, ctx.state, open, asView(stamps).times)).join(', ');
       if (missing.length > 0) {
         // Phase 349: ids in draft task order; key-absent rows count as
         // observed, and a PROGRESS row for an id not in the draft is never
