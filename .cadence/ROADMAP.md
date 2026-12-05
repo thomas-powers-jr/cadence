@@ -5089,6 +5089,11 @@ PC with Codex under dec-20261203-001.
   hook pruning with stale open keys deleting a newer slice's stamp. Fixed by
   re-reading the open keys from `state.json` after the stamps are listed
   (nothing is pruned if that read fails); DRAFT amended in BUILD.
+- Settle-time Codex code review, first real settle (attempt 1 of 3): one
+  HIGH, the changeset naming only core though `cadence-types` gained
+  `openDrafts[].key`. Not a defect in practice (`.changeset/config.json`'s
+  `fixed` group bumps and publishes all five packages together, as
+  `changeset status` showed), but the changeset now names types too.
 - DRAFT reviewed twice by a fresh-context reviewer before approval: the
   first pass found an IDLE invocation stamped with no `slice` would still
   count by time (fixed by writing `"none"`), and pruning that could delete
