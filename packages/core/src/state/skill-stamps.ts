@@ -355,8 +355,13 @@ export async function pruneSkillStamps(
  * named entry atomically (never overwriting one), creating the directory, then
  * prunes from a fresh listing. Phase 364: the entry always carries `slice`
  * (the active slice's key, `"none"` when omitted, never absent), and pruning
- * keeps each skill's newest entry for every key in `keepKeys`. Throws only on
- * an I/O failure of the entry's own write, which the hook catches and logs.
+ * keeps each skill's newest entry for every key in `keepKeys`. When
+ * `keepKeys` is a function it is called after the listing (so the hook can
+ * re-read the open slices: a keyed entry in the listing was written by a hook
+ * that had already read its key from the state, so a read taken after the
+ * listing includes that key unless the slice has since closed); if it throws,
+ * nothing is pruned. Throws only on an I/O failure of the entry's own write,
+ * which the hook catches and logs.
  */
 export async function writeSkillStamp(
   stateDir: string,
@@ -364,10 +369,17 @@ export async function writeSkillStamp(
   at: string,
   cap: number,
   slice: string = NO_SLICE,
-  keepKeys: readonly string[] = [],
+  keepKeys: readonly string[] | (() => Promise<readonly string[]>) = [],
 ): Promise<void> {
   const dir = skillStampsDir(stateDir);
   await mkdir(dir, { recursive: true });
   await atomicWriteText(join(dir, skillStampFileName(skill)), `${JSON.stringify({ skill, at, slice }, null, 2)}\n`);
-  await pruneSkillStamps(stateDir, await listSkillStampEntries(stateDir), cap, skill, keepKeys);
+  const listing = await listSkillStampEntries(stateDir);
+  let keys: readonly string[];
+  try {
+    keys = typeof keepKeys === 'function' ? await keepKeys() : keepKeys;
+  } catch {
+    return; // Unknown open slices: prune nothing rather than guess.
+  }
+  await pruneSkillStamps(stateDir, listing, cap, skill, keys);
 }

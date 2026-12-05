@@ -269,3 +269,44 @@ describe('the hook keeps open slices\' stamps when pruning (364-01)', () => {
     ]);
   });
 });
+
+describe('a hook with stale open keys does not prune a newer slice (364-01, Codex settle-time review)', () => {
+  it("364-01/AC-8: a delayed hook re-reads the open keys, so a slice opened after its state read keeps its stamp", async () => {
+    active = await tempRepo({ initialized: true });
+    const path = join(active.root, '.cadence/state.json');
+    const raw = JSON.parse(await readFile(path, 'utf8')) as Record<string, unknown> & {
+      skillAudit: { invoked: string[] };
+    };
+    raw.skillAudit.invoked = ['tdd'];
+    raw.activeDraft = '900-01';
+    raw.openDrafts = [{ id: '900-01', since: '2026-12-01T09:00:00.000Z', key: 'K1' }];
+    await writeFile(path, JSON.stringify(raw, null, 2));
+    const backend = new SimpleStateBackend(active.root);
+    // Hook A reads state now, while only K1 is open ...
+    const staleForA = await backend.readState();
+
+    // ... then `draft new` opens 900-02 (K2) and hook B stamps tdd under K2.
+    const opened = await backend.readState();
+    opened.activeDraft = '900-02';
+    opened.openDrafts = [...opened.openDrafts, { id: '900-02', since: '2026-12-01T09:50:00.000Z', key: 'K2' }];
+    await backend.commit(opened);
+    await writeSkillStamp(join(active.root, '.cadence'), 'tdd', '2026-12-01T10:00:00.000Z', 100, 'K2', ['K1', 'K2']);
+
+    // Hook A finishes late, with its stale state.
+    await handleSkillInvoke(
+      { cwd: active.root, event: 'skill-invoke', raw: { skill: 'tdd' } },
+      staleForA,
+      defaultConfig,
+      backend,
+      () => new Date('2026-12-01T10:30:00.000Z'),
+    );
+
+    const kept = ((await rawEntries(active.root)) as Array<{ at: string; slice: string }>)
+      .map((e) => [e.at, e.slice])
+      .sort();
+    expect(kept).toStrictEqual([
+      ['2026-12-01T10:00:00.000Z', 'K2'],
+      ['2026-12-01T10:30:00.000Z', 'K1'],
+    ]);
+  });
+});

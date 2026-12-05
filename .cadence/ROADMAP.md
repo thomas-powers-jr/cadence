@@ -5085,6 +5085,10 @@ PC with Codex under dec-20261203-001.
     strips it), and a pre-364 hook prunes keyed entries;
   - an invocation counts for the draft active when it ran;
   - a hook racing `draft new` stamps the key of the state it read.
+- Settle-time Codex code review (PC), first dry run: one HIGH, a delayed
+  hook pruning with stale open keys deleting a newer slice's stamp. Fixed by
+  re-reading the open keys from `state.json` after the stamps are listed
+  (nothing is pruned if that read fails); DRAFT amended in BUILD.
 - DRAFT reviewed twice by a fresh-context reviewer before approval: the
   first pass found an IDLE invocation stamped with no `slice` would still
   count by time (fixed by writing `"none"`), and pruning that could delete

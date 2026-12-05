@@ -540,9 +540,13 @@ export async function handleSkillInvoke(
   try {
     // Phase 364: the stamp carries the active slice's key (`"none"` when no
     // keyed draft is active), read from the state this hook already loaded;
-    // pruning keeps each open slice's newest entry per skill.
+    // pruning keeps each open slice's newest entry per skill. The open keys
+    // are re-read from state.json after the stamps are listed, so a slice
+    // opened after this hook read its state keeps its stamp (Codex settle-time
+    // review); the loaded state's keys are kept as well.
     const sliceKey = state.openDrafts.find((d) => d.id === state.activeDraft)?.key ?? NO_SLICE;
-    const openKeys = state.openDrafts.flatMap((d) => (d.key !== undefined ? [d.key] : []));
+    const keysOf = (s: CadenceState): string[] => s.openDrafts.flatMap((d) => (d.key !== undefined ? [d.key] : []));
+    const openKeys = async (): Promise<string[]> => [...keysOf(state), ...keysOf(await backend.readState())];
     await writeSkillStamp(
       await backend.resolveStateDir(),
       skill,
