@@ -1,8 +1,64 @@
 {
   "schemaVersion": 2,
   "draftId": "364-01",
-  "completedAt": "2026-12-05T18:08:48.749Z",
-  "acResults": [],
+  "completedAt": "2026-12-05T19:02:38.540Z",
+  "acResults": [
+    {
+      "id": "AC-1",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-2",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-3",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-4",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-5",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-6",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-7",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-8",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-9",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-10",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-11",
+      "pass": true,
+      "evidence": "ai-verified"
+    }
+  ],
   "gates": [
     {
       "gate": "draft-read",
@@ -44,13 +100,17 @@
     },
     {
       "gate": "code-review",
-      "status": "refused",
-      "reason": "code-review: attempt 1/3 did not pass — fix the flagged code and re-run `cadence settle run`, or pass --allow-code-review-failure to proceed anyway.",
+      "status": "ran",
       "provider": "host-cli",
       "providerSelection": "configured",
       "hostCliIsolation": [
         "--ignore-user-config"
       ]
+    },
+    {
+      "gate": "security-audit",
+      "status": "skipped",
+      "skipReason": "not in the active tier × profile gate set"
     }
   ],
   "taskResults": [
@@ -92,22 +152,83 @@
   },
   "coverageScheme": "phase-qualified",
   "coverageMode": "assertion",
-  "codeReview": {
-    ".changeset/skill-audit-slice-key.md": [
-      {
-        "severity": "high",
-        "message": "Add a patch release for cadence-types too. Its schema change otherwise stays unpublished, so installed core uses the old schema, which strips slice keys and restores clock-based auditing.",
-        "line": 2,
-        "anchor": {
-          "kind": "ac",
-          "ref": "AC-11",
-          "tier": "executable"
-        },
-        "id": "7af23f0aa7131c516277df718790d5bb110cd4097c50be30b13486b12fb594de",
-        "target": "artifact",
-        "disposition": "open"
-      }
-    ]
+  "deepVerify": {
+    "AC-1": {
+      "pass": true,
+      "reason": "draftNewService creates the entry with randomUUID() and since; the AC-1 test checks entry count, id, string since, and UUID pattern.",
+      "provider": "host-cli"
+    },
+    "AC-2": {
+      "pass": true,
+      "reason": "Approve adds a UUID only when the entry is absent. Both AC-2 tests verify new-key creation and exact preservation of the existing keyless entry.",
+      "provider": "host-cli"
+    },
+    "AC-3": {
+      "pass": true,
+      "reason": "The hook passes the active entry's key to writeSkillStamp. The direct-call AC-3 test verifies the exact stamp and byte-identical state.json.",
+      "provider": "host-cli"
+    },
+    "AC-4": {
+      "pass": true,
+      "reason": "The hook defaults missing active keys to NO_SLICE. Direct-call tests cover both absent and keyless drafts; the delayed-hook test covers refreshed pruning keys.",
+      "provider": "host-cli"
+    },
+    "AC-5": {
+      "pass": true,
+      "reason": "Keyed audits exclude explicit 'none' stamps from both matching-key and legacy-time evidence. The AC-5 test asserts refusal and the exact missing-skill reason.",
+      "provider": "host-cli"
+    },
+    "AC-6": {
+      "pass": true,
+      "reason": "readSliceStamps selects matching keys independently of time. The AC-6 test counts earlier K1 tdd and rejects later K0 brainstorming.",
+      "provider": "host-cli"
+    },
+    "AC-7": {
+      "pass": true,
+      "reason": "Keyless drafts use all stamp times; keyed drafts retain time fallback for entries without slice. Three AC-7 tests exercise cases (a), (b), and (c).",
+      "provider": "host-cli"
+    },
+    "AC-8": {
+      "pass": true,
+      "reason": "Pruning retains each skill's newest entry plus its newest entry per open key. The AC-8 planner test uses the specified listing and asserts exactly ['c'].",
+      "provider": "host-cli"
+    },
+    "AC-9": {
+      "pass": true,
+      "reason": "The state key is optional without a default; stamp parsing preserves absent slice. Referenced tests assert successful legacy parsing without either added field.",
+      "provider": "host-cli"
+    },
+    "AC-10": {
+      "pass": true,
+      "reason": "Settle reads keyed stamps and records the audited slice list in refused summaries. AC-10 verifies exit 1, stderr reason, BUILD state, and no tdd in SUMMARY.",
+      "provider": "host-cli"
+    },
+    "AC-11": {
+      "pass": true,
+      "reason": "The diff includes all required config phrases, a core patch changeset naming rec-20261203-004, and both phase 364 records. Documentation tests check each.",
+      "provider": "host-cli"
+    }
+  },
+  "deepVerifyMeta": {
+    "diffProvided": true,
+    "diffBytes": 68980,
+    "truncated": false,
+    "filesCount": 24,
+    "provider": "host-cli"
+  },
+  "codeReview": {},
+  "gateBypasses": [
+    {
+      "gate": "skill-audit",
+      "flag": "--allow-skill-audit-miss",
+      "reason": "required skill(s) not invoked: phase-build; host hooks were not observed when task(s) T1, T2, T3 were recorded, so a skill invoked in that session would not have been recorded",
+      "severity": "warn"
+    }
+  ],
+  "stateAtSettle": {
+    "loopPositionBeforeSettle": "BUILD",
+    "revision": 114,
+    "sessionSubagentSpawns": 0
   },
   "assurance": {
     "verifierRollup": [
@@ -117,16 +238,16 @@
       }
     ],
     "evidenceTally": {
-      "ai-verified": 0,
+      "ai-verified": 11,
       "executed": 0,
       "assertion": 0,
       "mention": 0,
       "unverified": 0
     },
-    "overall": "mixed"
+    "overall": "strong"
   },
   "contentHash": {
     "algorithm": "sha256",
-    "value": "55cefbb9dc2eb9c357aad996e64ae88d2b2131dd39dc37e989517df000dc47dd"
+    "value": "6459f1135c34a21417905c880b0963589de14e1af037317836665429ef54f08e"
   }
 }
