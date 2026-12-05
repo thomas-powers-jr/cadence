@@ -1,26 +1,26 @@
 {
   "snapshotVersion": 1,
-  "savedAt": "2026-12-03T23:40:03.117Z",
+  "savedAt": "2026-12-05T16:12:32.139Z",
   "host": "vm",
   "cadenceVersion": "1.77.0",
   "state": {
     "schemaVersion": 1,
-    "revision": 47,
+    "revision": 112,
     "project": {
       "name": "CADENCE",
       "createdAt": "2026-11-29T00:12:15.585Z"
     },
-    "activePhase": "363-skill-stamps-leave-state-json",
-    "activeDraft": "363-01",
+    "activePhase": "364-skill-audit-slice-key",
+    "activeDraft": "364-01",
     "activeSpec": null,
     "loopPosition": "BUILD",
     "tier": "complex",
-    "draftReadAt": "2026-12-03T23:34:34.739Z",
-    "draftReadHash": "d15689cdc37cea2d1bfea5ee7c38222b984e9883dab8f9224e29a20fdb8faa79",
+    "draftReadAt": "2026-12-05T15:43:32.887Z",
+    "draftReadHash": "2611fdf0e036c375c2636d81162da3c151463b088455add418d3a3df7d9dbecd",
     "openDrafts": [
       {
-        "id": "363-01",
-        "since": "2026-12-03T19:03:33.164Z"
+        "id": "364-01",
+        "since": "2026-12-05T15:43:16.342Z"
       }
     ],
     "decisions": [],
@@ -44,7 +44,7 @@
       ]
     },
     "activeTask": {
-      "id": "T1",
+      "id": "T3",
       "status": "DONE",
       "touchedFiles": []
     }
