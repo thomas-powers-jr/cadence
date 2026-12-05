@@ -4,6 +4,19 @@ All notable changes to this project are documented in this file. Format follows 
 
 ## [Unreleased]
 
+## [1.77.1] - 2026-12-05
+
+> Published to npm via the `Release` workflow (provenance), tag `v1.77.1`. Per-package bumps managed by changesets, lockstep across all five published packages.
+
+### Fixed
+
+- **Skill-invocation stamps leave `state.json`.** The skill-invoke hook writes each stamp as its own uniquely named file under `.cadence/local/skill-stamps/` (per machine, gitignored) and never overwrites one, so concurrent hooks cannot lose each other's stamps and a repeat invocation no longer rewrites `state.json` outside the revision check. Settle reads the stamps when it runs the skill-audit check. v1.77.0's `lastInvokedAt` stamps are still read and merged. (Phase `363`, rec-20261203-003, #636.)
+- **Skill-audit slices are counted by key, not by clock.** `cadence draft new` (and `draft approve` when it creates the entry) records a random `openDrafts[].key`, and every stamp carries it as `slice` (`"none"` when no keyed draft is active). A keyed slice counts a skill only from a stamp with its key, so a clock moved back or a slice carried to a machine whose clock runs behind can no longer count an earlier invocation. A miss reads `<skill> (no invocation in this slice)`. Drafts opened before this release keep the time window. (Phase `364`, rec-20261203-004, #638.)
+
+### Upgrade notes
+
+- **`cadence state save`/`load` no longer carries skill stamps.** After moving a slice to another machine, invoke each required skill again there before settling.
+
 ## [1.77.0] - 2026-12-02
 
 > Published to npm via the `Release` workflow (provenance), tag `v1.77.0`. Per-package bumps managed by changesets, lockstep across all five published packages.
