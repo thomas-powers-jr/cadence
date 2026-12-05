@@ -1,5 +1,14 @@
 # @thomas-powers-jr/cadence-core
 
+## 1.77.1
+
+### Patch Changes
+
+- b702571: Skill-audit slices are counted by key, not by clock (phase 364; rec-20261203-004). Since phase 362 settle counted a required skill as invoked in the slice when its newest stamp time was at or after the draft's opening, so a clock that moved back, or a slice moved by `cadence state save`/`load` to a machine whose clock runs behind, could make an invocation from before the slice count. `cadence draft new`, and `cadence draft approve` when it creates the draft's `openDrafts` entry, now record a random slice `key`, and the skill-invoke hook writes it on every stamp as `slice` (`"none"` when no keyed draft is active). In a keyed slice settle counts a skill only when it has a stamp carrying the slice's key; stamps written by an older core, and v1.77.0's `lastInvokedAt`, still count by time. A missed skill is reported as `<skill> (no invocation in this slice)`. Pruning keeps each open slice's newest stamp per skill. Drafts opened before this release have no key and keep the time window. `cadence-types` gains the optional `openDrafts[].key` field (no default, so earlier `state.json` files keep parsing); the release group in `.changeset/config.json` is `fixed`, so core and types always ship at the same version.
+- 6dc15d9: Skill-invocation stamps leave `state.json` (phase 363; rec-20261203-003). Phase 362 kept each skill's latest invocation time in `state.skillAudit.lastInvokedAt` and stamped a repeat invocation by rewriting the whole state without the revision check, so a structural commit landing in between could be lost (orphaning a `draft new`), a later commit holding an older snapshot could erase a stamp, and settle audited the state it read when it started. The skill-invoke hook now writes each invocation's stamp as a new, uniquely named entry under `.cadence/local/skill-stamps/` (per machine, gitignored) and never overwrites one, so concurrent hooks cannot lose each other's stamps; the newest entry per skill counts, and pruning deletes only entries it listed that were already superseded, a repeat invocation no longer writes `state.json`, and settle reads the stamps when it runs the skill-audit check; the success SUMMARY records that same read. Stamps v1.77.0 left in `state.json` are still read and merged, the later time winning. An unreadable stamp file is skipped, with a stderr line. Behavior change: `cadence state save`/`load` does not carry the stamps, so after moving a slice to another machine invoke each required skill again there before settling.
+- Updated dependencies [b702571]
+  - @thomas-powers-jr/cadence-types@1.77.1
+
 ## 1.77.0
 
 ### Minor Changes

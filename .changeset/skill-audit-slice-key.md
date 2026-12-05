@@ -1,6 +1,0 @@
----
-"@thomas-powers-jr/cadence-core": patch
-"@thomas-powers-jr/cadence-types": patch
----
-
-Skill-audit slices are counted by key, not by clock (phase 364; rec-20261203-004). Since phase 362 settle counted a required skill as invoked in the slice when its newest stamp time was at or after the draft's opening, so a clock that moved back, or a slice moved by `cadence state save`/`load` to a machine whose clock runs behind, could make an invocation from before the slice count. `cadence draft new`, and `cadence draft approve` when it creates the draft's `openDrafts` entry, now record a random slice `key`, and the skill-invoke hook writes it on every stamp as `slice` (`"none"` when no keyed draft is active). In a keyed slice settle counts a skill only when it has a stamp carrying the slice's key; stamps written by an older core, and v1.77.0's `lastInvokedAt`, still count by time. A missed skill is reported as `<skill> (no invocation in this slice)`. Pruning keeps each open slice's newest stamp per skill. Drafts opened before this release have no key and keep the time window. `cadence-types` gains the optional `openDrafts[].key` field (no default, so earlier `state.json` files keep parsing); the release group in `.changeset/config.json` is `fixed`, so core and types always ship at the same version.

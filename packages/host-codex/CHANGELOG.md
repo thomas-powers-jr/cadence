@@ -1,5 +1,15 @@
 # @thomas-powers-jr/cadence-host-codex
 
+## 1.77.1
+
+### Patch Changes
+
+- Updated dependencies [b702571]
+- Updated dependencies [6dc15d9]
+  - @thomas-powers-jr/cadence-core@1.77.1
+  - @thomas-powers-jr/cadence-types@1.77.1
+  - @thomas-powers-jr/cadence-host-toolkit@1.77.1
+
 ## 1.77.0
 
 ### Patch Changes
