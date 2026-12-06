@@ -71,6 +71,26 @@ To add a new exception, append a row above this comment, e.g.:
 | GHSA-xxxx-xxxx-xxxx | some-package | Vulnerable code path is unreachable in our usage; upstream fix tracked. | 2026-12-31 |
 -->
 
+## Secret-scan allowlist
+
+`secret-scan` runs gitleaks with the repo-root `.gitleaks.toml`, which keeps
+every default rule (`[extend] useDefault = true`) and adds one allowlist.
+Historical test-fixture findings are suppressed separately, by fingerprint, in
+`.gitleaksignore`.
+
+- **CADENCE slice key** (added 2026-12-06, PR #641's red `secret-scan`).
+  Since phase 364, a draft's `openDrafts` entry in `state.json` carries
+  `"key": "<randomUUID>"`, a slice identity that is not a credential
+  (`docs/reference/config.md`, `skillAudit`). A committed `cadence state save`
+  snapshot of a keyed slice (`.cadence/snapshots/*.json`) therefore tripped the
+  default `generic-api-key` rule, and every later mid-slice snapshot would
+  have. The allowlist matches only a whole line that is exactly that JSON
+  property with a lowercase UUID value (`regexTarget = "line"`); a non-UUID
+  value, any other content on the line, or another field name is still
+  scanned. `packages/core/tests/docs/gitleaks-slice-key-allowlist.test.ts`
+  asserts the default rules stay on and pins what the regex does and does not
+  match.
+
 ## Known CI configuration discrepancies (not audit exceptions)
 
 - `.github/workflows/docs.yml:44` pins `pnpm/action-setup@v4`, while every
