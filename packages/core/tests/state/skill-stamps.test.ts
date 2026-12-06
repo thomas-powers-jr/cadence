@@ -10,6 +10,7 @@ import {
   planSkillStampDeletions,
   pruneSkillStamps,
   readSkillStamps,
+  readSliceStamps,
   skillStampFileName,
   skillStampsDir,
   writeSkillStamp,
@@ -227,5 +228,79 @@ describe('stamp entries carry a slice (364-01)', () => {
       ['2026-12-01T09:30:00.000Z', 'K1'],
       ['2026-12-01T10:30:00.000Z', 'none'],
     ]);
+  });
+});
+
+// Phase 365 (365-01, T1): the 100-skill cap never evicts a skill that holds a
+// stamp in an open slice (rec-20261203-005, Codex finding 362-5).
+describe('stamp cap and open slices (365-01)', () => {
+  const ent = (file: string, skill: string, at: string, slice: string) => ({ file, skill, at, slice });
+
+  it('365-01/AC-1: an open slice\'s skill survives the cap; the oldest other skill is evicted', () => {
+    const listing = [
+      ent('x', 'tdd', '2026-12-01T09:00:00.000Z', 'K1'),
+      ent('y', 'lint', '2026-12-01T10:00:00.000Z', 'none'),
+      ent('z', 'docs', '2026-12-01T11:00:00.000Z', 'none'),
+    ];
+    expect(planSkillStampDeletions(listing, 2, 'docs', ['K1'])).toStrictEqual(['y']);
+  });
+
+  it('365-01/AC-2: a skill invoked in a slice keeps its stamp after 100 other skills', async () => {
+    const dir = await stateDir();
+    await writeSkillStamp(dir, 'tdd', '2026-12-01T09:00:00.000Z', 100, 'K1', ['K1']);
+    const start = Date.parse('2026-12-01T10:00:00.000Z');
+    const names: string[] = [];
+    for (let i = 0; i < 100; i += 1) {
+      const name = `s${String(i).padStart(3, '0')}`;
+      names.push(name);
+      await writeSkillStamp(dir, name, new Date(start + i * 60_000).toISOString(), 100, 'none', ['K1']);
+    }
+    const stamps = await readSliceStamps(dir, undefined, { err: () => {} }, 'K1');
+    expect(stamps.inSlice).toStrictEqual(['tdd']);
+    expect(Object.keys(stamps.times).sort()).toStrictEqual([...names.slice(1), 'tdd']);
+  });
+
+  it('365-01/AC-3: with no open keys the cap evicts as in phase 363', () => {
+    const listing = [
+      ent('x', 'tdd', '2026-12-01T09:00:00.000Z', 'K1'),
+      ent('y', 'lint', '2026-12-01T10:00:00.000Z', 'none'),
+      ent('z', 'docs', '2026-12-01T11:00:00.000Z', 'none'),
+    ];
+    expect(planSkillStampDeletions(listing, 2, 'docs', [])).toStrictEqual(['x']);
+  });
+
+  it('365-01/AC-4: a closed slice\'s skill is not exempt', () => {
+    const listing = [
+      ent('x', 'tdd', '2026-12-01T09:00:00.000Z', 'K1'),
+      ent('y', 'lint', '2026-12-01T10:00:00.000Z', 'none'),
+      ent('z', 'docs', '2026-12-01T11:00:00.000Z', 'none'),
+    ];
+    expect(planSkillStampDeletions(listing, 2, 'docs', ['K2'])).toStrictEqual(['x']);
+  });
+
+  it('365-01/AC-5: the cap stops when only exempt skills and the written skill are left', () => {
+    const listing = [
+      ent('x', 'tdd', '2026-12-01T09:00:00.000Z', 'K1'),
+      ent('y', 'lint', '2026-12-01T10:00:00.000Z', 'K1'),
+      ent('z', 'docs', '2026-12-01T11:00:00.000Z', 'none'),
+    ];
+    expect(planSkillStampDeletions(listing, 1, 'docs', ['K1'])).toStrictEqual([]);
+  });
+
+  it('365-01/AC-6: the written skill is counted once when it is itself exempt', () => {
+    const listing = [
+      ent('x', 'docs', '2026-12-01T09:00:00.000Z', 'K1'),
+      ent('y', 'lint', '2026-12-01T10:00:00.000Z', 'none'),
+      ent('z', 'tdd', '2026-12-01T11:00:00.000Z', 'none'),
+    ];
+    expect(planSkillStampDeletions(listing, 2, 'docs', ['K1'])).toStrictEqual(['y']);
+  });
+
+  it('365-01/AC-7: nothing is evicted when the written skill is not in the listing', () => {
+    const listing = [
+      ent('x', 'tdd', '2026-12-01T09:00:00.000Z', 'none'),
+      ent('y', 'lint', '2026-12-01T10:00:00.000Z', 'none'),
+    ];
+    expect(planSkillStampDeletions(listing, 1, 'docs', [])).toStrictEqual([]);
   });
 });

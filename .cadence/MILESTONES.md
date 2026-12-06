@@ -1461,6 +1461,10 @@ changeset (example/test-only change, no published-package surface).*
   (`"none"` outside a keyed slice), and settle counts a keyed slice's skills
   by key, so a backward clock or a skewed second machine cannot admit an
   invocation from before the slice (rec-20261203-004).
+- **Phase 365** — skill-stamp cap never evicts an open slice's skill: a skill
+  with a stamp in an open slice is exempt from the 100-skill cap, so a
+  required skill invoked early in a slice keeps its stamp however many other
+  skills run afterwards (rec-20261203-005).
 
 
 

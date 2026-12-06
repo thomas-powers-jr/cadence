@@ -68,21 +68,35 @@ export function applySkillInvokeAt(
 ): Record<string, string> {
   const next: Record<string, string> = { ...lastInvokedAt, [skill]: at };
   while (Object.keys(next).length > cap) {
-    let victim: string | undefined;
-    let victimMs = Infinity;
-    for (const [name, stamp] of Object.entries(next)) {
-      if (name === skill) continue;
-      const ms = Date.parse(stamp);
-      const rank = Number.isFinite(ms) ? ms : -Infinity;
-      if (victim === undefined || rank < victimMs) {
-        victim = name;
-        victimMs = rank;
-      }
-    }
+    const victim = oldestStampName(next, (name) => name === skill);
     if (victim === undefined) break;
     delete next[victim];
   }
   return next;
+}
+
+/**
+ * The name whose stamp ranks oldest (smallest `Date.parse` value, unparseable
+ * stamps first; the first such name on a tie), skipping names `skip` accepts.
+ * Shared by `applySkillInvokeAt` and phase 365's cap in
+ * `planSkillStampDeletions`.
+ */
+function oldestStampName(
+  stamps: Readonly<Record<string, string>>,
+  skip: (name: string) => boolean,
+): string | undefined {
+  let victim: string | undefined;
+  let victimMs = Infinity;
+  for (const [name, stamp] of Object.entries(stamps)) {
+    if (skip(name)) continue;
+    const ms = Date.parse(stamp);
+    const rank = Number.isFinite(ms) ? ms : -Infinity;
+    if (victim === undefined || rank < victimMs) {
+      victim = name;
+      victimMs = rank;
+    }
+  }
+  return victim;
 }
 
 /**
@@ -308,9 +322,13 @@ function newestFilePerSkill(entries: readonly SkillStampEntry[]): Map<string, st
  * newest listed entry and (phase 364) its newest listed entry for each key in
  * `keepKeys` (the slice keys currently in `openDrafts`), so a slice's entry is
  * not deleted for being older than another slice's. Every other listed entry
- * is deleted, and, past `cap` skills, every listed entry of the skills
- * `applySkillInvokeAt`'s rule evicts (oldest newest-stamp first, never
- * `keepSkill`).
+ * is deleted, and, past `cap` skills, every listed entry of the skills the cap
+ * evicts: oldest newest-stamp first (unparseable first), never `keepSkill` and
+ * (phase 365) never a skill with any listed entry (not only its newest)
+ * whose `slice` is in `keepKeys`, until at most `cap` skills remain or no
+ * other candidate is left. So the store exceeds `cap` only by skills open
+ * slices hold, plus `keepSkill`. When `keepSkill` has no listed entry (its write vanished, or the
+ * listing came back empty) nothing is evicted.
  */
 export function planSkillStampDeletions(
   listing: readonly SkillStampEntry[],
@@ -323,12 +341,16 @@ export function planSkillStampDeletions(
   for (const key of new Set(keepKeys)) {
     for (const file of newestFilePerSkill(listing.filter((e) => e.slice === key)).values()) keepFiles.add(file);
   }
-  let survivors = newest;
-  if (Object.keys(newest).length > cap) {
-    const keepAt = newest[keepSkill];
-    survivors = keepAt === undefined ? newest : Object.fromEntries(
-      Object.entries(newest).filter(([s]) => s in applySkillInvokeAt(newest, keepSkill, keepAt, cap)),
-    );
+  const survivors: Record<string, string> = { ...newest };
+  if (Object.keys(survivors).length > cap && newest[keepSkill] !== undefined) {
+    const open = new Set(keepKeys);
+    const exempt = new Set(listing.filter((e) => e.slice !== undefined && open.has(e.slice)).map((e) => e.skill));
+    exempt.add(keepSkill);
+    while (Object.keys(survivors).length > cap) {
+      const victim = oldestStampName(survivors, (name) => exempt.has(name));
+      if (victim === undefined) break;
+      delete survivors[victim];
+    }
   }
   return listing.filter((e) => !(e.skill in survivors) || !keepFiles.has(e.file)).map((e) => e.file);
 }
