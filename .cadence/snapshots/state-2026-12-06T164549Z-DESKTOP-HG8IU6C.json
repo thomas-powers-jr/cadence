@@ -1,22 +1,22 @@
 {
   "snapshotVersion": 1,
-  "savedAt": "2026-12-05T00:49:29.538Z",
+  "savedAt": "2026-12-06T16:45:49.779Z",
   "host": "DESKTOP-HG8IU6C",
   "cadenceVersion": "1.73.0",
   "state": {
     "schemaVersion": 1,
-    "revision": 106,
+    "revision": 115,
     "project": {
       "name": "CADENCE",
       "createdAt": "2026-11-29T00:12:15.585Z"
     },
-    "activePhase": "363-skill-stamps-leave-state-json",
+    "activePhase": "364-skill-audit-slice-key",
     "activeDraft": null,
     "activeSpec": null,
     "loopPosition": "IDLE",
     "tier": null,
-    "draftReadAt": "2026-12-03T23:53:08.551Z",
-    "draftReadHash": "a6c338ab76e00e4f3abcdbc98a742f712047bd5e4649a72bf1d8511f1da37883",
+    "draftReadAt": "2026-12-05T16:24:06.514Z",
+    "draftReadHash": "7de83b2060d27ff15c13a0d0e119825c135e511a7af656303365245a0fba4d16",
     "openDrafts": [],
     "decisions": [],
     "deferred": [],
