@@ -1,26 +1,27 @@
 {
   "snapshotVersion": 1,
-  "savedAt": "2026-12-05T16:12:32.139Z",
+  "savedAt": "2026-12-06T17:03:42.747Z",
   "host": "vm",
-  "cadenceVersion": "1.77.0",
+  "cadenceVersion": "1.77.1",
   "state": {
     "schemaVersion": 1,
-    "revision": 112,
+    "revision": 123,
     "project": {
       "name": "CADENCE",
       "createdAt": "2026-11-29T00:12:15.585Z"
     },
-    "activePhase": "364-skill-audit-slice-key",
-    "activeDraft": "364-01",
+    "activePhase": "365-skill-stamp-cap-open-slice",
+    "activeDraft": "365-01",
     "activeSpec": null,
     "loopPosition": "BUILD",
     "tier": "complex",
-    "draftReadAt": "2026-12-05T15:43:32.887Z",
-    "draftReadHash": "2611fdf0e036c375c2636d81162da3c151463b088455add418d3a3df7d9dbecd",
+    "draftReadAt": "2026-12-06T16:56:45.510Z",
+    "draftReadHash": "6b1b1152c51f52e17444ded47b07741859c0fddaecee618cbd3642d0523efbd4",
     "openDrafts": [
       {
-        "id": "364-01",
-        "since": "2026-12-05T15:43:16.342Z"
+        "id": "365-01",
+        "since": "2026-12-06T16:50:50.769Z",
+        "key": "7ff37eb6-b7a1-46ed-8cd6-6962d24a3c47"
       }
     ],
     "decisions": [],
@@ -44,7 +45,7 @@
       ]
     },
     "activeTask": {
-      "id": "T3",
+      "id": "T2",
       "status": "DONE",
       "touchedFiles": []
     }

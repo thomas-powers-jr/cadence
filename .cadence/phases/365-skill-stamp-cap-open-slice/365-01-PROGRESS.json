@@ -1,0 +1,30 @@
+{
+  "draftId": "365-01",
+  "tasks": {
+    "T1": {
+      "status": "DONE",
+      "notes": "planSkillStampDeletions exempts skills with an entry in an open slice (keepKeys) from the cap; shared oldestStampName helper keeps applySkillInvokeAt's ranking. Red: AC-1/2/5 failed, AC-3/4/6/7 passed; green 41/41 (skill-stamps + skill-invoke-stamp). Re-recorded after DRAFT files: lines were backticked.",
+      "touchedFiles": [
+        "packages/core/src/state/skill-stamps.ts",
+        "packages/core/tests/state/skill-stamps.test.ts"
+      ],
+      "updatedAt": "2026-12-06T16:56:45.772Z",
+      "execution": "inline",
+      "isolation": "none",
+      "hooksObserved": false
+    },
+    "T2": {
+      "status": "DONE",
+      "notes": "config.md skillAudit paragraph (cap + open-slice exemption), core patch changeset citing rec-20261203-005, ROADMAP/MILESTONES 365 entries, doc test phase365-stamp-cap-docs (red 3/3, then green; tests/docs 92 files / 540 tests).",
+      "touchedFiles": [
+        "docs/reference/config.md",
+        ".changeset/skill-stamp-cap-open-slice.md",
+        "packages/core/tests/docs/phase365-stamp-cap-docs.test.ts"
+      ],
+      "updatedAt": "2026-12-06T16:57:48.379Z",
+      "execution": "inline",
+      "isolation": "none",
+      "hooksObserved": false
+    }
+  }
+}

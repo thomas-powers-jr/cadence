@@ -1960,7 +1960,7 @@ dec (2026-12-03) makes it a rule that a phase whose DRAFT files: touch packages/
 
 ## rec-20261203-005 — Stamp eviction can drop a required skill invoked in the current slice
 
-- status: candidate
+- status: converted
 - ready: ready-for-cadence-spec
 - priority: low
 - leverage: 5/10
