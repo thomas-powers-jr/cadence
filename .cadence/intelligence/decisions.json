@@ -2089,6 +2089,15 @@
       "status": "active",
       "decidedAt": "2026-12-05T18:08:49.506Z",
       "supersedes": []
+    },
+    {
+      "id": "dec-20261206-001",
+      "recommendationId": "rec-20261203-005",
+      "title": "Settle phase 365 with the skill-audit bypass",
+      "rationale": "Operator approved --allow-skill-audit-miss on 2026-12-06 via an explicit question. Phase 365 T1 and T2 were built in a cloud session where host hooks do not fire, so no phase-build invocation could be recorded for the slice. The settle runs on the PC with Codex: the dry run showed deep-verify 9/9 ACs pass and code-review with zero findings, both on provider host-cli.",
+      "status": "active",
+      "decidedAt": "2026-12-06T18:52:04.629Z",
+      "supersedes": []
     }
   ]
 }

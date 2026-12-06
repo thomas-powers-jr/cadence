@@ -1547,6 +1547,13 @@ Built inline in a cloud session where host hooks do not fire, so phase-build was
 
 Phase 364 was built inline in a cloud session without the phase-build skill, so skill-audit had no invocation to count; code-review and deep-verify ran on host-cli (Codex) and passed, so the bypass is recorded at warn severity.
 
+### dec-20261206-001 — Settle phase 365 with the skill-audit bypass
+
+- recommendation: rec-20261203-005
+- decided: 2026-12-06T18:52:04.629Z
+
+Operator approved --allow-skill-audit-miss on 2026-12-06 via an explicit question. Phase 365 T1 and T2 were built in a cloud session where host hooks do not fire, so no phase-build invocation could be recorded for the slice. The settle runs on the PC with Codex: the dry run showed deep-verify 9/9 ACs pass and code-review with zero findings, both on provider host-cli.
+
 ## Superseded
 
 ### dec-20260730-002 — Finding identity uses an anchor-derived content hash; no fingerprint primitive is extracted from Deja

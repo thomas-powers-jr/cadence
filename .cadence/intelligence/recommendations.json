@@ -3530,34 +3530,6 @@
       "updatedAt": "2026-12-03T18:05:03.442Z"
     },
     {
-      "id": "rec-20261203-005",
-      "title": "Stamp eviction can drop a required skill invoked in the current slice",
-      "summary": "Codex finding 362-5, confirmed: applySkillInvokeAt evicts the oldest stamp past 100 keys, so a required skill invoked early in a slice followed by 100 distinct other skills loses its stamp and settle refuses with 'no invocation time recorded'. Rare, but the cap should prefer evicting stamps older than the active slice's open time, or never evict a skill the current slice requires.",
-      "source": "manual",
-      "status": "converted",
-      "readiness": "ready-for-cadence-spec",
-      "priority": "low",
-      "leverageScore": 5,
-      "riskScore": 5,
-      "confidence": 0.7,
-      "decayState": "fresh",
-      "affectedAreas": [
-        "skill-audit"
-      ],
-      "affectedFiles": [
-        "packages/core/src/hooks/handlers.ts"
-      ],
-      "suggestedBackendAction": "cadence milestone propose",
-      "evidenceIds": [
-        "ev-20261203-005"
-      ],
-      "assumptionIds": [],
-      "decisionIds": [],
-      "createdAt": "2026-12-03T18:34:46.509Z",
-      "updatedAt": "2026-12-06T16:50:50.789Z",
-      "convertedToPhaseId": "365-skill-stamp-cap-open-slice"
-    },
-    {
       "id": "rec-20261203-006",
       "title": "boundary-scan merge-base uses the ambiguous name origin/<ref>; a local branch of that name shadows the remote ref",
       "summary": "Codex finding 351-1, reproduced: resolveMergeBase (packages/core/src/git/boundary-diff.ts:82) runs git merge-base origin/<integrationRef> HEAD. Git resolves refs/heads/origin/main before refs/remotes/origin/main, so with a local branch named origin/main at HEAD git warns 'refname is ambiguous', the merge-base is HEAD itself, the committed-file scan is empty and the gate passes. Codex rated it blocking; it needs a local branch literally named origin/<ref>, so medium. Fix: use refs/remotes/origin/<integrationRef>, as the function's own rev-parse --verify already does, and pin it with a test.",
@@ -13640,6 +13612,39 @@
       "archiveReason": "shipped",
       "createdAt": "2026-12-03T18:34:46.175Z",
       "updatedAt": "2026-12-05T18:08:50.250Z"
+    },
+    {
+      "id": "rec-20261203-005",
+      "title": "Stamp eviction can drop a required skill invoked in the current slice",
+      "summary": "Codex finding 362-5, confirmed: applySkillInvokeAt evicts the oldest stamp past 100 keys, so a required skill invoked early in a slice followed by 100 distinct other skills loses its stamp and settle refuses with 'no invocation time recorded'. Rare, but the cap should prefer evicting stamps older than the active slice's open time, or never evict a skill the current slice requires.",
+      "source": "manual",
+      "status": "shipped",
+      "readiness": "ready-for-cadence-spec",
+      "priority": "low",
+      "leverageScore": 5,
+      "riskScore": 5,
+      "confidence": 0.7,
+      "decayState": "fresh",
+      "affectedAreas": [
+        "skill-audit"
+      ],
+      "affectedFiles": [
+        "packages/core/src/hooks/handlers.ts"
+      ],
+      "suggestedBackendAction": "cadence milestone propose",
+      "evidenceIds": [
+        "ev-20261203-005"
+      ],
+      "assumptionIds": [],
+      "decisionIds": [
+        "dec-20261206-001"
+      ],
+      "convertedToPhaseId": "365-skill-stamp-cap-open-slice",
+      "createdAt": "2026-12-03T18:34:46.509Z",
+      "updatedAt": "2026-12-06T18:52:55.360Z",
+      "shippedRef": "#641",
+      "archivedAt": "2026-12-06T18:52:55.360Z",
+      "archiveReason": "shipped"
     }
   ]
 }
