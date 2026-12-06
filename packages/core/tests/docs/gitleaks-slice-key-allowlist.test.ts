@@ -29,7 +29,9 @@ describe('.gitleaks.toml: the slice-key allowlist', () => {
   });
 
   it('allowlists by whole line, with exactly one regex', () => {
-    expect(toml).toMatch(/^\[\[allowlists\]\]\s*$/m);
+    // gitleaks 8.24.3 (pinned in CI) ignores the [[allowlists]] array form.
+    expect(toml).toMatch(/^\[allowlist\]\s*$/m);
+    expect(toml).not.toMatch(/^\[\[allowlists\]\]/m);
     expect(toml).toMatch(/^regexTarget\s*=\s*"line"\s*$/m);
     expect(allowlistRegexes(toml)).toHaveLength(1);
   });
@@ -51,6 +53,14 @@ describe('.gitleaks.toml: the slice-key allowlist', () => {
     expect(re?.test(prop('key', UUID, `, "token": "${'ab'.repeat(11)}"`))).toBe(false);
     expect(re?.test(prop('apiKey', UUID))).toBe(false);
     expect(re?.test(prop('key', UUID.toUpperCase()))).toBe(false);
+  });
+
+  it('matches the key line of the snapshot-shaped fixture the secret scan checks', () => {
+    const [re] = allowlistRegexes(toml);
+    const lines = read('packages/core/tests/fixtures/gitleaks/keyed-snapshot.json').split('\n');
+    const keyLines = lines.filter((l) => l.includes('"key"'));
+    expect(keyLines).toHaveLength(1);
+    expect(re?.test(keyLines[0] ?? '')).toBe(true);
   });
 
   it('is recorded in docs/security/audit-exceptions.md', () => {

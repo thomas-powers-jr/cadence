@@ -13,7 +13,13 @@ useDefault = true
 # keyed slice (.cadence/snapshots/*.json) trips the default `generic-api-key`
 # rule. The key identifies a slice; it is not a credential. Only a whole line
 # that is exactly that JSON property with a lowercase UUID value is allowed.
-[[allowlists]]
+# The single-table [allowlist] form: gitleaks 8.24.3 (the version CI pins)
+# ignored the [[allowlists]] array form (#641's scan, 2026-12-06).
+#
+# packages/core/tests/fixtures/gitleaks/keyed-snapshot.json carries a real
+# slice-key line, so the scan of the PR that added it, and the weekly
+# full-history scan, prove this allowlist end to end.
+[allowlist]
 description = "CADENCE slice key: openDrafts[].key, a randomUUID() slice identity"
 regexTarget = "line"
 regexes = [
