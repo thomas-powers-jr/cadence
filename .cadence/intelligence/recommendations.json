@@ -3534,7 +3534,7 @@
       "title": "Stamp eviction can drop a required skill invoked in the current slice",
       "summary": "Codex finding 362-5, confirmed: applySkillInvokeAt evicts the oldest stamp past 100 keys, so a required skill invoked early in a slice followed by 100 distinct other skills loses its stamp and settle refuses with 'no invocation time recorded'. Rare, but the cap should prefer evicting stamps older than the active slice's open time, or never evict a skill the current slice requires.",
       "source": "manual",
-      "status": "candidate",
+      "status": "converted",
       "readiness": "ready-for-cadence-spec",
       "priority": "low",
       "leverageScore": 5,
@@ -3554,7 +3554,8 @@
       "assumptionIds": [],
       "decisionIds": [],
       "createdAt": "2026-12-03T18:34:46.509Z",
-      "updatedAt": "2026-12-03T18:34:46.509Z"
+      "updatedAt": "2026-12-06T16:50:50.789Z",
+      "convertedToPhaseId": "365-skill-stamp-cap-open-slice"
     },
     {
       "id": "rec-20261203-006",
@@ -13634,11 +13635,11 @@
         "dec-20261205-001"
       ],
       "convertedToPhaseId": "364-skill-audit-slice-key",
-      "createdAt": "2026-12-03T18:34:46.175Z",
-      "updatedAt": "2026-12-05T18:08:50.250Z",
       "shippedRef": "phase 364, PR #638",
       "archivedAt": "2026-12-05T18:08:50.250Z",
-      "archiveReason": "shipped"
+      "archiveReason": "shipped",
+      "createdAt": "2026-12-03T18:34:46.175Z",
+      "updatedAt": "2026-12-05T18:08:50.250Z"
     }
   ]
 }
