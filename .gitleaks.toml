@@ -1,0 +1,21 @@
+# gitleaks configuration for the `secret-scan` job (.github/workflows/security.yml).
+#
+# Every default rule stays on: this file only extends gitleaks' built-in
+# config. Record of why each allowlist exists: docs/security/audit-exceptions.md,
+# "Secret-scan allowlist". Asserted by
+# packages/core/tests/docs/gitleaks-slice-key-allowlist.test.ts.
+
+[extend]
+useDefault = true
+
+# The phase 364 slice key. A draft's `openDrafts` entry carries
+# `"key": "<randomUUID>"`, so a committed `cadence state save` snapshot of a
+# keyed slice (.cadence/snapshots/*.json) trips the default `generic-api-key`
+# rule. The key identifies a slice; it is not a credential. Only a whole line
+# that is exactly that JSON property with a lowercase UUID value is allowed.
+[[allowlists]]
+description = "CADENCE slice key: openDrafts[].key, a randomUUID() slice identity"
+regexTarget = "line"
+regexes = [
+  '''^\s*"key": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}",?\s*$''',
+]
