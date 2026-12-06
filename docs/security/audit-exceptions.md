@@ -89,7 +89,11 @@ Historical test-fixture findings are suppressed separately, by fingerprint, in
   value, any other content on the line, or another field name is still
   scanned. `packages/core/tests/docs/gitleaks-slice-key-allowlist.test.ts`
   asserts the default rules stay on and pins what the regex does and does not
-  match.
+  match. The allowlist uses the single-table `[allowlist]` form: gitleaks
+  8.24.3, the version CI pins, ignored the `[[allowlists]]` array form, which
+  #641's scan showed. `packages/core/tests/fixtures/gitleaks/keyed-snapshot.json`
+  holds a real slice-key line, so the secret scan of the PR that added it
+  (and the weekly full-history scan) checks the allowlist end to end.
 
 ## Known CI configuration discrepancies (not audit exceptions)
 
