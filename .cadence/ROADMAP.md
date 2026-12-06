@@ -5100,6 +5100,35 @@ PC with Codex under dec-20261203-001.
   a slice's older entry when another skill was written (fixed by keeping
   the newest entry per open key for every skill).
 
+### Phase 365 — skill-stamp cap never evicts an open slice's skill (rec-20261203-005)
+
+**Objective.** Close Codex finding 362-5, which outlived phases 363 and 364:
+past the 100-skill stamp cap, `planSkillStampDeletions` evicted the skill
+whose newest stamp was oldest and deleted every one of its files, including
+the newest entry for an open slice's key that phase 364 meant to keep. A
+required skill invoked early in a keyed slice, followed by 100 other
+distinct skills, lost its stamp and settle refused. Tier `complex`: drafted
+and built in a cloud session, settled on the PC with Codex under
+dec-20261203-001.
+
+**As built.**
+- T1: a skill with a listed entry whose `slice` is in `keepKeys` (an open
+  slice) is exempt from the cap; the cap evicts only among the other skills,
+  oldest newest-stamp first (unparseable first), never the skill just
+  written, until at most 100 skills remain or no candidate is left. Nothing
+  is evicted when the skill just written is missing from the listing.
+  `applySkillInvokeAt`'s ranking moved into a shared private helper, its
+  behavior unchanged.
+- T2: config.md's `skillAudit` section documents the cap and the exemption;
+  a core patch changeset.
+- Known limits: keyless (pre-364) slices get no exemption; the store can
+  exceed 100 skills by the skills open slices hold.
+- DRAFT reviewed by a fresh-context reviewer before approval (Approve with
+  nits; all seven applied: three added ACs, AC-2 names its read, docs and
+  records split). The DRAFT's `files:` lines first lacked backticks, so the
+  parser read no files and the build-time boundary check was skipped; fixed
+  and re-approved in BUILD.
+
 ### Phase 237 — Invariant promotion from recurring findings *(sketch — contingent)*
 
 **Gate to entry.** Phase 236 settled and has produced enough routed findings for

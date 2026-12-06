@@ -1,0 +1,226 @@
+{
+  "schemaVersion": 2,
+  "draftId": "365-01",
+  "completedAt": "2026-12-06T18:52:34.171Z",
+  "acResults": [
+    {
+      "id": "AC-1",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-2",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-3",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-4",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-5",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-6",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-7",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-8",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-9",
+      "pass": true,
+      "evidence": "ai-verified"
+    }
+  ],
+  "gates": [
+    {
+      "gate": "draft-read",
+      "status": "ran"
+    },
+    {
+      "gate": "structural-verifier",
+      "status": "ran"
+    },
+    {
+      "gate": "boundary-scan",
+      "status": "skipped",
+      "skipReason": "boundaryEnforcement is not \"block\""
+    },
+    {
+      "gate": "task-verify-required",
+      "status": "ran"
+    },
+    {
+      "gate": "build-test-must-pass",
+      "status": "ran"
+    },
+    {
+      "gate": "test-coverage",
+      "status": "ran"
+    },
+    {
+      "gate": "interactive-verdict",
+      "status": "skipped",
+      "skipReason": "not requested (no --deep / --interactive, not in gate set)"
+    },
+    {
+      "gate": "deep-verify",
+      "status": "ran",
+      "observedProvider": "host-cli",
+      "hostCliIsolation": [
+        "--ignore-user-config"
+      ]
+    },
+    {
+      "gate": "code-review",
+      "status": "ran",
+      "provider": "host-cli",
+      "providerSelection": "configured",
+      "hostCliIsolation": [
+        "--ignore-user-config"
+      ]
+    },
+    {
+      "gate": "security-audit",
+      "status": "skipped",
+      "skipReason": "not in the active tier × profile gate set"
+    }
+  ],
+  "taskResults": [
+    {
+      "id": "T1",
+      "status": "DONE",
+      "notes": "planSkillStampDeletions exempts skills with an entry in an open slice (keepKeys) from the cap; shared oldestStampName helper keeps applySkillInvokeAt's ranking. Red: AC-1/2/5 failed, AC-3/4/6/7 passed; green 41/41 (skill-stamps + skill-invoke-stamp). Re-recorded after DRAFT files: lines were backticked.",
+      "execution": "inline",
+      "isolation": "none"
+    },
+    {
+      "id": "T2",
+      "status": "DONE",
+      "notes": "config.md skillAudit paragraph (cap + open-slice exemption), core patch changeset citing rec-20261203-005, ROADMAP/MILESTONES 365 entries, doc test phase365-stamp-cap-docs (red 3/3, then green; tests/docs 92 files / 540 tests).",
+      "execution": "inline",
+      "isolation": "none"
+    }
+  ],
+  "decisions": [],
+  "deferred": [],
+  "skillAudit": {
+    "required": [
+      "phase-build"
+    ],
+    "invoked": [],
+    "provenance": [
+      {
+        "skill": "phase-build",
+        "source": "pack:cadence/core-skills"
+      }
+    ]
+  },
+  "coverageScheme": "phase-qualified",
+  "coverageMode": "assertion",
+  "deepVerify": {
+    "AC-1": {
+      "pass": true,
+      "reason": "The cap exempts tdd via K1 and docs via keepSkill, deleting only y; the linked test asserts exactly ['y'].",
+      "provider": "host-cli"
+    },
+    "AC-2": {
+      "pass": true,
+      "reason": "The cap preserves tdd's K1 stamp and evicts s000. The linked integration test performs all 101 writes and asserts the exact inSlice and remaining names.",
+      "provider": "host-cli"
+    },
+    "AC-3": {
+      "pass": true,
+      "reason": "With no open keys, only docs is exempt and oldest skill tdd is evicted; the linked test asserts exactly ['x'].",
+      "provider": "host-cli"
+    },
+    "AC-4": {
+      "pass": true,
+      "reason": "K2 does not match tdd's K1 stamp, so tdd remains the oldest eligible victim; the linked test asserts exactly ['x'].",
+      "provider": "host-cli"
+    },
+    "AC-5": {
+      "pass": true,
+      "reason": "All three skills are exempt through K1 or keepSkill, so the loop stops without a victim; the linked test asserts an empty plan.",
+      "provider": "host-cli"
+    },
+    "AC-6": {
+      "pass": true,
+      "reason": "The exemption Set deduplicates docs, and survivor counting remains per skill; lint is the oldest eligible victim. The linked test asserts ['y'].",
+      "provider": "host-cli"
+    },
+    "AC-7": {
+      "pass": true,
+      "reason": "The missing keepSkill guard skips cap eviction; both listed files survive. The linked test covers the exact listing and asserts an empty plan.",
+      "provider": "host-cli"
+    },
+    "AC-8": {
+      "pass": true,
+      "reason": "The skillAudit documentation states the 100-skill cap and open-slice exemption; the linked test extracts that section and asserts both statements.",
+      "provider": "host-cli"
+    },
+    "AC-9": {
+      "pass": true,
+      "reason": "The diff adds the core patch changeset citing rec-20261203-005 and both phase 365 records. AC-9 tests in the referenced file check the changeset and both records.",
+      "provider": "host-cli"
+    }
+  },
+  "deepVerifyMeta": {
+    "diffProvided": true,
+    "diffBytes": 17975,
+    "truncated": false,
+    "filesCount": 7,
+    "provider": "host-cli"
+  },
+  "codeReview": {},
+  "gateBypasses": [
+    {
+      "gate": "skill-audit",
+      "flag": "--allow-skill-audit-miss",
+      "reason": "required skill(s) not invoked: phase-build (no invocation in this slice); host hooks were not observed when task(s) T1, T2 were recorded, so a skill invoked in that session would not have been recorded",
+      "severity": "warn"
+    }
+  ],
+  "stateAtSettle": {
+    "loopPositionBeforeSettle": "BUILD",
+    "revision": 124,
+    "sessionSubagentSpawns": 1
+  },
+  "assurance": {
+    "verifierRollup": [
+      {
+        "provider": "host-cli",
+        "gateCount": 1
+      }
+    ],
+    "evidenceTally": {
+      "ai-verified": 9,
+      "executed": 0,
+      "assertion": 0,
+      "mention": 0,
+      "unverified": 0
+    },
+    "overall": "strong"
+  },
+  "contentHash": {
+    "algorithm": "sha256",
+    "value": "5632ee9f75b7a5a4b7c83d9274f34238cc0e90c1ae4214643c9139778a6b8d95"
+  }
+}
