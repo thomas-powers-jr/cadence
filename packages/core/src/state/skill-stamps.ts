@@ -327,8 +327,8 @@ function newestFilePerSkill(entries: readonly SkillStampEntry[]): Map<string, st
  * (phase 365) never a skill with any listed entry (not only its newest)
  * whose `slice` is in `keepKeys`, until at most `cap` skills remain or no
  * other candidate is left. So the store exceeds `cap` only by skills open
- * slices hold, plus `keepSkill`. When `keepSkill` has no listed entry (its write vanished, or the
- * listing came back empty) nothing is evicted.
+ * slices hold, plus `keepSkill`. When `keepSkill` has no listed entry (its
+ * write vanished, or the listing came back empty) nothing is evicted.
  */
 export function planSkillStampDeletions(
   listing: readonly SkillStampEntry[],
