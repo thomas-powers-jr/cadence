@@ -623,6 +623,22 @@ to it). Any other name exits 2 with `Unknown hook event: <name>`.
 - `pre-compact` — the host is about to compact the session; writes a record, never blocks (see below)
 <!-- cadence:hook-events:end -->
 
+**`session-start`: the handoff line** (phase 366). When a SESSION handoff
+exists, the SessionStart banner carries one line naming it, so a session that
+starts after `/clear` or compaction learns the handoff is there:
+`Session handoff: <path> (label: <label>, generated_at: <generated_at>) — cadence resume replays it`.
+The doc is the one `cadence resume` resolves in this checkout (sibling
+worktrees' handoffs, which `resume --list` and `--pick` offer, are not
+considered): the freshest by `generated_at`, then file-name date, then file
+mtime, with `state.json`'s `lastHandoff` winning a tie. `<path>` is
+repo-relative with forward slashes. `label` and `generated_at` are read from
+the doc's front matter only, each part is left out when absent, and the
+parenthetical is left out when both are. The line comes after the draft lines
+and before any `Pre-compaction record:` line. It prints on every SessionStart
+source, `resume` included. The lookup is best-effort: a failure adds no line
+and never fails the hook. The banner names the doc; it does not include the
+doc's body.
+
 **`pre-compact`** (phase 345) — the Claude Code adapter routes Claude Code's
 `PreCompact` hook here, for both `/compact` and automatic compaction. The
 handler writes one machine-facts record and changes nothing else: it never

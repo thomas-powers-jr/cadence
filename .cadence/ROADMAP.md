@@ -5129,6 +5129,42 @@ dec-20261203-001.
   parser read no files and the build-time boundary check was skipped; fixed
   and re-approved in BUILD.
 
+### Phase 366 — SessionStart names the freshest SESSION handoff (rec-20261210-002)
+
+**Objective.** Checkpoint design Phase 5 (rehydrate), decided small by D-CH
+(dec-20261210-002): after `/clear` or compaction a new session got only the
+loop banner and never learned of the SESSION handoff the checkpoint Stop gate
+had just made it write (live capture, 2026-12-10). Tier `standard`: hooks and
+handoff code only.
+
+**As built.**
+- T1: `findSessionHandoffPointer` (`packages/core/src/handoff/session-pointer.ts`)
+  resolves the doc through `locateFreshestHandoff`, the function `cadence
+  resume` uses, and returns a repo-relative forward-slash path plus `label`
+  and `generated_at` from the front matter only; `renderSessionHandoffPointerLine`
+  prints `Session handoff: <path> (label: …, generated_at: …) — cadence resume
+  replays it`, leaving absent parts out.
+- T2: the SessionStart banner carries the line after the draft lines and
+  before any `Pre-compaction record:` line; the dispatcher's lookup is
+  best-effort. Phase 345's with-SESSION banner expectations now include the
+  line (an intended output change; the exact-output assertions stay).
+- T3: the false comment in `packages/checkpoint/src/session-start.ts` (core
+  "already runs `cadence resume`") corrected.
+- T4: `commands.md` and `claude-code.md` document the line; core patch
+  changeset.
+- Not gated on the SessionStart `source` (HookContext carries none); the line
+  also prints on `resume`, where it is harmless.
+- Built inline, test-first, without the `phase-build` skill; settled with
+  `--allow-skill-audit-miss` (recorded in `gateBypasses`). The standard tier
+  runs no code-review gate, so Codex reviewed the diff by hand after settle
+  (`codex exec`, read-only): three findings. Fixed after settle: a UTF-8 BOM
+  before the front matter dropped `label` and `generated_at` (BOM stripped, a
+  test added); the docs overstated the match with `cadence resume`, which can
+  also offer sibling worktrees' handoffs (reworded, full ranking order
+  documented). Accepted as a known limit: the lookup reads every handoff doc
+  on each SessionStart, and with a pre-compaction record the directory is
+  scanned twice — 11.5 ms for this repo's 42 docs against a ~700 ms hook.
+
 ### Phase 237 — Invariant promotion from recurring findings *(sketch — contingent)*
 
 **Gate to entry.** Phase 236 settled and has produced enough routed findings for

@@ -189,6 +189,12 @@ pointing at it. The full description, including the record's fields and its
 known limitations, is in the
 [`cadence hook` reference](reference/commands.md#hook).
 
+When a SESSION handoff exists, the SessionStart banner also prints a
+`Session handoff:` line naming the doc `cadence resume` resolves in this
+checkout (sibling worktrees aside), before
+any `Pre-compaction record:` line, so a session that starts after `/clear` or
+compaction knows a handoff is waiting (phase 366).
+
 `pre-compact` never blocks a compaction. Core always exits 0 for it, and the
 shim clamps the exit as well: for this event only, a non-zero core exit, a
 core killed by a signal, a spawn failure or a shim error all end in exit 0

@@ -3705,39 +3705,6 @@
       "updatedAt": "2026-12-10T02:00:28.864Z"
     },
     {
-      "id": "rec-20261210-002",
-      "title": "SessionStart does not tell a new session about the freshest SESSION handoff: after /clear or compaction the handoff the checkpoint gate demanded goes unread",
-      "summary": "Checkpoint design Phase 5 (rehydrate). packages/checkpoint/src/session-start.ts injects nothing on the stated ground that 'cadence's own SessionStart hook already runs cadence resume'. It does not: core's handleSessionStart (packages/core/src/hooks/handlers.ts:125-148) prints only the loop banner (project, loop position, phase, draft, open drafts) and, since phase 345, a pointer to a pre-compaction record newer than the freshest SESSION doc. It never names the freshest SESSION handoff. Live on 2026-12-10 (operator PC, Claude Code 2.1.337): a session was made by the checkpoint Stop gate to write and fill SESSION-2026-12-10.md; after /clear the new session got only the banner and said it had no handoff doc in its context; same after a second /clear. Fix shape (small): on SessionStart sources startup, clear and compact, add one line pointing at the freshest SESSION handoff (path, label, generated_at) when one exists, best-effort and never failing the hook, alongside the existing precompact pointer; correct the false comment in session-start.ts. Not a full reinject of the doc body, and not cadence resume's whole output.",
-      "source": "manual",
-      "status": "candidate",
-      "readiness": "ready-for-cadence-spec",
-      "priority": "medium",
-      "leverageScore": 5,
-      "riskScore": 5,
-      "confidence": 0.7,
-      "decayState": "fresh",
-      "affectedAreas": [
-        "hooks",
-        "checkpoint",
-        "handoff"
-      ],
-      "affectedFiles": [
-        "packages/core/src/hooks/handlers.ts",
-        "packages/core/src/hooks/dispatcher.ts",
-        "packages/checkpoint/src/session-start.ts"
-      ],
-      "suggestedBackendAction": "cadence milestone propose",
-      "evidenceIds": [
-        "ev-20261210-003"
-      ],
-      "assumptionIds": [],
-      "decisionIds": [
-        "dec-20261210-002"
-      ],
-      "createdAt": "2026-12-10T02:26:38.837Z",
-      "updatedAt": "2026-12-10T02:26:38.837Z"
-    },
-    {
       "id": "rec-20261210-003",
       "title": "Checkpoint Stop gate never reaches its ceiling when the invalid handoff doc is left unchanged: the stop passes silently and no force-release is recorded",
       "summary": "In decideArmed (packages/checkpoint/src/stop-gate.ts), a block for an invalid doc runs armed -> written -> armed, and that transition resets machine.since to now. loadHandoffDoc / newestHandoffAfter only consider SESSION docs whose mtime is strictly after since, so on the next stop the same unchanged invalid doc is invisible: the gate takes the instructed / no-doc branch and returns nothing. The chain never reaches the ceiling, no 'released this stop at the block ceiling' systemMessage is shown, and forced / forcedAt / lastForcedAt are never written, so settle's checkpoint-force-released anomaly (dec-20261022-002) cannot fire. The session simply ends with an invalid handoff and the machine left armed, which the next SessionStart walks to idle. The ceiling release only happens when the session keeps modifying the doc. Fix shape: keep the candidate doc visible across the written -> armed re-entry (e.g. compare against the arming time of the chain, or remember the diagnosed doc's path and mtime), so an unchanged invalid doc still counts toward the ceiling; add a unit test for 'unchanged invalid doc, three stops'.",
@@ -13772,6 +13739,43 @@
       "archiveReason": "shipped",
       "createdAt": "2026-12-03T18:34:46.509Z",
       "updatedAt": "2026-12-06T18:52:55.360Z"
+    },
+    {
+      "id": "rec-20261210-002",
+      "title": "SessionStart does not tell a new session about the freshest SESSION handoff: after /clear or compaction the handoff the checkpoint gate demanded goes unread",
+      "summary": "Checkpoint design Phase 5 (rehydrate). packages/checkpoint/src/session-start.ts injects nothing on the stated ground that 'cadence's own SessionStart hook already runs cadence resume'. It does not: core's handleSessionStart (packages/core/src/hooks/handlers.ts:125-148) prints only the loop banner (project, loop position, phase, draft, open drafts) and, since phase 345, a pointer to a pre-compaction record newer than the freshest SESSION doc. It never names the freshest SESSION handoff. Live on 2026-12-10 (operator PC, Claude Code 2.1.337): a session was made by the checkpoint Stop gate to write and fill SESSION-2026-12-10.md; after /clear the new session got only the banner and said it had no handoff doc in its context; same after a second /clear. Fix shape (small): on SessionStart sources startup, clear and compact, add one line pointing at the freshest SESSION handoff (path, label, generated_at) when one exists, best-effort and never failing the hook, alongside the existing precompact pointer; correct the false comment in session-start.ts. Not a full reinject of the doc body, and not cadence resume's whole output.",
+      "source": "manual",
+      "status": "shipped",
+      "readiness": "ready-for-cadence-spec",
+      "priority": "medium",
+      "leverageScore": 5,
+      "riskScore": 5,
+      "confidence": 0.7,
+      "decayState": "fresh",
+      "affectedAreas": [
+        "hooks",
+        "checkpoint",
+        "handoff"
+      ],
+      "affectedFiles": [
+        "packages/core/src/hooks/handlers.ts",
+        "packages/core/src/hooks/dispatcher.ts",
+        "packages/checkpoint/src/session-start.ts"
+      ],
+      "suggestedBackendAction": "cadence milestone propose",
+      "evidenceIds": [
+        "ev-20261210-003"
+      ],
+      "assumptionIds": [],
+      "decisionIds": [
+        "dec-20261210-002"
+      ],
+      "convertedToPhaseId": "366-session-start-handoff-pointer",
+      "createdAt": "2026-12-10T02:26:38.837Z",
+      "updatedAt": "2026-12-10T23:36:20.955Z",
+      "shippedRef": "phase 366 (366-01): SessionStart banner names the freshest SESSION handoff",
+      "archivedAt": "2026-12-10T23:36:20.955Z",
+      "archiveReason": "shipped"
     }
   ]
 }
