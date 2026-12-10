@@ -3579,6 +3579,13 @@
       "kind": "note",
       "summary": "Codex cross-model review of v1.77.0, 2026-12-03 (docs/handoffs/codex-review-1.77.0/)",
       "createdAt": "2026-12-03T18:34:48.374Z"
+    },
+    {
+      "id": "ev-20261210-001",
+      "recommendationId": "rec-20261101-002",
+      "kind": "note",
+      "summary": "Live capture 2026-12-06/10 (Claude Code 2.1.337, Windows; operator PC). (1) Auto PreCompact observed live (gap M10 closed): repo session d4f754b8 auto-compacted 3 times (compact_boundary trigger auto at 19:39:48Z, 19:40:32Z, 19:41:01Z UTC 2026-12-06); core's hook wrote PRECOMPACT records with trigger \"auto\" ~20-30 s before each boundary, never blocked, and SessionStart(compact) injected the pointer with trigger: auto after each. Payload field names: custom_instructions, cwd, hook_event_name, prompt_id, scratchpad_dir, session_id, transcript_path, trigger. (2) Auto PreCompact can fire with no compaction following: two auto records at 19:37:47Z and 19:37:49Z in the same session have no compact_boundary; the turn simply continued (cause unknown). A blocking guard would have fired on these. (3) The race: in scratch session 51d33bf8 (threshold 8%, CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=12, opus[1m]) the auto compaction (trigger auto, 126095 -> 33565 tokens, 00:05:07Z 2026-12-10) landed MID-TURN, between two Read calls; the Stop hook ran only at 00:05:11Z, after it. Stop can never precede a mid-turn compaction; the handoff existed only because the gate had armed and settled a turn earlier (wide test margin). (4) The losing path, run live: a session armed at 85% then compacted went armed -> idle with no handoff written; after compaction the reading falls far below a realistic threshold, so the gate never asks again and the demanded handoff is silently dropped. (5) Not tested: whether a JSON decision block on PreCompact holds. Raw records and logs are local to the operator PC (.cadence/local/compaction-capture/).",
+      "createdAt": "2026-12-10T00:13:37.036Z"
     }
   ]
 }

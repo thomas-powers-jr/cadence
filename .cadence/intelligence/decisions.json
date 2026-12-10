@@ -2098,6 +2098,15 @@
       "status": "active",
       "decidedAt": "2026-12-06T18:52:04.629Z",
       "supersedes": []
+    },
+    {
+      "id": "dec-20261210-001",
+      "recommendationId": "rec-20261101-002",
+      "title": "D-CG: keep the non-blocking PreCompact record as shipped; the auto-compaction guard stays open",
+      "rationale": "Checkpoint closing handoff section 3.2 asked to decide the guard from the live auto-compaction capture: reject it if the Stop gate reliably fires before auto-compaction, promote it if compaction wins. The capture (ev-20261210-001) shows compaction can win: auto-compaction lands mid-turn and the Stop hook runs only after it, and a compaction while armed walks the machine to idle with no handoff and no later reminder. So the guard is not rejected. It is not promoted either, because two facts are missing or cut against a blocking design: whether a JSON decision block on PreCompact holds was never tested, and an auto PreCompact fired twice with no compaction following, which a block would have stopped for nothing. Decision: phase 345's record (never blocks, trigger kept, pointer injected after compaction) stays the shipped behaviour for both triggers; rec-20261101-002 stays candidate / needs-evidence, its one missing item being a live test of a JSON block on an auto PreCompact. Separate, cheaper mitigations worth weighing before any guard: a threshold margin check (the live test showed the post-compaction floor is about the session baseline plus the summary, about 9% of a 1M window), and a reminder after a compaction that interrupted an armed gate.",
+      "status": "active",
+      "decidedAt": "2026-12-10T00:13:46.063Z",
+      "supersedes": []
     }
   ]
 }
