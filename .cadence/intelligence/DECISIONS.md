@@ -1568,6 +1568,19 @@ Checkpoint closing handoff section 3.2 asked to decide the guard from the live a
 
 Checkpoint closing handoff section 3.3 asked: after /clear, does the new session pick up the handoff it was just made to write? If yes, record Phase 5 as covered by core and close it; if no, the gap is a small phase (the one-shot reinject), not the full design. The live capture of 2026-12-10 answers no: core's SessionStart hook prints the loop banner only and never names the freshest SESSION handoff, and the new session after /clear reported no handoff in its context (evidence on rec-20261210-002). checkpoint's session-start.ts rests on a false premise that core runs cadence resume. Decision: Phase 5 is a small phase, tracked by rec-20261210-002: a best-effort one-line pointer to the freshest SESSION handoff on SessionStart startup, clear and compact, next to the existing precompact pointer, plus correcting the comment in session-start.ts. The full design's rehydrate (reinjecting the doc body) is not adopted. Related: rec-20261203-001 (announce armed -> idle on reset) stays separate; it covers the case where no handoff was written.
 
+### dec-20261210-003 — D-CI: publish the checkpoint package as a sixth package, opt-in install, doctor reports its hooks; no default-on yet
+
+- recommendation: rec-20261210-004
+- decided: 2026-12-10T02:44:36.397Z
+
+Checkpoint closing handoff section 3.4 (operator recommendation, 2026-11-21). Options were: publish packages/checkpoint as a sixth package with an opt-in install, or fold the install into doctor --fix --wire-host behind a flag. Decision: publish it, keep the install opt-in ('checkpoint hooks-install' / 'statusline-install'), and have doctor report whether the checkpoint hooks and statusline sensor are present. No default-on install until it has run on the operator's own sessions for a few weeks. Core must still never import the package (the host-in-core rule). Still open before the publish phase: a public package name (the package has only a working name). Tracked by rec-20261210-004, which also lists the live-capture gaps to weigh first (rec-20261210-002, rec-20261210-003, rec-20261203-001).
+
+### dec-20261210-004 — D-CJ: checkpoint design Phase 6 (tmux reset, headless outer loop) is out of scope for the checkpoint package
+
+- decided: 2026-12-10T02:44:37.154Z
+
+Checkpoint closing handoff section 3.5 (operator recommendation, 2026-11-21). The parent design (docs/handoffs/HANDOFF-checkpoint-handoff-before-reset.md) planned Phase 6 as an opt-in last mile: a tmux idle_prompt reset for interactive use, and a headless outer loop (Agent SDK or claude -p) that ends a session on settle and starts a fresh one seeded with resume output. Decision: record it as out of scope for this package, not deferred. Ground (operator's, not re-verified in this repo): Studio's orchestrator already starts every phase clean from disk, which is the headless loop the design described. The checkpoint package stays the Stop gate, SessionStart reset and statusline sensor.
+
 ## Superseded
 
 ### dec-20260730-002 — Finding identity uses an anchor-derived content hash; no fingerprint primitive is extracted from Deja
