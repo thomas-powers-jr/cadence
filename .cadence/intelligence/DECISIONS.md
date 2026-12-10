@@ -1561,6 +1561,13 @@ Operator approved --allow-skill-audit-miss on 2026-12-06 via an explicit questio
 
 Checkpoint closing handoff section 3.2 asked to decide the guard from the live auto-compaction capture: reject it if the Stop gate reliably fires before auto-compaction, promote it if compaction wins. The capture (ev-20261210-001) shows compaction can win: auto-compaction lands mid-turn and the Stop hook runs only after it, and a compaction while armed walks the machine to idle with no handoff and no later reminder. So the guard is not rejected. It is not promoted either, because two facts are missing or cut against a blocking design: whether a JSON decision block on PreCompact holds was never tested, and an auto PreCompact fired twice with no compaction following, which a block would have stopped for nothing. Decision: phase 345's record (never blocks, trigger kept, pointer injected after compaction) stays the shipped behaviour for both triggers; rec-20261101-002 stays candidate / needs-evidence, its one missing item being a live test of a JSON block on an auto PreCompact. Separate, cheaper mitigations worth weighing before any guard: a threshold margin check (the live test showed the post-compaction floor is about the session baseline plus the summary, about 9% of a 1M window), and a reminder after a compaction that interrupted an armed gate.
 
+### dec-20261210-002 — D-CH: design Phase 5 (rehydrate) is not covered by core; build it as a small handoff-pointer phase
+
+- recommendation: rec-20261210-002
+- decided: 2026-12-10T02:26:44.968Z
+
+Checkpoint closing handoff section 3.3 asked: after /clear, does the new session pick up the handoff it was just made to write? If yes, record Phase 5 as covered by core and close it; if no, the gap is a small phase (the one-shot reinject), not the full design. The live capture of 2026-12-10 answers no: core's SessionStart hook prints the loop banner only and never names the freshest SESSION handoff, and the new session after /clear reported no handoff in its context (evidence on rec-20261210-002). checkpoint's session-start.ts rests on a false premise that core runs cadence resume. Decision: Phase 5 is a small phase, tracked by rec-20261210-002: a best-effort one-line pointer to the freshest SESSION handoff on SessionStart startup, clear and compact, next to the existing precompact pointer, plus correcting the comment in session-start.ts. The full design's rehydrate (reinjecting the doc body) is not adopted. Related: rec-20261203-001 (announce armed -> idle on reset) stays separate; it covers the case where no handoff was written.
+
 ## Superseded
 
 ### dec-20260730-002 — Finding identity uses an anchor-derived content hash; no fingerprint primitive is extracted from Deja
