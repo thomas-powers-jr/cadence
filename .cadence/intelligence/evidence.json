@@ -3586,6 +3586,27 @@
       "kind": "note",
       "summary": "Live capture 2026-12-06/10 (Claude Code 2.1.337, Windows; operator PC). (1) Auto PreCompact observed live (gap M10 closed): repo session d4f754b8 auto-compacted 3 times (compact_boundary trigger auto at 19:39:48Z, 19:40:32Z, 19:41:01Z UTC 2026-12-06); core's hook wrote PRECOMPACT records with trigger \"auto\" ~20-30 s before each boundary, never blocked, and SessionStart(compact) injected the pointer with trigger: auto after each. Payload field names: custom_instructions, cwd, hook_event_name, prompt_id, scratchpad_dir, session_id, transcript_path, trigger. (2) Auto PreCompact can fire with no compaction following: two auto records at 19:37:47Z and 19:37:49Z in the same session have no compact_boundary; the turn simply continued (cause unknown). A blocking guard would have fired on these. (3) The race: in scratch session 51d33bf8 (threshold 8%, CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=12, opus[1m]) the auto compaction (trigger auto, 126095 -> 33565 tokens, 00:05:07Z 2026-12-10) landed MID-TURN, between two Read calls; the Stop hook ran only at 00:05:11Z, after it. Stop can never precede a mid-turn compaction; the handoff existed only because the gate had armed and settled a turn earlier (wide test margin). (4) The losing path, run live: a session armed at 85% then compacted went armed -> idle with no handoff written; after compaction the reading falls far below a realistic threshold, so the gate never asks again and the demanded handoff is silently dropped. (5) Not tested: whether a JSON decision block on PreCompact holds. Raw records and logs are local to the operator PC (.cadence/local/compaction-capture/).",
       "createdAt": "2026-12-10T00:13:37.036Z"
+    },
+    {
+      "id": "ev-20261210-002",
+      "recommendationId": "rec-20261210-001",
+      "kind": "note",
+      "summary": "Live repro 2026-12-10: generated SessionStart hook run through Git Bash -> MODULE_NOT_FOUND for C:\\...\\cp-live\\Userssoftwprojectscadencepackageshost-claude-codedistcli.js; same command with forward slashes -> 'CADENCE session resumed.' in both bash and PowerShell.",
+      "createdAt": "2026-12-10T02:00:28.864Z"
+    },
+    {
+      "id": "ev-20261210-003",
+      "recommendationId": "rec-20261210-002",
+      "kind": "note",
+      "summary": "Live 2026-12-10: sessions 92149aff and 2e6d0a4b in scratch project cp-live started by /clear with a valid SESSION-2026-12-10.md present; core SessionStart(clear) injected only 'CADENCE session resumed / Project: cp-live / Loop position: IDLE / Active phase: (none) / Active draft: (none)'; asked without tools what it knew, the session answered 'I have no handoff doc in my context'.",
+      "createdAt": "2026-12-10T02:26:38.837Z"
+    },
+    {
+      "id": "ev-20261210-004",
+      "recommendationId": "rec-20261210-003",
+      "kind": "note",
+      "summary": "Live 2026-12-10, headless claude -p in scratch project cp-ceiling (threshold 50, ceiling 3, reading 80%): block 1 (threshold), cadence handoff ceiling-test left unfilled, block 2 (unfilled-section diagnostics), model stopped with the doc unchanged -> no third block, no release; state armed, blocks 2, since 02:24:45.546Z vs doc mtime 02:24:43.33Z. Same run with the model appending a line to the doc each block -> released at the ceiling, state settled with forced true and forcedAt/lastForcedAt 02:25:38.034Z.",
+      "createdAt": "2026-12-10T02:26:54.251Z"
     }
   ]
 }
