@@ -2,7 +2,7 @@
 
 > Generated from `.cadence/intelligence/recommend.json`.
 
-Generated at: 2026-12-06T19:41:05.112Z
+Generated at: 2026-12-10T22:15:58.435Z
 
 ## Advisory
 
@@ -122,6 +122,27 @@ Generated at: 2026-12-06T19:41:05.112Z
 - next: cadence milestone propose
 
 ### rec-20261203-007 — boundary-scan reads git's quoted paths literally: non-ASCII filenames never match the DRAFT and are recorded escaped
+
+- score: 68/100 (raw 22.7)
+- status: candidate · ready: ready-for-cadence-spec · priority: medium · decay: fresh
+- why: lev 5 +5 · conf 0.70 +4.2 · risk 5 -2.5 · status candidate +0 · ready ready-for-cadence-spec +10 · decay fresh +4 · prio medium +2 · friction 0 +0 ⇒ raw 22.7 (score 68)
+- next: cadence milestone propose
+
+### rec-20261210-001 — host install --local writes unquoted backslash paths on Windows; Git Bash strips them and every Cadence hook fails
+
+- score: 68/100 (raw 22.7)
+- status: candidate · ready: ready-for-cadence-spec · priority: medium · decay: fresh
+- why: lev 5 +5 · conf 0.70 +4.2 · risk 5 -2.5 · status candidate +0 · ready ready-for-cadence-spec +10 · decay fresh +4 · prio medium +2 · friction 0 +0 ⇒ raw 22.7 (score 68)
+- next: cadence milestone propose
+
+### rec-20261210-002 — SessionStart does not tell a new session about the freshest SESSION handoff: after /clear or compaction the handoff the checkpoint gate demanded goes unread
+
+- score: 68/100 (raw 22.7)
+- status: candidate · ready: ready-for-cadence-spec · priority: medium · decay: fresh
+- why: lev 5 +5 · conf 0.70 +4.2 · risk 5 -2.5 · status candidate +0 · ready ready-for-cadence-spec +10 · decay fresh +4 · prio medium +2 · friction 0 +0 ⇒ raw 22.7 (score 68)
+- next: cadence milestone propose
+
+### rec-20261210-003 — Checkpoint Stop gate never reaches its ceiling when the invalid handoff doc is left unchanged: the stop passes silently and no force-release is recorded
 
 - score: 68/100 (raw 22.7)
 - status: candidate · ready: ready-for-cadence-spec · priority: medium · decay: fresh
@@ -489,6 +510,13 @@ Generated at: 2026-12-06T19:41:05.112Z
 - why: lev 5 +5 · conf 0.70 +4.2 · risk 5 -2.5 · status candidate +0 · ready needs-evidence +1 · decay fresh +4 · prio medium +2 · friction 0 +0 ⇒ raw 13.7 (score 55)
 - next: cadence milestone propose
 
+### rec-20261210-004 — Ship the checkpoint package: publish it as a sixth package with opt-in hook install, and have doctor report whether its hooks are present
+
+- score: 54/100 (raw 12.9)
+- status: candidate · ready: needs-decision · priority: medium · decay: fresh
+- why: lev 5 +5 · conf 0.40 +2.4 · risk 5 -2.5 · status candidate +0 · ready needs-decision +2 · decay fresh +4 · prio medium +2 · friction 0 +0 ⇒ raw 12.9 (score 54)
+- next: cadence milestone propose
+
 ### rec-20260712-009 — Record a gate lifecycle-state taxonomy (requested/started/passed/refused/failed/timed-out) in SUMMARY
 
 - score: 53/100 (raw 12.7)
@@ -773,4 +801,4 @@ None.
 
 ## Totals
 
-- total 125 · ranked 99 · parked 26 · needs-attention 0 · excluded 0
+- total 129 · ranked 103 · parked 26 · needs-attention 0 · excluded 0

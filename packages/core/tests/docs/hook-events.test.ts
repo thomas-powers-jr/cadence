@@ -75,6 +75,13 @@ describe('hook events reference (phase 345)', () => {
     expect(doc).toMatch(/Codex adapter leaves `PreCompact` unmapped/);
   });
 
+  it('366-01/AC-7: commands.md documents the SessionStart handoff line and claude-code.md names it', () => {
+    expect(flat(commandsMd)).toContain(
+      'Session handoff: <path> (label: <label>, generated_at: <generated_at>) — cadence resume replays it',
+    );
+    expect(flat(claudeCodeMd)).toContain('Session handoff:');
+  });
+
   it('345-01/AC-8: claude-code.md maps SubagentStart and PreCompact, and its count matches the table', () => {
     const tableRows = claudeCodeMd
       .split(/\r?\n/)

@@ -1465,6 +1465,10 @@ changeset (example/test-only change, no published-package surface).*
   with a stamp in an open slice is exempt from the 100-skill cap, so a
   required skill invoked early in a slice keeps its stamp however many other
   skills run afterwards (rec-20261203-005).
+- **Phase 366** — SessionStart names the freshest SESSION handoff: the banner
+  carries a `Session handoff:` line pointing at the doc `cadence resume`
+  resolves, so a session that starts after `/clear` or compaction knows a
+  handoff is waiting (rec-20261210-002, D-CH).
 
 
 

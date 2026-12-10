@@ -16,8 +16,9 @@ import type { CheckpointState, TransitionContext } from './state.js';
  * holds `<project>/.cadence/checkpoint/session-start.lock`, claimed with
  * `open(…, 'wx')`. A lock that already exists — another handler mid-walk, or
  * one that crashed — is reported in one stderr line and never broken (refuse
- * + suggest). It prints nothing to stdout: cadence's own SessionStart hook
- * already runs `cadence resume`, so there is no context to inject.
+ * + suggest). It prints nothing to stdout: cadence's own SessionStart banner
+ * names the freshest SESSION handoff (phase 366) for the new session to read
+ * with `cadence resume`, so there is no context to inject here.
  *
  * The pure half is `parseSessionStartPayload` and `nextResetEdge`; the impure
  * shell is `runSessionStart`.

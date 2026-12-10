@@ -1,0 +1,49 @@
+{
+  "draftId": "366-01",
+  "tasks": {
+    "T1": {
+      "status": "DONE",
+      "notes": "phase 366 T1: TDD, tests green locally",
+      "touchedFiles": [
+        "docs/claude-code.md",
+        "docs/reference/commands.md",
+        "packages/checkpoint/src/session-start.ts",
+        "packages/core/src/hooks/dispatcher.ts",
+        "packages/core/src/hooks/handlers.ts",
+        "packages/core/tests/docs/hook-events.test.ts",
+        "packages/core/tests/hooks/session-start-precompact.test.ts",
+        ".changeset/366-session-start-handoff-pointer.md",
+        "packages/core/src/handoff/session-pointer.ts",
+        "packages/core/tests/handoff/session-pointer.test.ts",
+        "packages/core/tests/hooks/session-start-handoff.test.ts"
+      ],
+      "updatedAt": "2026-12-10T22:23:54.883Z",
+      "execution": "inline",
+      "isolation": "none"
+    },
+    "T2": {
+      "status": "DONE",
+      "notes": "phase 366 T2: TDD, tests green locally",
+      "touchedFiles": [],
+      "updatedAt": "2026-12-10T22:23:57.838Z",
+      "execution": "inline",
+      "isolation": "none"
+    },
+    "T3": {
+      "status": "DONE",
+      "notes": "phase 366 T3: TDD, tests green locally",
+      "touchedFiles": [],
+      "updatedAt": "2026-12-10T22:24:02.252Z",
+      "execution": "inline",
+      "isolation": "none"
+    },
+    "T4": {
+      "status": "DONE",
+      "notes": "phase 366 T4: TDD, tests green locally",
+      "touchedFiles": [],
+      "updatedAt": "2026-12-10T22:24:05.864Z",
+      "execution": "inline",
+      "isolation": "none"
+    }
+  }
+}

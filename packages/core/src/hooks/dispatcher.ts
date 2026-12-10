@@ -5,6 +5,7 @@ import { getLogger, configureLoggerFromConfig } from '../logging/logger.js';
 import { findLatestSettledPhase } from '../phases/latest-settled.js';
 import { findNewerPrecompactRecord } from '../handoff/run-resume.js';
 import type { PrecompactRecordPointer } from '../handoff/precompact.js';
+import { findSessionHandoffPointer, type SessionHandoffPointer } from '../handoff/session-pointer.js';
 import {
   handleSessionStart,
   handleUserPrompt,
@@ -81,7 +82,16 @@ export class HookDispatcher {
         } catch {
           precompactRecord = null;
         }
-        return handleSessionStart(ctx, state, lastSettledPhase, precompactRecord);
+        // Phase 366 (rec-20261210-002): best-effort — the freshest SESSION
+        // handoff, chosen as `cadence resume` chooses it; any failure
+        // contributes nothing and never fails the hook.
+        let sessionHandoff: SessionHandoffPointer | null = null;
+        try {
+          sessionHandoff = await findSessionHandoffPointer(this.repoRoot, state.session.lastHandoff);
+        } catch {
+          sessionHandoff = null;
+        }
+        return handleSessionStart(ctx, state, lastSettledPhase, precompactRecord, sessionHandoff);
       }
       case 'user-prompt':
         return handleUserPrompt(ctx, state, config, backend);

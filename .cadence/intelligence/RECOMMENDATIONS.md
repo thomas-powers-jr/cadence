@@ -2056,23 +2056,6 @@ Codex findings 350-1, 350-3 and 350-4, confirmed. (1) draft-check.ts loads confi
 
 On win32, cadence-host-claude-code install --local writes hook commands of the form: node C:\Users\...\host-claude-code\dist\cli.js hook --cadence "node C:\Users\...\core\dist\cli\index.js". resolveAdapterLocalPaths (packages/host-toolkit/src/locate-self.ts) builds the paths with path.resolve, which yields backslashes on win32, and installHooks (packages/host-claude-code/src/install.ts:47-51) pastes them in unquoted. Claude Code runs hook commands through Git Bash on Windows when it is installed, and bash treats each backslash as an escape, so node receives C:Userssoftwprojects... and fails with MODULE_NOT_FOUND: every Cadence hook in that project dies, and Claude Code shows a hook error rather than a Cadence notice. The same unquoted interpolation also breaks on any path containing a space, on every OS. Reproduced 2026-12-10 on the operator PC (scratch project, Claude Code 2.1.337): the generated SessionStart command failed under bash and ran correctly once the separators were changed to forward slashes, which both Git Bash and PowerShell accept. This repo's own .claude/settings.json is not affected (it uses relative paths). Likely fix: emit forward slashes (or single-quote each path, as checkpoint's wrapperPrefixFor already does for its own hooks) in the --local command; check host-codex's install path, which interpolates local.coreCli the same way; add a win32-shaped unit test of the generated command string.
 
-## rec-20261210-002 — SessionStart does not tell a new session about the freshest SESSION handoff: after /clear or compaction the handoff the checkpoint gate demanded goes unread
-
-- status: candidate
-- ready: ready-for-cadence-spec
-- priority: medium
-- leverage: 5/10
-- risk: 5/10
-- confidence: 70%
-- decay: fresh
-- areas: hooks, checkpoint, handoff
-- files: packages/core/src/hooks/handlers.ts, packages/core/src/hooks/dispatcher.ts, packages/checkpoint/src/session-start.ts
-- decisions: dec-20261210-002 (active)
-- evidence: Live 2026-12-10: sessions 92149aff and 2e6d0a4b in scratch project cp-live started by /clear with a valid SESSION-2026-12-10.md present; core SessionStart(clear) injected only 'CADENCE session resumed / Project: cp-live / Loop position: IDLE / Active phase: (none) / Active draft: (none)'; asked without tools what it knew, the session answered 'I have no handoff doc in my context'.
-- next: cadence milestone propose
-
-Checkpoint design Phase 5 (rehydrate). packages/checkpoint/src/session-start.ts injects nothing on the stated ground that 'cadence's own SessionStart hook already runs cadence resume'. It does not: core's handleSessionStart (packages/core/src/hooks/handlers.ts:125-148) prints only the loop banner (project, loop position, phase, draft, open drafts) and, since phase 345, a pointer to a pre-compaction record newer than the freshest SESSION doc. It never names the freshest SESSION handoff. Live on 2026-12-10 (operator PC, Claude Code 2.1.337): a session was made by the checkpoint Stop gate to write and fill SESSION-2026-12-10.md; after /clear the new session got only the banner and said it had no handoff doc in its context; same after a second /clear. Fix shape (small): on SessionStart sources startup, clear and compact, add one line pointing at the freshest SESSION handoff (path, label, generated_at) when one exists, best-effort and never failing the hook, alongside the existing precompact pointer; correct the false comment in session-start.ts. Not a full reinject of the doc body, and not cadence resume's whole output.
-
 ## rec-20261210-003 — Checkpoint Stop gate never reaches its ceiling when the invalid handoff doc is left unchanged: the stop passes silently and no force-release is recorded
 
 - status: candidate

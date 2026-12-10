@@ -21,6 +21,11 @@ import { planPrecompactRecord } from '../../src/handoff/precompact.js';
 const CLI = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'dist', 'cli', 'index.js');
 const BEFORE_BANNER =
   'CADENCE session resumed.\nProject: fixture\nLoop position: IDLE\nActive phase: (none — loop is IDLE)\nActive draft: (none)\n';
+// Phase 366: with a SESSION doc the banner also names it, before any
+// pre-compaction line. That is an intended output change, so the
+// with-SESSION expectations below carry HANDOFF_LINE.
+const HANDOFF_LINE =
+  'Session handoff: .cadence/handoff/SESSION-2026-11-01-fixture.md (label: fixture, generated_at: 2026-11-01T10:00:00.000Z) — cadence resume replays it\n';
 const SESSION = [
   '---',
   'cadence_handoff: 2',
@@ -96,21 +101,21 @@ describe('345-01 AC-7: SessionStart banner pointer', () => {
     expect(r.stdout).toBe(`${BEFORE_BANNER}${line}\n`);
   });
 
-  it('345-01/AC-7: a record newer than the SESSION doc adds the line; an older one leaves the banner byte-identical', async () => {
+  it('345-01/AC-7: a record newer than the SESSION doc adds the line; an older one adds no pre-compaction line', async () => {
     const newer = await makeRepo(true);
     const path = await writeRecord(newer, '2026-11-01T10:00:00.001Z');
     expect((await hook(newer)).stdout).toBe(
-      `${BEFORE_BANNER}Pre-compaction record: ${path} (trigger: auto, 2026-11-01T10:00:00.001Z) — newer than any SESSION handoff\n`,
+      `${BEFORE_BANNER}${HANDOFF_LINE}Pre-compaction record: ${path} (trigger: auto, 2026-11-01T10:00:00.001Z) — newer than any SESSION handoff\n`,
     );
 
     const older = await makeRepo(true);
     await writeRecord(older, '2026-11-01T10:00:00.000Z');
-    expect((await hook(older)).stdout).toBe(BEFORE_BANNER);
+    expect((await hook(older)).stdout).toBe(`${BEFORE_BANNER}${HANDOFF_LINE}`);
   });
 
-  it('345-01/AC-7: with no record the banner is byte-identical to the pre-change fixture (with and without a SESSION doc)', async () => {
+  it('345-01/AC-7: with no record there is no pre-compaction line (byte-identical without a SESSION doc; plus the phase 366 handoff line with one)', async () => {
     expect((await hook(await makeRepo(false))).stdout).toBe(BEFORE_BANNER);
-    expect((await hook(await makeRepo(true))).stdout).toBe(BEFORE_BANNER);
+    expect((await hook(await makeRepo(true))).stdout).toBe(`${BEFORE_BANNER}${HANDOFF_LINE}`);
   });
 
   it('345-01/AC-7: a lookup failure contributes nothing and never fails the hook', async () => {
