@@ -2,7 +2,7 @@
 
 > Generated from `.cadence/intelligence/recommend.json`.
 
-Generated at: 2026-12-02T17:30:12.968Z
+Generated at: 2026-12-06T19:41:05.112Z
 
 ## Advisory
 
@@ -94,6 +94,34 @@ Generated at: 2026-12-02T17:30:12.968Z
 - next: cadence milestone propose
 
 ### rec-20261121-002 — cadence verify phase prints the full test command on failure, bypassing the program-only rule
+
+- score: 68/100 (raw 22.7)
+- status: candidate · ready: ready-for-cadence-spec · priority: medium · decay: fresh
+- why: lev 5 +5 · conf 0.70 +4.2 · risk 5 -2.5 · status candidate +0 · ready ready-for-cadence-spec +10 · decay fresh +4 · prio medium +2 · friction 0 +0 ⇒ raw 22.7 (score 68)
+- next: cadence milestone propose
+
+### rec-20261203-001 — Checkpoint SessionStart reset drops an owed handoff silently: announce armed -> idle on compact/clear/startup
+
+- score: 68/100 (raw 22.7)
+- status: candidate · ready: ready-for-cadence-spec · priority: medium · decay: fresh
+- why: lev 5 +5 · conf 0.70 +4.2 · risk 5 -2.5 · status candidate +0 · ready ready-for-cadence-spec +10 · decay fresh +4 · prio medium +2 · friction 0 +0 ⇒ raw 22.7 (score 68)
+- next: cadence milestone propose
+
+### rec-20261203-002 — Enforce the settle-location rule: warn when a gate-touching DRAFT declares a tier below complex, or settles without a real reviewer
+
+- score: 68/100 (raw 22.7)
+- status: candidate · ready: ready-for-cadence-spec · priority: medium · decay: fresh
+- why: lev 5 +5 · conf 0.70 +4.2 · risk 5 -2.5 · status candidate +0 · ready ready-for-cadence-spec +10 · decay fresh +4 · prio medium +2 · friction 0 +0 ⇒ raw 22.7 (score 68)
+- next: cadence milestone propose
+
+### rec-20261203-006 — boundary-scan merge-base uses the ambiguous name origin/<ref>; a local branch of that name shadows the remote ref
+
+- score: 68/100 (raw 22.7)
+- status: candidate · ready: ready-for-cadence-spec · priority: medium · decay: fresh
+- why: lev 5 +5 · conf 0.70 +4.2 · risk 5 -2.5 · status candidate +0 · ready ready-for-cadence-spec +10 · decay fresh +4 · prio medium +2 · friction 0 +0 ⇒ raw 22.7 (score 68)
+- next: cadence milestone propose
+
+### rec-20261203-007 — boundary-scan reads git's quoted paths literally: non-ASCII filenames never match the DRAFT and are recorded escaped
 
 - score: 68/100 (raw 22.7)
 - status: candidate · ready: ready-for-cadence-spec · priority: medium · decay: fresh
@@ -231,6 +259,20 @@ Generated at: 2026-12-02T17:30:12.968Z
 - next: cadence milestone propose
 
 ### rec-20261201-004 — docs/agents/domain.md tells agents to read docs/adr/, which does not exist in this repo
+
+- score: 65/100 (raw 20.7)
+- status: candidate · ready: ready-for-cadence-spec · priority: low · decay: fresh
+- why: lev 5 +5 · conf 0.70 +4.2 · risk 5 -2.5 · status candidate +0 · ready ready-for-cadence-spec +10 · decay fresh +4 · prio low +0 · friction 0 +0 ⇒ raw 20.7 (score 65)
+- next: cadence milestone propose
+
+### rec-20261203-009 — Test gaps from the 1.77.0 review: no end-to-end gateBypasses assertion for boundary-scan; template AC test checks the renderer, not draft new
+
+- score: 65/100 (raw 20.7)
+- status: candidate · ready: ready-for-cadence-spec · priority: low · decay: fresh
+- why: lev 5 +5 · conf 0.70 +4.2 · risk 5 -2.5 · status candidate +0 · ready ready-for-cadence-spec +10 · decay fresh +4 · prio low +0 · friction 0 +0 ⇒ raw 20.7 (score 65)
+- next: cadence milestone propose
+
+### rec-20261203-010 — draft check with only warnings exits 1 on a malformed config; commands.md overstates 'modifies no files' and the anomaly-line wording
 
 - score: 65/100 (raw 20.7)
 - status: candidate · ready: ready-for-cadence-spec · priority: low · decay: fresh
@@ -490,6 +532,13 @@ Generated at: 2026-12-02T17:30:12.968Z
 - why: lev 5 +5 · conf 0.70 +4.2 · risk 5 -2.5 · status candidate +0 · ready needs-decision +2 · decay fresh +4 · prio low +0 · friction 0 +0 ⇒ raw 12.7 (score 53)
 - next: cadence milestone propose
 
+### rec-20261203-008 — A refused settle's SUMMARY omits bypasses that already happened (boundary-scan and others)
+
+- score: 53/100 (raw 12.7)
+- status: candidate · ready: needs-decision · priority: low · decay: fresh
+- why: lev 5 +5 · conf 0.70 +4.2 · risk 5 -2.5 · status candidate +0 · ready needs-decision +2 · decay fresh +4 · prio low +0 · friction 0 +0 ⇒ raw 12.7 (score 53)
+- next: cadence milestone propose
+
 ### rec-20261004-005 — A checkout left in DRAFT/BUILD after its slice settled elsewhere is told to settle an already-settled slice
 
 - score: 52/100 (raw 11.9)
@@ -724,4 +773,4 @@ None.
 
 ## Totals
 
-- total 118 · ranked 92 · parked 26 · needs-attention 0 · excluded 0
+- total 125 · ranked 99 · parked 26 · needs-attention 0 · excluded 0

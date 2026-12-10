@@ -3172,12 +3172,15 @@
       "suggestedBackendAction": "cadence milestone propose",
       "evidenceIds": [
         "ev-20261101-002",
-        "ev-20261101-004"
+        "ev-20261101-004",
+        "ev-20261210-001"
       ],
       "assumptionIds": [],
-      "decisionIds": [],
+      "decisionIds": [
+        "dec-20261210-001"
+      ],
       "createdAt": "2026-11-01T01:31:35.895Z",
-      "updatedAt": "2026-11-01T01:31:42.190Z"
+      "updatedAt": "2026-12-10T00:13:37.036Z"
     },
     {
       "id": "rec-20261102-001",
@@ -13640,11 +13643,11 @@
         "dec-20261206-001"
       ],
       "convertedToPhaseId": "365-skill-stamp-cap-open-slice",
-      "createdAt": "2026-12-03T18:34:46.509Z",
-      "updatedAt": "2026-12-06T18:52:55.360Z",
       "shippedRef": "#641",
       "archivedAt": "2026-12-06T18:52:55.360Z",
-      "archiveReason": "shipped"
+      "archiveReason": "shipped",
+      "createdAt": "2026-12-03T18:34:46.509Z",
+      "updatedAt": "2026-12-06T18:52:55.360Z"
     }
   ]
 }

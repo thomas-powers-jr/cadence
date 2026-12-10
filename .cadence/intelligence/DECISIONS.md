@@ -1554,6 +1554,13 @@ Phase 364 was built inline in a cloud session without the phase-build skill, so 
 
 Operator approved --allow-skill-audit-miss on 2026-12-06 via an explicit question. Phase 365 T1 and T2 were built in a cloud session where host hooks do not fire, so no phase-build invocation could be recorded for the slice. The settle runs on the PC with Codex: the dry run showed deep-verify 9/9 ACs pass and code-review with zero findings, both on provider host-cli.
 
+### dec-20261210-001 — D-CG: keep the non-blocking PreCompact record as shipped; the auto-compaction guard stays open
+
+- recommendation: rec-20261101-002
+- decided: 2026-12-10T00:13:46.063Z
+
+Checkpoint closing handoff section 3.2 asked to decide the guard from the live auto-compaction capture: reject it if the Stop gate reliably fires before auto-compaction, promote it if compaction wins. The capture (ev-20261210-001) shows compaction can win: auto-compaction lands mid-turn and the Stop hook runs only after it, and a compaction while armed walks the machine to idle with no handoff and no later reminder. So the guard is not rejected. It is not promoted either, because two facts are missing or cut against a blocking design: whether a JSON decision block on PreCompact holds was never tested, and an auto PreCompact fired twice with no compaction following, which a block would have stopped for nothing. Decision: phase 345's record (never blocks, trigger kept, pointer injected after compaction) stays the shipped behaviour for both triggers; rec-20261101-002 stays candidate / needs-evidence, its one missing item being a live test of a JSON block on an auto PreCompact. Separate, cheaper mitigations worth weighing before any guard: a threshold margin check (the live test showed the post-compaction floor is about the session baseline plus the summary, about 9% of a 1M window), and a reminder after a compaction that interrupted an armed gate.
+
 ## Superseded
 
 ### dec-20260730-002 — Finding identity uses an anchor-derived content hash; no fingerprint primitive is extracted from Deja
