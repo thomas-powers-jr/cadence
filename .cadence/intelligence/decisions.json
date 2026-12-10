@@ -2116,6 +2116,23 @@
       "status": "active",
       "decidedAt": "2026-12-10T02:26:44.968Z",
       "supersedes": []
+    },
+    {
+      "id": "dec-20261210-003",
+      "recommendationId": "rec-20261210-004",
+      "title": "D-CI: publish the checkpoint package as a sixth package, opt-in install, doctor reports its hooks; no default-on yet",
+      "rationale": "Checkpoint closing handoff section 3.4 (operator recommendation, 2026-11-21). Options were: publish packages/checkpoint as a sixth package with an opt-in install, or fold the install into doctor --fix --wire-host behind a flag. Decision: publish it, keep the install opt-in ('checkpoint hooks-install' / 'statusline-install'), and have doctor report whether the checkpoint hooks and statusline sensor are present. No default-on install until it has run on the operator's own sessions for a few weeks. Core must still never import the package (the host-in-core rule). Still open before the publish phase: a public package name (the package has only a working name). Tracked by rec-20261210-004, which also lists the live-capture gaps to weigh first (rec-20261210-002, rec-20261210-003, rec-20261203-001).",
+      "status": "active",
+      "decidedAt": "2026-12-10T02:44:36.397Z",
+      "supersedes": []
+    },
+    {
+      "id": "dec-20261210-004",
+      "title": "D-CJ: checkpoint design Phase 6 (tmux reset, headless outer loop) is out of scope for the checkpoint package",
+      "rationale": "Checkpoint closing handoff section 3.5 (operator recommendation, 2026-11-21). The parent design (docs/handoffs/HANDOFF-checkpoint-handoff-before-reset.md) planned Phase 6 as an opt-in last mile: a tmux idle_prompt reset for interactive use, and a headless outer loop (Agent SDK or claude -p) that ends a session on settle and starts a fresh one seeded with resume output. Decision: record it as out of scope for this package, not deferred. Ground (operator's, not re-verified in this repo): Studio's orchestrator already starts every phase clean from disk, which is the headless loop the design described. The checkpoint package stays the Stop gate, SessionStart reset and statusline sensor.",
+      "status": "active",
+      "decidedAt": "2026-12-10T02:44:37.154Z",
+      "supersedes": []
     }
   ]
 }

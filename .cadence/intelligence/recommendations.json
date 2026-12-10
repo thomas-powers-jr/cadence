@@ -3765,6 +3765,37 @@
       "decisionIds": [],
       "createdAt": "2026-12-10T02:26:54.251Z",
       "updatedAt": "2026-12-10T02:26:54.251Z"
+    },
+    {
+      "id": "rec-20261210-004",
+      "title": "Ship the checkpoint package: publish it as a sixth package with opt-in hook install, and have doctor report whether its hooks are present",
+      "summary": "Today the only install of the checkpoint (handoff-before-reset) hooks is a manual 'checkpoint hooks-install' / 'statusline-install' from the private 0.0.0 package packages/checkpoint. Per D-CI: publish it as a sixth npm package in the lockstep release, keep the install opt-in (no default-on), and add a doctor check that reports whether the checkpoint Stop and SessionStart hooks and the statusline sensor are installed. Core must still never import it. Open items for the phase: the package has only a working name (package.json description says it is not yet publicly named), so a public name is needed; release workflow and docs/release.md cover five packages; README/docs need an install page. Known gaps from the 2026-12-10 live capture to weigh before or alongside publishing: rec-20261210-002 (no handoff pointer at session start), rec-20261210-003 (unchanged invalid doc never reaches the ceiling), rec-20261203-001 (armed -> idle reset is silent), and the unverified used_percentage unit question in ev on PR #647.",
+      "source": "manual",
+      "status": "candidate",
+      "readiness": "needs-decision",
+      "priority": "medium",
+      "leverageScore": 5,
+      "riskScore": 5,
+      "confidence": 0.4,
+      "decayState": "fresh",
+      "affectedAreas": [
+        "checkpoint",
+        "release",
+        "doctor"
+      ],
+      "affectedFiles": [
+        "packages/checkpoint/package.json",
+        ".github/workflows/release.yml",
+        "docs/release.md"
+      ],
+      "suggestedBackendAction": "cadence milestone propose",
+      "evidenceIds": [],
+      "assumptionIds": [],
+      "decisionIds": [
+        "dec-20261210-003"
+      ],
+      "createdAt": "2026-12-10T02:44:26.774Z",
+      "updatedAt": "2026-12-10T02:44:26.774Z"
     }
   ],
   "archived": [

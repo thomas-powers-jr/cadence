@@ -158,12 +158,28 @@ At minimum, one fixture per failure class:
 
 ## Roadmap (not authorised)
 
+> **As built / as decided (2026-12-10).** This roadmap is kept as written; each note below records what shipped or was decided. The closing decisions came from section 3 of [`HANDOFF-347-344-checkpoint-closing.md`](HANDOFF-347-344-checkpoint-closing.md), after a live capture on the operator PC (Claude Code 2.1.337).
+
 - **Phase 2: Sensor and state store.** Statusline wrapper, atomic state file, transition table with illegal-transition rejection.
+  - *As built (CADENCE phase 331, #571):* the `checkpoint statusline` wrapper records a reading to `.cadence/checkpoint/reading.json`. A state store at `.cadence/checkpoint/state.json` enforces the transition table. The threshold is a percentage with an absolute-token fallback (D-BJ). See [`REPORT-checkpoint-phase-2.md`](../checkpoint/REPORT-checkpoint-phase-2.md). The sensor was observed live on 2026-12-09.
 - **Phase 3: Stop trigger and gate.** Arm, mtime freshness, validator invocation, re-block ceiling, bypass recording.
+  - *As built (CADENCE phase 336, #581):* the Stop gate, the single-winner `SessionStart` reset (startup, clear, compact → `idle`) and `checkpoint hooks-install`. A force-release leaves a sticky `lastForcedAt` that settle reports (D-CE). See [`REPORT-checkpoint-phase-3.md`](../checkpoint/REPORT-checkpoint-phase-3.md). Observed live on 2026-12-10:
+    - arm, block and settle on a valid doc;
+    - the ceiling release when the session keeps editing an invalid doc.
+  - *Gap filed:* an unchanged invalid doc never reaches the ceiling, so no force-release is recorded (`rec-20261210-003`).
 - **Phase 4: PreCompact guard.** Block manual compaction unless settled; auto fails open with a warning.
+  - *As decided (D-CG, `dec-20261210-001`):* no guard ships. CADENCE phase 345 (#598) shipped a record instead. Core's PreCompact hook writes a machine-facts record that never blocks, and `SessionStart` points at it. Both triggers were observed live (gap M10 closed).
+  - The guard (`rec-20261101-002`) stays open. Auto-compaction lands mid-turn, before Stop. A JSON block on PreCompact was never tested. An auto PreCompact fired twice with no compaction following it.
 - **Phase 5: Rehydrate.** `SessionStart clear|compact`, resume-core injection within budget, factual phrasing, one-shot `UserPromptSubmit` reinject, single-winner `settled → reset`.
+  - *As decided (D-CH, `dec-20261210-002`):* the single-winner reset shipped in phase 336. Rehydration is not covered by core. Core's `SessionStart` hook prints the loop banner only and never names the freshest SESSION handoff. After `/clear`, a session that had just written one did not learn of it.
+  - A small phase replaces the full design (`rec-20261210-002`): a one-line pointer to the freshest SESSION handoff on startup, clear and compact. No body reinject and no `UserPromptSubmit` reinject.
 - **Phase 6: Last mile (opt-in).** tmux `idle_prompt` reset for interactive use, and a headless outer loop (Agent SDK or `claude -p`) that ends a session on settle and starts a fresh one seeded with resume output.
+  - *As decided (D-CJ, `dec-20261210-004`):* out of scope for this package, not deferred. On the operator's ground, Studio's orchestrator already starts every phase clean from disk.
 - **Deferred config:** a `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` backstop, pending M10.
+  - *As observed (2026-12-09):* M10 is closed. The variable lowers the auto-compaction point in interactive sessions: 12 compacted at about 126k tokens of a 1M window. No backstop is built.
+- **Ship path (not in the original roadmap).**
+  - *As decided (D-CI, `dec-20261210-003`):* publish the package as a sixth package with an opt-in install, and have `doctor` report whether its hooks are present. There is no default-on install yet, and core never imports it.
+  - Tracked by `rec-20261210-004`. A public name is still open.
 
 ---
 

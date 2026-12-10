@@ -2088,3 +2088,19 @@ Checkpoint design Phase 5 (rehydrate). packages/checkpoint/src/session-start.ts 
 - next: cadence milestone propose
 
 In decideArmed (packages/checkpoint/src/stop-gate.ts), a block for an invalid doc runs armed -> written -> armed, and that transition resets machine.since to now. loadHandoffDoc / newestHandoffAfter only consider SESSION docs whose mtime is strictly after since, so on the next stop the same unchanged invalid doc is invisible: the gate takes the instructed / no-doc branch and returns nothing. The chain never reaches the ceiling, no 'released this stop at the block ceiling' systemMessage is shown, and forced / forcedAt / lastForcedAt are never written, so settle's checkpoint-force-released anomaly (dec-20261022-002) cannot fire. The session simply ends with an invalid handoff and the machine left armed, which the next SessionStart walks to idle. The ceiling release only happens when the session keeps modifying the doc. Fix shape: keep the candidate doc visible across the written -> armed re-entry (e.g. compare against the arming time of the chain, or remember the diagnosed doc's path and mtime), so an unchanged invalid doc still counts toward the ceiling; add a unit test for 'unchanged invalid doc, three stops'.
+
+## rec-20261210-004 — Ship the checkpoint package: publish it as a sixth package with opt-in hook install, and have doctor report whether its hooks are present
+
+- status: candidate
+- ready: needs-decision
+- priority: medium
+- leverage: 5/10
+- risk: 5/10
+- confidence: 40%
+- decay: fresh
+- areas: checkpoint, release, doctor
+- files: packages/checkpoint/package.json, .github/workflows/release.yml, docs/release.md
+- decisions: dec-20261210-003 (active)
+- next: cadence milestone propose
+
+Today the only install of the checkpoint (handoff-before-reset) hooks is a manual 'checkpoint hooks-install' / 'statusline-install' from the private 0.0.0 package packages/checkpoint. Per D-CI: publish it as a sixth npm package in the lockstep release, keep the install opt-in (no default-on), and add a doctor check that reports whether the checkpoint Stop and SessionStart hooks and the statusline sensor are installed. Core must still never import it. Open items for the phase: the package has only a working name (package.json description says it is not yet publicly named), so a public name is needed; release workflow and docs/release.md cover five packages; README/docs need an install page. Known gaps from the 2026-12-10 live capture to weigh before or alongside publishing: rec-20261210-002 (no handoff pointer at session start), rec-20261210-003 (unchanged invalid doc never reaches the ceiling), rec-20261203-001 (armed -> idle reset is silent), and the unverified used_percentage unit question in ev on PR #647.
