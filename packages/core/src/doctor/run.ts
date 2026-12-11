@@ -68,6 +68,7 @@ import {
   hasManagedCadence,
   hasStaleScopeManagedHook,
   findMissingManagedHooks,
+  findBackslashManagedCommand,
   CODEX_EXPECTED_HOOKS,
 } from './host-hooks.js';
 import { readHostHooksInstallState, type HostHooksInstallState } from './host-hooks-state.js';
@@ -440,6 +441,16 @@ async function checkHostHooks(root: string): Promise<DoctorCheck> {
       );
     }
     case 'complete':
+      // Phase 367 (rec-20261210-001): no fix id — the npx reinstall would
+      // replace a deliberate local install.
+      if (state.backslashCommand !== undefined) {
+        return fail(
+          'host-hooks',
+          'warning',
+          `A CADENCE-managed hook command in settings.json contains a backslash path, which Git Bash cannot run: ${state.backslashCommand}`,
+          'Re-run the install that wrote it to rewrite the paths with forward slashes, e.g. `node packages/host-claude-code/dist/cli.js install --local` in a monorepo checkout.',
+        );
+      }
       return pass(
         'host-hooks',
         'CADENCE-managed hook entries are present in settings.json.',
@@ -582,6 +593,16 @@ async function checkCodexHooks(root: string): Promise<DoctorCheck> {
       );
     }
     if (hasManagedCadence(parsed)) {
+      // Phase 367 (rec-20261210-001): no fix id, as for host-hooks.
+      const backslashCommand = findBackslashManagedCommand(parsed);
+      if (backslashCommand !== null) {
+        return fail(
+          'codex-hooks',
+          'warning',
+          `A CADENCE-managed hook command in .codex/hooks.json contains a backslash path, the pre-phase-367 \`install --local\` form (cmd.exe still runs it, but any other shell strips the backslashes): ${backslashCommand}`,
+          'Re-run the install that wrote it to rewrite the paths in the current forward-slash form, e.g. `node packages/host-codex/dist/cli.js install --local` in a monorepo checkout.',
+        );
+      }
       return pass('codex-hooks', 'CADENCE-managed Codex hook entries are present.');
     }
     if (hasStaleScopeManagedHook(parsed)) {

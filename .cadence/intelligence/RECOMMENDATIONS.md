@@ -2040,22 +2040,6 @@ Codex findings 352-3 and 350-2, confirmed. (352-3) The boundary-scan bypass reco
 
 Codex findings 350-1, 350-3 and 350-4, confirmed. (1) draft-check.ts loads config only when a warn-severity issue exists; a malformed .cadence/config.json then throws into the catch and exits 1, while a clean DRAFT exits 0, against the documented warning-only exit 0. Degrade to printing the warning without anomaly emission when config cannot load (best-effort, with a notice). (3) commands.md:361 says draft check 'does not modify any files', but with notify.transport file and anomaly-notify in the cell a coherence-warn is appended to the anomaly log. (4) commands.md:389 says approve 'shows' the anomaly line whenever anomaly-notify is in the cell; delivery depends on notify.transport (none emits nothing, file writes the log).
 
-## rec-20261210-001 — host install --local writes unquoted backslash paths on Windows; Git Bash strips them and every Cadence hook fails
-
-- status: candidate
-- ready: ready-for-cadence-spec
-- priority: medium
-- leverage: 5/10
-- risk: 5/10
-- confidence: 70%
-- decay: fresh
-- areas: host-adapters, install, windows
-- files: packages/host-toolkit/src/locate-self.ts, packages/host-claude-code/src/install.ts, packages/host-codex/src/install-commands.ts
-- evidence: Live repro 2026-12-10: generated SessionStart hook run through Git Bash -> MODULE_NOT_FOUND for C:\...\cp-live\Userssoftwprojectscadencepackageshost-claude-codedistcli.js; same command with forward slashes -> 'CADENCE session resumed.' in both bash and PowerShell.
-- next: cadence milestone propose
-
-On win32, cadence-host-claude-code install --local writes hook commands of the form: node C:\Users\...\host-claude-code\dist\cli.js hook --cadence "node C:\Users\...\core\dist\cli\index.js". resolveAdapterLocalPaths (packages/host-toolkit/src/locate-self.ts) builds the paths with path.resolve, which yields backslashes on win32, and installHooks (packages/host-claude-code/src/install.ts:47-51) pastes them in unquoted. Claude Code runs hook commands through Git Bash on Windows when it is installed, and bash treats each backslash as an escape, so node receives C:Userssoftwprojects... and fails with MODULE_NOT_FOUND: every Cadence hook in that project dies, and Claude Code shows a hook error rather than a Cadence notice. The same unquoted interpolation also breaks on any path containing a space, on every OS. Reproduced 2026-12-10 on the operator PC (scratch project, Claude Code 2.1.337): the generated SessionStart command failed under bash and ran correctly once the separators were changed to forward slashes, which both Git Bash and PowerShell accept. This repo's own .claude/settings.json is not affected (it uses relative paths). Likely fix: emit forward slashes (or single-quote each path, as checkpoint's wrapperPrefixFor already does for its own hooks) in the --local command; check host-codex's install path, which interpolates local.coreCli the same way; add a win32-shaped unit test of the generated command string.
-
 ## rec-20261210-003 — Checkpoint Stop gate never reaches its ceiling when the invalid handoff doc is left unchanged: the stop passes silently and no force-release is recorded
 
 - status: candidate

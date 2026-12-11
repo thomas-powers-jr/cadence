@@ -158,7 +158,8 @@ describe.runIf(process.platform === 'win32')('PowerShell hook transport (phase 3
       // The command embeds no repo path, so reusing it in fresh per-case
       // repos is exactly what Claude Code would run in those repos.
       expect(capturedCommand.toLowerCase()).not.toContain(installRepo.root.toLowerCase());
-      expect(capturedCommand).toMatch(/host-claude-code[\\/]dist[\\/]cli\.js hook /);
+      // Phase 367: forward slashes, single-quoted, core passed as --core-cli.
+      expect(capturedCommand).toMatch(/host-claude-code\/dist\/cli\.js' hook --core-cli '/);
     });
 
     afterEach(async () => {

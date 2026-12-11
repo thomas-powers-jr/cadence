@@ -88,6 +88,33 @@ export function hasManagedCadence(value: unknown): boolean {
   return hasManagedCadenceMarker(value) && !hasStaleScopeManagedHook(value);
 }
 
+/**
+ * Phase 367 (rec-20261210-001): the first CADENCE-managed hook command in a
+ * parsed `.claude/settings.json` or `.codex/hooks.json` that contains a
+ * backslash, else null. Pre-367 `install --local` wrote win32 paths with
+ * backslashes, unquoted, which Git Bash strips (`node` then gets `C:Users…`).
+ * The installers no longer write one, so any backslash in a managed command is
+ * that old form. Non-managed entries are never inspected. Never throws.
+ */
+export function findBackslashManagedCommand(value: unknown): string | null {
+  if (value === null || typeof value !== 'object') return null;
+  const hooks = (value as { hooks?: unknown }).hooks;
+  if (hooks === null || typeof hooks !== 'object' || Array.isArray(hooks)) return null;
+  for (const entries of Object.values(hooks as Record<string, unknown>)) {
+    if (!Array.isArray(entries)) continue;
+    for (const entry of entries) {
+      if (entry === null || typeof entry !== 'object') continue;
+      const e = entry as { _managedBy?: unknown; hooks?: unknown };
+      if (e._managedBy !== 'cadence' || !Array.isArray(e.hooks)) continue;
+      for (const h of e.hooks) {
+        const command = (h as { command?: unknown } | null)?.command;
+        if (typeof command === 'string' && command.includes('\\')) return command;
+      }
+    }
+  }
+  return null;
+}
+
 /** One managed hook entry the Claude Code installer writes: which lifecycle
  *  event, and which tool-matcher (`null` for a plain, unmatched entry). */
 export interface ExpectedManagedHook {

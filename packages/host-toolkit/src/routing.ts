@@ -263,6 +263,37 @@ export function planCoreSpawn(
 }
 
 /**
+ * Pure (phase 367): plan the core spawn for `--core-cli <path>`. Node runs the
+ * core script directly, the path as one argument, with no shell on any
+ * platform, so a path containing a space (or a shell metacharacter) reaches
+ * node intact.
+ */
+export function planCoreCliSpawn(execPath: string, coreCli: string, event: string): CoreSpawnPlan {
+  return { command: execPath, args: [coreCli, 'hook', event], shell: false };
+}
+
+export type ShimCorePlan = { ok: true; plan: CoreSpawnPlan } | { ok: false; message: string };
+
+/**
+ * Pure (phase 367): which core command a hook shim runs. `--core-cli <path>`
+ * wins (node, no shell, via {@link planCoreCliSpawn}); otherwise the
+ * `--cadence` string is split on whitespace and handed to the adapter's own
+ * `legacy` planner, exactly as before. An empty `--cadence` with no
+ * `--core-cli` is `{ ok: false }` with the shims' existing message.
+ */
+export function planShimCoreSpawn(
+  opts: { cadence: string; coreCli?: string | undefined },
+  event: string,
+  execPath: string,
+  legacy: (exe: string, args: string[]) => CoreSpawnPlan,
+): ShimCorePlan {
+  if (opts.coreCli !== undefined) return { ok: true, plan: planCoreCliSpawn(execPath, opts.coreCli, event) };
+  const [exe, ...baseArgs] = opts.cadence.split(/\s+/).filter(Boolean);
+  if (exe === undefined) return { ok: false, message: '--cadence command is empty' };
+  return { ok: true, plan: legacy(exe, [...baseArgs, 'hook', event]) };
+}
+
+/**
  * Pure exit-code policy for a hook shim (phase 345, AC-6). `pre-compact` is
  * record-only and must never block a compaction — including when a newer
  * adapter runs against an older core that rejects the event (exit 2) — so for

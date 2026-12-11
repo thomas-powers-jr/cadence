@@ -11,9 +11,16 @@ interface Result {
   code: number;
 }
 
+// Phase 367: run the command through a shell Claude Code actually uses for
+// hooks — PowerShell on win32 (cmd.exe, which `shell: true` picks there, is
+// not one, and does not honor the single quotes the command now carries),
+// `sh` elsewhere.
 function runShellCommand(cmd: string, cwd: string, stdin: string): Promise<Result> {
   return new Promise((resolve) => {
-    const p = spawn(cmd, { cwd, shell: true });
+    const p =
+      process.platform === 'win32'
+        ? spawn('powershell.exe', ['-NoProfile', '-Command', cmd], { cwd })
+        : spawn('sh', ['-c', cmd], { cwd });
     let stdout = '';
     let stderr = '';
     p.stdout?.on('data', (d) => (stdout += d.toString()));
@@ -38,8 +45,8 @@ describe('install --local round-trip', () => {
     await installHooks(active.root, { local: true });
     const cfg = JSON.parse(await readFile(join(active.root, '.claude/settings.json'), 'utf8'));
     const cmd = cfg.hooks.SessionStart[0].hooks[0].command as string;
-    expect(cmd).toMatch(/host-claude-code[\\/]dist[\\/]cli\.js hook /);
-    expect(cmd).toMatch(/--cadence "node .+core[\\/]dist[\\/]cli[\\/]index\.js"/);
+    // Phase 367: forward slashes, single-quoted, core passed as --core-cli.
+    expect(cmd).toMatch(/^node '[^'\\]+\/host-claude-code\/dist\/cli\.js' hook --core-cli '[^'\\]+\/core\/dist\/cli\/index\.js'$/);
 
     const r = await runShellCommand(
       cmd,

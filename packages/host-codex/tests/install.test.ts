@@ -78,11 +78,12 @@ describe('installHooks (AC-1)', () => {
     const root = await tempDir();
     await installHooks(root, { local: true });
     const cfg = await readHooks(root);
-    // Platform-aware: the local core path is OS-native (POSIX `/` or Windows
-    // `\` + drive letter), so match the `core/dist/cli/index.js` suffix with
-    // either separator rather than assuming a POSIX leading slash.
+    // Phase 367: the core path is passed as --core-cli — unquoted with
+    // forward slashes on win32 (cmd.exe), single-quoted elsewhere.
     expect(cfg.hooks.SessionStart[0].hooks[0].command).toMatch(
-      /--cadence "node .+core[\\/]dist[\\/]cli[\\/]index\.js"/,
+      process.platform === 'win32'
+        ? /--core-cli [^'"\\ ]+\/core\/dist\/cli\/index\.js$/
+        : /--core-cli '[^']+\/core\/dist\/cli\/index\.js'$/,
     );
   });
 
