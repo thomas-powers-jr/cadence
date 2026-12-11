@@ -299,6 +299,15 @@ function anomalyToGateBypass(event: AnomalyEvent): GateBypass | null {
       severity: event.severity,
     };
   }
+  if (event.type === 'checkpoint-reset-while-armed') {
+    // Phase 368: a SessionStart reset out of armed, under the same pseudo-gate.
+    return {
+      gate: 'checkpoint-stop',
+      flag: 'session-reset',
+      reason: event.message,
+      severity: event.severity,
+    };
+  }
   return null;
 }
 
@@ -313,24 +322,68 @@ function anomalyToGateBypass(event: AnomalyEvent): GateBypass | null {
 const ISO_DATETIME_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/;
 
 /**
+ * Phase 368 (Codex review): `Date.parse` rolls an impossible calendar date
+ * over (`2026-02-31` becomes March 3) and accepts hour 24, so the regex and a
+ * finite parse are not enough. The written fields must name a real instant.
+ * The checkpoint store keeps a verbatim copy (`packages/checkpoint/src/state.ts`).
+ */
+function isCalendarTimestamp(value: string): boolean {
+  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})/.exec(value);
+  if (m === null) return false;
+  const [year, month, day, hour, minute, second] = m.slice(1).map(Number) as [
+    number,
+    number,
+    number,
+    number,
+    number,
+    number,
+  ];
+  if (month < 1 || month > 12 || day < 1) return false;
+  // Explicit Gregorian month lengths: Date.UTC maps years 0-99 to 1900-1999.
+  const leap = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+  const monthDays = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1] ?? 0;
+  if (day > monthDays) return false;
+  return hour <= 23 && minute <= 59 && second <= 59;
+}
+
+/**
  * Phase 336 (D-CE, `dec-20261022-002`): best-effort read of the checkpoint
  * store's sticky `lastForcedAt` from `<root>/.cadence/checkpoint/state.json`,
  * by path — core never imports the checkpoint package. Never throws: an
  * absent or unreadable file, invalid JSON, a non-object, or a `lastForcedAt`
  * that is missing, not a string, or not an ISO date-time all yield `null`
  * ("no information"), exactly like every other observation helper here.
+ *
+ * Phase 368: the same rule applies to the store's sticky `lastResetArmedAt`
+ * (stamped when a SessionStart reset walked the checkpoint out of `armed`).
+ * Both stamps come from ONE read and parse of the store.
  */
-async function readCheckpointLastForcedAt(root: string): Promise<string | null> {
+interface CheckpointStamps {
+  lastForcedAt: string | null;
+  lastResetArmedAt: string | null;
+}
+
+function checkpointStamp(record: Record<string, unknown>, key: keyof CheckpointStamps): string | null {
+  const value = record[key];
+  if (typeof value !== 'string' || !ISO_DATETIME_RE.test(value) || !isCalendarTimestamp(value)) return null;
+  if (Number.isNaN(Date.parse(value))) return null;
+  return value;
+}
+
+async function readCheckpointStamps(root: string): Promise<CheckpointStamps> {
   try {
     const raw = await readFile(join(root, '.cadence', 'checkpoint', 'state.json'), 'utf8');
     const parsed: unknown = JSON.parse(raw);
-    if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
-    const value = (parsed as Record<string, unknown>).lastForcedAt;
-    if (typeof value !== 'string' || !ISO_DATETIME_RE.test(value)) return null;
-    if (Number.isNaN(Date.parse(value))) return null;
-    return value;
+    if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return { lastForcedAt: null, lastResetArmedAt: null };
+    }
+    const record = parsed as Record<string, unknown>;
+    return {
+      lastForcedAt: checkpointStamp(record, 'lastForcedAt'),
+      lastResetArmedAt: checkpointStamp(record, 'lastResetArmedAt'),
+    };
   } catch {
-    return null;
+    return { lastForcedAt: null, lastResetArmedAt: null };
   }
 }
 
@@ -1492,10 +1545,9 @@ async function runAnomalyAndSkillAuditChecks(
   // Phase 336 (D-CE): the checkpoint force-release fact is gathered here (the
   // impure read) and handed to the pure `collectAnomalies`, so the anomaly
   // reaches `gateBypassesFromAnomalies` like every other bypass-carrying one.
-  const checkpointOutcome = checkpointForceReleaseFact(
-    await readCheckpointLastForcedAt(cwd),
-    state.openDrafts.find((d) => d.id === state.activeDraft)?.since,
-  );
+  const checkpointStamps = await readCheckpointStamps(cwd);
+  const draftOpenedAt = state.openDrafts.find((d) => d.id === state.activeDraft)?.since;
+  const checkpointOutcome = checkpointForceReleaseFact(checkpointStamps.lastForcedAt, draftOpenedAt);
   if (checkpointOutcome.kind === 'uncomparable') {
     io.err(
       `settle: checkpoint force-release record (lastForcedAt ${checkpointOutcome.lastForcedAt}) found but the active draft has no open-time to compare it against; not recorded as a bypass\n`,
@@ -1505,6 +1557,17 @@ async function runAnomalyAndSkillAuditChecks(
     checkpointOutcome.kind === 'forced'
       ? { lastForcedAt: checkpointOutcome.lastForcedAt }
       : undefined;
+  // Phase 368: the same at-or-after rule for a reset while armed. The pure
+  // comparison is shared; only the key and the wording differ.
+  const resetOutcome = checkpointForceReleaseFact(checkpointStamps.lastResetArmedAt, draftOpenedAt);
+  if (resetOutcome.kind === 'uncomparable') {
+    io.err(
+      `settle: checkpoint reset-while-armed record (lastResetArmedAt ${resetOutcome.lastForcedAt}) found but the active draft has no open-time to compare it against; not recorded as a bypass
+`,
+    );
+  }
+  const checkpointResetWhileArmed =
+    resetOutcome.kind === 'forced' ? { lastResetArmedAt: resetOutcome.lastForcedAt } : undefined;
   const anomalies = collectAnomalies({
     draft,
     progress,
@@ -1521,6 +1584,7 @@ async function runAnomalyAndSkillAuditChecks(
     ...(interactiveVerify ? { interactiveVerify } : {}),
     ...(verifierFailure ? { verifierFailure } : {}),
     ...(checkpointForceRelease ? { checkpointForceRelease } : {}),
+    ...(checkpointResetWhileArmed ? { checkpointResetWhileArmed } : {}),
     // Phase 346 (346-01): the build-test-must-pass gate's bypass facts, read
     // off the merged gate flags (no other gate sets `buildTestBypass`).
     ...(buildTestBypass ? { buildTestBypass } : {}),

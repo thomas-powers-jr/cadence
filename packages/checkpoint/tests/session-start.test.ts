@@ -376,9 +376,13 @@ describe('checkpoint session-start: AC-17 reset sources and leftovers', () => {
       const r = runBin([], sessionStartPayload(project, source));
       expect(r.status).toBe(0);
       expect(r.stdout.length).toBe(0);
-      expect(r.stderr).toBe('');
+      // Phase 368: a reset from armed is no longer silent (one notice line) and is
+      // recorded as the sticky lastResetArmedAt.
+      expect(stderrLines(r.stderr)).toHaveLength(1);
+      expect(r.stderr).toContain(`the ${source} session reset the checkpoint while it was armed`);
       const store = storeJson(project);
-      expect(Object.keys(store)).toEqual(['state', 'since', 'lastForcedAt']);
+      expect(Object.keys(store)).toEqual(['state', 'since', 'lastForcedAt', 'lastResetArmedAt']);
+      expect(store['lastResetArmedAt']).toBe(store['since']);
       expect(store['state']).toBe('idle');
       expect(store['instructed']).toBeUndefined();
       expect(store['blocks']).toBeUndefined();
@@ -420,10 +424,16 @@ describe('checkpoint session-start: AC-17 reset sources and leftovers', () => {
       });
       const calls: CheckpointState[] = [];
       const r = await runInProcess([], sessionStartPayload(project, 'clear'), { store: recordingStore(calls) });
-      expect(r).toEqual({ code: 0, stderr: '' });
       expect(calls).toEqual([...walk]);
       const store = storeJson(project);
-      expect(Object.keys(store)).toEqual(['state', 'since', 'lastForcedAt']);
+      // Phase 368: only a walk crossing armed -> idle (the written leftover) is a
+      // reset while armed: one notice line and lastResetArmedAt.
+      const crossesArmed = state === 'written';
+      expect(r.code).toBe(0);
+      expect(stderrLines(r.stderr)).toHaveLength(crossesArmed ? 1 : 0);
+      expect(Object.keys(store)).toEqual(
+        crossesArmed ? ['state', 'since', 'lastForcedAt', 'lastResetArmedAt'] : ['state', 'since', 'lastForcedAt'],
+      );
       expect(store['state']).toBe('idle');
       expect(store['lastForcedAt']).toBe(FORCED_AT);
       expect(existsSync(lockOf(project))).toBe(false);
@@ -437,9 +447,9 @@ describe('checkpoint session-start: AC-17 reset sources and leftovers', () => {
       const r = runBin([], sessionStartPayload(project, source));
       expect(r.status).toBe(0);
       expect(r.stdout.length).toBe(0);
-      expect(r.stderr).toBe('');
+      expect(stderrLines(r.stderr)).toHaveLength(1);
       const store = storeJson(project);
-      expect(Object.keys(store)).toEqual(['state', 'since', 'lastForcedAt']);
+      expect(Object.keys(store)).toEqual(['state', 'since', 'lastForcedAt', 'lastResetArmedAt']);
       expect(store['state']).toBe('idle');
       expect(store['since']).not.toBe(OLD_SINCE);
       expect(store['lastForcedAt']).toBe(FORCED_AT);
@@ -474,10 +484,15 @@ describe('checkpoint session-start: AC-17 reset sources and leftovers', () => {
       });
       const calls: CheckpointState[] = [];
       const r = await runInProcess([], sessionStartPayload(project, 'clear'), { store: recordingStore(calls) });
-      expect(r).toEqual({ code: 0, stderr: '' });
       expect(calls).toEqual([...walk]);
       const store = storeJson(project);
-      expect(Object.keys(store)).toEqual(['state', 'since', 'lastForcedAt']);
+      // Phase 368: written walks through armed -> idle, a reset while armed.
+      const crossesArmed = state === 'written';
+      expect(r.code).toBe(0);
+      expect(stderrLines(r.stderr)).toHaveLength(crossesArmed ? 1 : 0);
+      expect(Object.keys(store)).toEqual(
+        crossesArmed ? ['state', 'since', 'lastForcedAt', 'lastResetArmedAt'] : ['state', 'since', 'lastForcedAt'],
+      );
       expect(store['state']).toBe('idle');
       expect(store['lastForcedAt']).toBe(FORCED_AT);
       expect(existsSync(lockOf(project))).toBe(false);

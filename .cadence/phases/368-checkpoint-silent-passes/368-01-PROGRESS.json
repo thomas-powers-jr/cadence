@@ -1,0 +1,61 @@
+{
+  "draftId": "368-01",
+  "tasks": {
+    "T1": {
+      "status": "DONE",
+      "notes": "",
+      "touchedFiles": [
+        "docs/concepts.md",
+        "packages/checkpoint/src/session-start.ts",
+        "packages/checkpoint/src/state.ts",
+        "packages/checkpoint/src/stop-gate.ts",
+        "packages/checkpoint/tests/session-start.test.ts",
+        "packages/checkpoint/tests/state-store.test.ts",
+        "packages/checkpoint/tests/stop-gate-cli.test.ts",
+        "packages/core/src/index.ts",
+        "packages/core/src/notify/collect.ts",
+        "packages/core/src/services/settle.ts",
+        "packages/core/tests/notify/collect.test.ts",
+        "packages/types/src/anomaly.ts",
+        "packages/types/tests/anomaly-boundary-scan-bypassed.test.ts",
+        "packages/types/tests/anomaly.test.ts",
+        ".changeset/368-checkpoint-silent-passes.md",
+        "docs/handoffs/HANDOFF-367-369-release-checkpoint-ship.md",
+        "packages/checkpoint/tests/session-start-owed.test.ts",
+        "packages/checkpoint/tests/stop-gate-ceiling.test.ts",
+        "packages/core/tests/docs/checkpoint-reset-bypass.test.ts",
+        "packages/core/tests/services/settle-checkpoint-reset.test.ts"
+      ],
+      "updatedAt": "2026-12-11T03:34:49.186Z",
+      "hooksObserved": true
+    },
+    "T2": {
+      "status": "DONE",
+      "notes": "",
+      "touchedFiles": [],
+      "updatedAt": "2026-12-11T03:34:50.139Z",
+      "hooksObserved": true
+    },
+    "T3": {
+      "status": "DONE",
+      "notes": "",
+      "touchedFiles": [],
+      "updatedAt": "2026-12-11T03:34:51.083Z",
+      "hooksObserved": true
+    },
+    "T4": {
+      "status": "DONE",
+      "notes": "",
+      "touchedFiles": [],
+      "updatedAt": "2026-12-11T03:34:52.023Z",
+      "hooksObserved": true
+    },
+    "T5": {
+      "status": "DONE",
+      "notes": "",
+      "touchedFiles": [],
+      "updatedAt": "2026-12-11T03:34:52.984Z",
+      "hooksObserved": true
+    }
+  }
+}

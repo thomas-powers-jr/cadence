@@ -5207,6 +5207,44 @@ doctor). Operator decision: shape C, a `--core-cli <path>` shim flag.
   flagged `host-codex/tests/local-roundtrip.test.ts`).
 - Not done: an interactive Codex session running the installed hook.
 
+### Phase 368 — checkpoint silent passes (rec-20261210-003, rec-20261203-001)
+
+**Objective.** Two ways the checkpoint Stop gate let a session go without a
+validated handoff and said nothing: an invalid doc left unchanged after a
+block passed silently forever (the validator round trip moved `since` past the
+doc), and a session reset (`startup`, `clear`, `compact`) while armed dropped
+the owed handoff without a trace. Tier `complex` (it changes what a gate does;
+dec-20261203-001). Operator decisions: report a reset like a force-release;
+a fresh turn with the unchanged invalid doc stays silent (CMD-D).
+
+**As built.**
+- T1: the store keeps `armedAt` (set on `idle -> armed`, carried across
+  `armed <-> written`, dropped on settle) and a sticky `lastResetArmedAt`
+  (stamped on the guarded `armed -> idle` edge); a malformed sticky key makes
+  both writers refuse, like `lastForcedAt`.
+- T2: the Stop gate looks for the newest doc after `armedAt ?? since` and
+  passes `handoffDocIsNew`. A doc that is not new counts as no doc on a fresh
+  turn and is re-checked while `stop_hook_active`, so the ceiling of 3 and its
+  force-release are reached. A pre-368 store keeps the old cutoff.
+- T3: a SessionStart walk that crosses `armed -> idle` prints one stderr line
+  (source, arming time, and the newest pre-compaction record when written
+  after the arming); core exports `findNewestPrecompactRecord` for it.
+- T4: settle reads both stamps in one parse; a `lastResetArmedAt` at or after
+  the draft opened records `{ gate: 'checkpoint-stop', flag: 'session-reset',
+  severity: 'error' }` and a `checkpoint-reset-while-armed` anomaly.
+- T5: `docs/concepts.md`, a doc test, a minor changeset for core and types,
+  and evidence on rec-20261203-002 that its paths should include
+  `packages/checkpoint/src/`.
+- Built inline. Files changed outside the first `files:` lists: the phase-352
+  test that pinned `boundary-scan-bypassed` as the enum's last member (the
+  DRAFT was amended in BUILD and re-approved).
+- Codex review 1 (before settle): one medium — `Date.parse` rolls an
+  impossible date over (`2026-02-31` becomes March 3; hour 24 is accepted), so
+  a malformed stamp could count as a reset during the draft. Both validators
+  (settle and the store's copy) now require a real calendar instant; this also
+  covers phase 336's `lastForcedAt`. Codex review 2: no high/medium; its low
+  (years 0-99 through `Date.UTC`) fixed. Both saved beside the DRAFT.
+
 ### Phase 237 — Invariant promotion from recurring findings *(sketch — contingent)*
 
 **Gate to entry.** Phase 236 settled and has produced enough routed findings for

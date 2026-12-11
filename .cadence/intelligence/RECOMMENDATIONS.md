@@ -1927,22 +1927,6 @@ cadence explain tiers says the coherence check verifies the declared tier agains
 
 docs/agents/domain.md (lines 9, 20, 31) describes a docs/adr/ layout; this repo keeps its decisions in DESIGN.md and the .cadence decision ledger. Phase 361 fixed AGENTS.md's pointer but left this generic guide out of scope.
 
-## rec-20261203-001 — Checkpoint SessionStart reset drops an owed handoff silently: announce armed -> idle on compact/clear/startup
-
-- status: candidate
-- ready: ready-for-cadence-spec
-- priority: medium
-- leverage: 5/10
-- risk: 5/10
-- confidence: 70%
-- decay: fresh
-- areas: checkpoint, hooks
-- files: packages/checkpoint/src/session-start.ts, packages/checkpoint/src/state.ts
-- evidence: Autocompact assessment 2026-12-03: walkToIdle and transitionStore only write stderr on refusal; the armed -> idle sessionReset edge succeeds silently
-- next: cadence milestone propose
-
-When SessionStart fires with source compact, clear or startup, checkpoint's session-start walks the gate back to idle (packages/checkpoint/src/session-start.ts walkToIdle). From armed (the Stop gate demanded a handoff that was never written) it takes the guarded armed -> idle edge with ctx.sessionReset, and nothing is printed: transitionStore (packages/checkpoint/src/state.ts) writes stderr only on a refusal, and walkToIdle adds no notice of its own. So when auto-compaction wins the race against the Stop gate (which only acts at a Stop, i.e. at turn end), the owed handoff vanishes without a trace, against the house Quiet Fallback rule. Ask: when the walk starts from armed, print one stderr line naming the source and that a handoff was owed and not written (pointing at the newest .cadence/local/precompact record when one exists, since core's PreCompact handler writes it just before), and record it in the machine store extras so a later read can tell a reset-from-armed from a clean one. Never block, never write stdout (cadence's own SessionStart owns the context injection). Related: rec-20261101-002 (blocking auto PreCompact, needs-evidence; gap M10).
-
 ## rec-20261203-002 — Enforce the settle-location rule: warn when a gate-touching DRAFT declares a tier below complex, or settles without a real reviewer
 
 - status: candidate
@@ -1956,6 +1940,7 @@ When SessionStart fires with source compact, clear or startup, checkpoint's sess
 - files: packages/core/src/coherence/check.ts, packages/core/src/services/settle.ts
 - decisions: dec-20261203-001 (active)
 - evidence: 2 Dec 2026 state assessment: 349-362 settled mixed with ai-verified 0; 350/351/352/362 changed gates
+- evidence: Phase 368 (368-01) changed what the checkpoint Stop gate does (packages/checkpoint/src/stop-gate.ts, session-start.ts, state.ts) and settled at tier complex by hand, because the Cloud Settle rule's path list (gates/, checks/, verify/, services/settle*.ts) does not name packages/checkpoint/src/. The warning this rec proposes should include packages/checkpoint/src/ in its default paths.
 - next: cadence milestone propose
 
 dec (2026-12-03) makes it a rule that a phase whose DRAFT files: touch packages/core/src/gates/, checks/, verify/ or settle (services/settle*.ts) declares tier complex (standard profile then adds code-review and deep-verify) and settles on the PC with Codex (host-cli). It is operator-review only today, which is how phases 349-362 shipped with no recorded review. Ask: cadence draft check emits a warning (like UNBOUNDED_AC_THEN, never a block) when such a DRAFT declares quick-fix or standard; and settle prints a loud notice, recorded in the SUMMARY, when such a phase settles with code-review or deep-verify skipped or served by mock. The path list should be config, defaulting to those four.
@@ -2039,22 +2024,6 @@ Codex findings 352-3 and 350-2, confirmed. (352-3) The boundary-scan bypass reco
 - next: cadence milestone propose
 
 Codex findings 350-1, 350-3 and 350-4, confirmed. (1) draft-check.ts loads config only when a warn-severity issue exists; a malformed .cadence/config.json then throws into the catch and exits 1, while a clean DRAFT exits 0, against the documented warning-only exit 0. Degrade to printing the warning without anomaly emission when config cannot load (best-effort, with a notice). (3) commands.md:361 says draft check 'does not modify any files', but with notify.transport file and anomaly-notify in the cell a coherence-warn is appended to the anomaly log. (4) commands.md:389 says approve 'shows' the anomaly line whenever anomaly-notify is in the cell; delivery depends on notify.transport (none emits nothing, file writes the log).
-
-## rec-20261210-003 — Checkpoint Stop gate never reaches its ceiling when the invalid handoff doc is left unchanged: the stop passes silently and no force-release is recorded
-
-- status: candidate
-- ready: ready-for-cadence-spec
-- priority: medium
-- leverage: 5/10
-- risk: 5/10
-- confidence: 70%
-- decay: fresh
-- areas: checkpoint, hooks
-- files: packages/checkpoint/src/stop-gate.ts, packages/checkpoint/src/state.ts
-- evidence: Live 2026-12-10, headless claude -p in scratch project cp-ceiling (threshold 50, ceiling 3, reading 80%): block 1 (threshold), cadence handoff ceiling-test left unfilled, block 2 (unfilled-section diagnostics), model stopped with the doc unchanged -> no third block, no release; state armed, blocks 2, since 02:24:45.546Z vs doc mtime 02:24:43.33Z. Same run with the model appending a line to the doc each block -> released at the ceiling, state settled with forced true and forcedAt/lastForcedAt 02:25:38.034Z.
-- next: cadence milestone propose
-
-In decideArmed (packages/checkpoint/src/stop-gate.ts), a block for an invalid doc runs armed -> written -> armed, and that transition resets machine.since to now. loadHandoffDoc / newestHandoffAfter only consider SESSION docs whose mtime is strictly after since, so on the next stop the same unchanged invalid doc is invisible: the gate takes the instructed / no-doc branch and returns nothing. The chain never reaches the ceiling, no 'released this stop at the block ceiling' systemMessage is shown, and forced / forcedAt / lastForcedAt are never written, so settle's checkpoint-force-released anomaly (dec-20261022-002) cannot fire. The session simply ends with an invalid handoff and the machine left armed, which the next SessionStart walks to idle. The ceiling release only happens when the session keeps modifying the doc. Fix shape: keep the candidate doc visible across the written -> armed re-entry (e.g. compare against the arming time of the chain, or remember the diagnosed doc's path and mtime), so an unchanged invalid doc still counts toward the ceiling; add a unit test for 'unchanged invalid doc, three stops'.
 
 ## rec-20261210-004 — Ship the checkpoint package: publish it as a sixth package with opt-in hook install, and have doctor report whether its hooks are present
 

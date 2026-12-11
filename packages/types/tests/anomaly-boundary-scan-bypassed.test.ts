@@ -17,10 +17,13 @@ describe('AnomalyTypeZ — boundary-scan-bypassed (phase 352)', () => {
     expect(options.indexOf('boundary-scan-bypassed')).toBe(options.indexOf('build-test-bypassed') + 1);
   });
 
-  it('352-01/AC-4: boundary-scan-bypassed is the last member of AnomalyTypeZ', () => {
-    // AC-4 states "as its last member" for this phase. A later phase that
-    // appends another anomaly type updates this assertion with its own.
+  it('352-01/AC-4: boundary-scan-bypassed was appended last; only phase 368 checkpoint-reset-while-armed follows it', () => {
+    // AC-4 stated "as its last member" for this phase. Phase 368 appended
+    // checkpoint-reset-while-armed after it, as this test anticipated.
     const options = AnomalyTypeZ.options;
-    expect(options[options.length - 1]).toBe('boundary-scan-bypassed');
+    expect(options.slice(options.indexOf('boundary-scan-bypassed'))).toEqual([
+      'boundary-scan-bypassed',
+      'checkpoint-reset-while-armed',
+    ]);
   });
 });

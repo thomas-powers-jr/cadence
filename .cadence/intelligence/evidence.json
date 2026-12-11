@@ -3607,6 +3607,13 @@
       "kind": "note",
       "summary": "Live 2026-12-10, headless claude -p in scratch project cp-ceiling (threshold 50, ceiling 3, reading 80%): block 1 (threshold), cadence handoff ceiling-test left unfilled, block 2 (unfilled-section diagnostics), model stopped with the doc unchanged -> no third block, no release; state armed, blocks 2, since 02:24:45.546Z vs doc mtime 02:24:43.33Z. Same run with the model appending a line to the doc each block -> released at the ceiling, state settled with forced true and forcedAt/lastForcedAt 02:25:38.034Z.",
       "createdAt": "2026-12-10T02:26:54.251Z"
+    },
+    {
+      "id": "ev-20261211-001",
+      "recommendationId": "rec-20261203-002",
+      "kind": "note",
+      "summary": "Phase 368 (368-01) changed what the checkpoint Stop gate does (packages/checkpoint/src/stop-gate.ts, session-start.ts, state.ts) and settled at tier complex by hand, because the Cloud Settle rule's path list (gates/, checks/, verify/, services/settle*.ts) does not name packages/checkpoint/src/. The warning this rec proposes should include packages/checkpoint/src/ in its default paths.",
+      "createdAt": "2026-12-11T03:16:40.900Z"
     }
   ]
 }
