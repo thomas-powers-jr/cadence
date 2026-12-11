@@ -74,10 +74,16 @@ describe('checkpoint machine-state store', () => {
     });
     expect(result).toEqual({ ok: true, state: 'armed' });
     const written = JSON.parse(readFileSync(checkpointStatePath(projectDir), 'utf8')) as unknown;
-    expect(written).toEqual({ state: 'armed', since: '2026-10-15T12:34:56.789Z' });
+    // Phase 368: idle -> armed also records the chain's arming time.
+    expect(written).toEqual({ state: 'armed', since: '2026-10-15T12:34:56.789Z', armedAt: '2026-10-15T12:34:56.789Z' });
     expect(stderr.chunks).toEqual([]);
     expect(tmpSiblings()).toEqual([]);
-    expect(readMachineState(projectDir)).toEqual({ ok: true, state: 'armed', since: '2026-10-15T12:34:56.789Z' });
+    expect(readMachineState(projectDir)).toEqual({
+      ok: true,
+      state: 'armed',
+      since: '2026-10-15T12:34:56.789Z',
+      armedAt: '2026-10-15T12:34:56.789Z',
+    });
   });
 
   it('331-01/AC-4: the store reads its current state from disk across transitions', async () => {
@@ -89,6 +95,8 @@ describe('checkpoint machine-state store', () => {
     expect(JSON.parse(readFileSync(checkpointStatePath(projectDir), 'utf8'))).toEqual({
       state: 'written',
       since: '2026-10-15T13:00:00.000Z',
+      // Phase 368: armedAt survives armed -> written.
+      armedAt: '2026-10-15T12:34:56.789Z',
     });
     // written -> idle is not an edge; the on-disk 'written' is what is checked.
     const third = await transitionStore(projectDir, 'idle', { stderr, now });
@@ -383,6 +391,8 @@ describe('checkpoint machine-state extras (phase 336)', () => {
       ['settled', undefined],
     ];
     let tick = T2.getTime();
+    // Phase 368: idle -> armed stamps armedAt; armed <-> written carries it; settled drops it.
+    let armedAt: string | undefined;
     for (const [to, ctx] of walk) {
       tick += 1000;
       const at = new Date(tick);
@@ -392,7 +402,14 @@ describe('checkpoint machine-state extras (phase 336)', () => {
         ctx === undefined ? { stderr, now: () => at } : { stderr, ctx, now: () => at },
       );
       expect(result, to).toEqual({ ok: true, state: to });
-      expect(onDisk(), `after -> ${to}`).toEqual({ state: to, since: at.toISOString(), lastForcedAt: forcedAt });
+      if (to === 'armed' && armedAt === undefined) armedAt = at.toISOString();
+      if (to === 'settled') armedAt = undefined;
+      expect(onDisk(), `after -> ${to}`).toEqual({
+        state: to,
+        since: at.toISOString(),
+        ...(armedAt !== undefined ? { armedAt } : {}),
+        lastForcedAt: forcedAt,
+      });
     }
     expect(stderr.chunks).toEqual([]);
 
@@ -402,7 +419,13 @@ describe('checkpoint machine-state extras (phase 336)', () => {
     await transitionStore(projectDir, 'idle', { stderr, now: () => T3 });
     await transitionStore(projectDir, 'armed', { stderr, ctx: { reading: { used_percentage: 90 } }, now: () => T3 });
     await updateStoreExtras(projectDir, { instructed: true }, { stderr, expectedState: 'armed' });
-    expect(onDisk()).toEqual({ state: 'armed', since: T3.toISOString(), instructed: true, lastForcedAt: forcedAt });
+    expect(onDisk()).toEqual({
+      state: 'armed',
+      since: T3.toISOString(),
+      instructed: true,
+      armedAt: T3.toISOString(),
+      lastForcedAt: forcedAt,
+    });
 
     // A second force moves lastForcedAt forward to the new forcedAt.
     const T4 = new Date('2026-10-15T14:00:00.000Z');
@@ -428,22 +451,29 @@ describe('checkpoint machine-state extras (phase 336)', () => {
     const stderr = captureStderr();
     const result = await transitionStore(projectDir, 'idle', { stderr, ctx: { sessionReset: true }, now: () => T1 });
     expect(result).toEqual({ ok: true, state: 'idle' });
-    expect(onDisk()).toEqual({ state: 'idle', since: T1.toISOString(), lastForcedAt: EARLIER_FORCE });
+    // Phase 368: the reset-from-armed edge also stamps the sticky lastResetArmedAt.
+    expect(onDisk()).toEqual({
+      state: 'idle',
+      since: T1.toISOString(),
+      lastForcedAt: EARLIER_FORCE,
+      lastResetArmedAt: T1.toISOString(),
+    });
     expect(readMachineState(projectDir)).toEqual({
       ok: true,
       state: 'idle',
       since: T1.toISOString(),
       lastForcedAt: EARLIER_FORCE,
+      lastResetArmedAt: T1.toISOString(),
     });
     expect(stderr.chunks).toEqual([]);
     expect(tmpSiblings()).toEqual([]);
   });
 
-  it('336-01/AC-17: armed -> idle with ctx.sessionReset and no prior force writes exactly { state, since }', async () => {
+  it('336-01/AC-17: armed -> idle with ctx.sessionReset and no prior force writes exactly { state, since, lastResetArmedAt }', async () => {
     seedRecord({ state: 'armed', since: T0, instructed: true, blocks: 1 });
     const stderr = captureStderr();
     expect((await transitionStore(projectDir, 'idle', { stderr, ctx: { sessionReset: true }, now: () => T1 })).ok).toBe(true);
-    expect(onDisk()).toEqual({ state: 'idle', since: T1.toISOString() });
+    expect(onDisk()).toEqual({ state: 'idle', since: T1.toISOString(), lastResetArmedAt: T1.toISOString() });
   });
 
   it('336-01/AC-17: armed -> idle without ctx.sessionReset is refused and leaves the store byte-unchanged', async () => {
@@ -467,14 +497,15 @@ describe('checkpoint machine-state extras (phase 336)', () => {
       now: () => T1,
     });
     const written = onDisk();
-    expect(written).toEqual({ state: 'armed', since: T1.toISOString(), instructed: true, blocks: 1 });
-    expect(Object.keys(written)).toEqual(['state', 'since', 'instructed', 'blocks']);
+    expect(written).toEqual({ state: 'armed', since: T1.toISOString(), instructed: true, blocks: 1, armedAt: T1.toISOString() });
+    expect(Object.keys(written)).toEqual(['state', 'since', 'instructed', 'blocks', 'armedAt']);
     expect(readMachineState(projectDir)).toEqual({
       ok: true,
       state: 'armed',
       since: T1.toISOString(),
       instructed: true,
       blocks: 1,
+      armedAt: T1.toISOString(),
     });
     expect(stderr.chunks).toEqual([]);
   });
@@ -484,28 +515,29 @@ describe('checkpoint machine-state extras (phase 336)', () => {
     seedRecord({ state: 'idle', since: T0, instructed: true, blocks: 2 });
     const stderr = captureStderr();
     await transitionStore(projectDir, 'armed', { stderr, ctx: { reading: { used_percentage: 80 } }, now: () => T1 });
-    expect(onDisk()).toEqual({ state: 'armed', since: T1.toISOString() });
+    const a1 = T1.toISOString();
+    expect(onDisk()).toEqual({ state: 'armed', since: a1, armedAt: a1 });
 
     await updateStoreExtras(projectDir, { instructed: true, blocks: 1 }, { stderr, expectedState: 'armed' });
     await transitionStore(projectDir, 'written', { stderr, now: () => T2 });
     // The chain survives the validator round trip; the instruction flag does not.
-    expect(onDisk()).toEqual({ state: 'written', since: T2.toISOString(), blocks: 1 });
+    expect(onDisk()).toEqual({ state: 'written', since: T2.toISOString(), blocks: 1, armedAt: a1 });
 
     // written -> armed (validator fail) is a new entry into armed: instructed
     // starts unset; the chain grows through the patch.
     await transitionStore(projectDir, 'armed', { stderr, extras: { blocks: 2 }, now: () => T3 });
-    expect(onDisk()).toEqual({ state: 'armed', since: T3.toISOString(), blocks: 2 });
+    expect(onDisk()).toEqual({ state: 'armed', since: T3.toISOString(), blocks: 2, armedAt: a1 });
 
     // Without a patch, written -> armed carries the chain unchanged.
     await transitionStore(projectDir, 'written', { stderr, now: () => T3 });
     await transitionStore(projectDir, 'armed', { stderr, now: () => T3 });
-    expect(onDisk()).toEqual({ state: 'armed', since: T3.toISOString(), blocks: 2 });
+    expect(onDisk()).toEqual({ state: 'armed', since: T3.toISOString(), blocks: 2, armedAt: a1 });
 
     // A stop_hook_active: false Stop resets the chain; null clears the field.
     await updateStoreExtras(projectDir, { instructed: true, blocks: null }, { stderr, expectedState: 'armed' });
-    expect(onDisk()).toEqual({ state: 'armed', since: T3.toISOString(), instructed: true });
+    expect(onDisk()).toEqual({ state: 'armed', since: T3.toISOString(), instructed: true, armedAt: a1 });
     await updateStoreExtras(projectDir, { instructed: null, blocks: 0 }, { stderr, expectedState: 'armed' });
-    expect(onDisk()).toEqual({ state: 'armed', since: T3.toISOString(), blocks: 0 });
+    expect(onDisk()).toEqual({ state: 'armed', since: T3.toISOString(), blocks: 0, armedAt: a1 });
     expect(stderr.chunks).toEqual([]);
   });
 
@@ -843,5 +875,154 @@ describe('checkpoint machine-state extras (phase 336)', () => {
     expect(accepted).toEqual({ ok: true, state: 'armed' });
     expect(onDisk()).toEqual({ state: 'armed', since: T0, blocks: 2 });
     expect(fresh.chunks).toEqual([]);
+  });
+});
+
+describe('checkpoint machine-state extras (phase 368)', () => {
+  const at = (hms: string): Date => new Date(`2026-12-10T${hms}.000Z`);
+  const ARMED = '2026-12-10T10:00:00.000Z';
+  const RESET = '2026-12-10T10:03:00.000Z';
+
+  function seedRecord(record: Record<string, unknown>): Buffer {
+    return seedState(`${JSON.stringify(record, null, 2)}\n`);
+  }
+
+  function onDisk(): Record<string, unknown> {
+    return JSON.parse(readFileSync(checkpointStatePath(projectDir), 'utf8')) as Record<string, unknown>;
+  }
+
+  it('368-01/AC-5: armedAt is set on idle -> armed, carried across armed -> written -> armed, and dropped on settle', async () => {
+    const stderr = captureStderr();
+    const reading = { reading: { used_percentage: 85 } };
+    await transitionStore(projectDir, 'armed', { stderr, ctx: reading, now: () => at('10:00:00') });
+    expect(onDisk()).toEqual({ state: 'armed', since: ARMED, armedAt: ARMED });
+
+    await transitionStore(projectDir, 'written', { stderr, now: () => at('10:01:00') });
+    expect(onDisk()).toEqual({ state: 'written', since: '2026-12-10T10:01:00.000Z', armedAt: ARMED });
+
+    await transitionStore(projectDir, 'armed', { stderr, now: () => at('10:01:00') });
+    expect(onDisk()).toEqual({ state: 'armed', since: '2026-12-10T10:01:00.000Z', armedAt: ARMED });
+
+    await updateStoreExtras(projectDir, { instructed: true, blocks: 2 }, { stderr, expectedState: 'armed' });
+    expect(onDisk()).toEqual({
+      state: 'armed',
+      since: '2026-12-10T10:01:00.000Z',
+      instructed: true,
+      blocks: 2,
+      armedAt: ARMED,
+    });
+
+    await transitionStore(projectDir, 'written', { stderr, now: () => at('10:02:00') });
+    await transitionStore(projectDir, 'settled', { stderr, now: () => at('10:02:00') });
+    expect(onDisk()).toEqual({ state: 'settled', since: '2026-12-10T10:02:00.000Z' });
+    expect(readMachineState(projectDir)).toEqual({ ok: true, state: 'settled', since: '2026-12-10T10:02:00.000Z' });
+    expect(stderr.chunks).toEqual([]);
+  });
+
+  it('368-01/AC-5: a smuggled armedAt in a patch is ignored; only idle -> armed sets it', async () => {
+    seedRecord({ state: 'armed', since: ARMED, armedAt: ARMED });
+    const stderr = captureStderr();
+    const smuggled = { armedAt: '2026-12-10T09:00:00.000Z' } as unknown as MachineStateExtrasPatch;
+    expect((await updateStoreExtras(projectDir, smuggled, { stderr, expectedState: 'armed' })).ok).toBe(true);
+    expect(onDisk()).toEqual({ state: 'armed', since: ARMED, armedAt: ARMED });
+    expect(stderr.chunks).toEqual([]);
+  });
+
+  it('368-01/AC-10: lastResetArmedAt is carried across idle -> armed -> written -> settled', async () => {
+    seedRecord({ state: 'idle', since: RESET, lastResetArmedAt: RESET });
+    const stderr = captureStderr();
+    await transitionStore(projectDir, 'armed', { stderr, ctx: { reading: { used_percentage: 85 } }, now: () => at('10:10:00') });
+    expect(onDisk()).toEqual({
+      state: 'armed',
+      since: '2026-12-10T10:10:00.000Z',
+      armedAt: '2026-12-10T10:10:00.000Z',
+      lastResetArmedAt: RESET,
+    });
+    await transitionStore(projectDir, 'written', { stderr, now: () => at('10:11:00') });
+    expect(onDisk()).toEqual({
+      state: 'written',
+      since: '2026-12-10T10:11:00.000Z',
+      armedAt: '2026-12-10T10:10:00.000Z',
+      lastResetArmedAt: RESET,
+    });
+    await transitionStore(projectDir, 'settled', { stderr, now: () => at('10:12:00') });
+    expect(onDisk()).toEqual({ state: 'settled', since: '2026-12-10T10:12:00.000Z', lastResetArmedAt: RESET });
+    expect(readMachineState(projectDir)).toEqual({
+      ok: true,
+      state: 'settled',
+      since: '2026-12-10T10:12:00.000Z',
+      lastResetArmedAt: RESET,
+    });
+    expect(stderr.chunks).toEqual([]);
+  });
+
+  it('368-01/AC-10: a second reset from armed moves lastResetArmedAt forward; a smuggled patch cannot clear it', async () => {
+    seedRecord({ state: 'armed', since: ARMED, armedAt: ARMED, lastResetArmedAt: '2026-12-09T08:00:00.000Z' });
+    const stderr = captureStderr();
+    const smuggled = { lastResetArmedAt: null } as unknown as MachineStateExtrasPatch;
+    expect((await updateStoreExtras(projectDir, smuggled, { stderr, expectedState: 'armed' })).ok).toBe(true);
+    expect(onDisk()['lastResetArmedAt']).toBe('2026-12-09T08:00:00.000Z');
+    await transitionStore(projectDir, 'idle', { stderr, ctx: { sessionReset: true }, now: () => at('10:03:00') });
+    expect(onDisk()).toEqual({ state: 'idle', since: RESET, lastResetArmedAt: RESET });
+    expect(stderr.chunks).toEqual([]);
+  });
+
+  it('368-01/AC-10: an ill-typed lastResetArmedAt on disk is dropped on read but both writers refuse to erase it', async () => {
+    const path = checkpointStatePath(projectDir);
+    const before = seedRecord({ state: 'armed', since: ARMED, lastResetArmedAt: 'yesterday' });
+    expect(readMachineState(projectDir)).toEqual({ ok: true, state: 'armed', since: ARMED });
+
+    const a = captureStderr();
+    expect((await transitionStore(projectDir, 'written', { stderr: a, now: () => at('10:01:00') })).ok).toBe(false);
+    expect(a.chunks).toHaveLength(1);
+    expect(a.chunks[0]).toContain(path);
+    expect(a.chunks[0]).toContain('lastResetArmedAt');
+
+    const b = captureStderr();
+    expect((await updateStoreExtras(projectDir, { instructed: true }, { stderr: b, expectedState: 'armed' })).ok).toBe(false);
+    expect(b.chunks).toHaveLength(1);
+    expect(b.chunks[0]).toContain('lastResetArmedAt');
+    expect(readFileSync(path).equals(before)).toBe(true);
+  });
+
+  it('368-01/AC-5: an ill-typed armedAt on disk is dropped on read, not a refusal', async () => {
+    seedRecord({ state: 'armed', since: ARMED, armedAt: 42 });
+    expect(readMachineState(projectDir)).toEqual({ ok: true, state: 'armed', since: ARMED });
+  });
+});
+
+describe('checkpoint store timestamps must be real calendar instants (phase 368, Codex review 1)', () => {
+  it.each(['2026-02-31T10:00:00.000Z', '2026-04-31T00:00:00+02:00', '2026-12-10T24:00:00.000Z'])(
+    '368-01/AC-10: a lastResetArmedAt of %s is malformed: dropped on read and refused by the writers',
+    async (value) => {
+      seedState(`${JSON.stringify({ state: 'armed', since: '2026-12-10T10:00:00.000Z', lastResetArmedAt: value }, null, 2)}\n`);
+      const before = readFileSync(checkpointStatePath(projectDir));
+      expect(readMachineState(projectDir)).toEqual({ ok: true, state: 'armed', since: '2026-12-10T10:00:00.000Z' });
+      const stderr = captureStderr();
+      const result = await transitionStore(projectDir, 'written', { stderr, now: () => new Date('2026-12-10T10:01:00.000Z') });
+      expect(result.ok).toBe(false);
+      expect(stderr.chunks[0]).toContain('lastResetArmedAt');
+      expect(readFileSync(checkpointStatePath(projectDir)).equals(before)).toBe(true);
+    },
+  );
+});
+
+describe('checkpoint store calendar check edges (phase 368, Codex review 2)', () => {
+  it.each(['0000-02-29T00:00:00.000Z', '2024-02-29T10:00:00.000Z', '2000-02-29T10:00:00+02:00'])(
+    '368-01/AC-10: the real leap day %s is a valid lastResetArmedAt and is carried',
+    async (value) => {
+      seedState(`${JSON.stringify({ state: 'armed', since: '2026-12-10T10:00:00.000Z', lastResetArmedAt: value }, null, 2)}\n`);
+      expect(readMachineState(projectDir)).toEqual({
+        ok: true,
+        state: 'armed',
+        since: '2026-12-10T10:00:00.000Z',
+        lastResetArmedAt: value,
+      });
+    },
+  );
+
+  it('368-01/AC-10: Feb 29 in a non-leap century year (1900) is malformed', () => {
+    seedState(`${JSON.stringify({ state: 'armed', since: '2026-12-10T10:00:00.000Z', lastResetArmedAt: '1900-02-29T00:00:00.000Z' }, null, 2)}\n`);
+    expect(readMachineState(projectDir)).toEqual({ ok: true, state: 'armed', since: '2026-12-10T10:00:00.000Z' });
   });
 });

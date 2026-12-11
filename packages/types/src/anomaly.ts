@@ -36,6 +36,13 @@ import { z } from 'zod';
  * out-of-boundary files or an uncomputable merge-base through via
  * `--allow-boundary-scan-failure` or `--force`; always `severity: 'error'`,
  * mapped to a `boundary-scan` gate bypass).
+ *
+ * Phase 368-01 adds `checkpoint-reset-while-armed` (emitted by settle's
+ * `collectAnomalies` when the checkpoint store's sticky `lastResetArmedAt` —
+ * stamped when a SessionStart reset walked the checkpoint out of `armed` —
+ * is at or after the active draft's `openDrafts[].since`; always
+ * `severity: 'error'`, mapped to a `checkpoint-stop` `session-reset` gate
+ * bypass).
  */
 export const AnomalyTypeZ = z.enum([
   'ac-blocked',
@@ -59,6 +66,7 @@ export const AnomalyTypeZ = z.enum([
   'checkpoint-force-released',
   'build-test-bypassed',
   'boundary-scan-bypassed',
+  'checkpoint-reset-while-armed',
 ]);
 export type AnomalyType = z.infer<typeof AnomalyTypeZ>;
 

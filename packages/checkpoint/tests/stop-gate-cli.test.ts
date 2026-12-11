@@ -284,10 +284,12 @@ describe('checkpoint stop-gate (built bin): AC-1', () => {
     expect(stdout).toBe(`${JSON.stringify(parsed)}\n`);
 
     const store = storeJson(project);
-    expect(Object.keys(store)).toEqual(['state', 'since', 'instructed', 'blocks']);
+    expect(Object.keys(store)).toEqual(['state', 'since', 'instructed', 'blocks', 'armedAt']);
     expect(store['state']).toBe('armed');
     expect(store['instructed']).toBe(true);
     expect(store['blocks']).toBe(1);
+    // Phase 368: the arming edge stamps armedAt equal to since.
+    expect(store['armedAt']).toBe(store['since']);
     expect(store['since']).toMatch(ISO);
     const since = Date.parse(store['since'] as string);
     expect(since).toBeGreaterThanOrEqual(before - 1000);
@@ -339,8 +341,9 @@ describe('checkpoint stop-gate (built bin): AC-1', () => {
     expect(r.stderr).toBe('');
     expect(events).toEqual(['transition:armed', 'stdout:armed']);
     expect(JSON.parse(r.stdout)).toMatchObject({ decision: 'block' });
+    // Phase 368: the arming edge also stamps armedAt.
     expect(storeBytes(project)?.toString('utf8')).toBe(
-      `${JSON.stringify({ state: 'armed', since: now.toISOString(), instructed: true, blocks: 1 }, null, 2)}\n`,
+      `${JSON.stringify({ state: 'armed', since: now.toISOString(), instructed: true, blocks: 1, armedAt: now.toISOString() }, null, 2)}\n`,
     );
   });
 });

@@ -1475,6 +1475,12 @@ changeset (example/test-only change, no published-package surface).*
   Windows (`cmd.exe`), with a new shim flag `--core-cli` so the core path
   reaches node as one argument; doctor warns on old backslash commands
   (rec-20261210-001).
+- **Phase 368** — checkpoint silent passes: an invalid handoff doc left
+  unchanged after a block now reaches the block ceiling and its force-release
+  instead of passing silently, and a session reset while the checkpoint was
+  armed prints one stderr line and is recorded by settle as a
+  `checkpoint-stop` `session-reset` gate bypass (rec-20261210-003,
+  rec-20261203-001).
 
 
 

@@ -20,8 +20,9 @@ import { HANDOFF_SCHEMAS, declaredHandoffVersion, validate } from './validate.js
  * The first half of this file is the PURE decision (`decideStop`). The
  * second half is the impure shell (`runStopGate`, the `checkpoint stop-gate`
  * command): it gathers the facts — the machine state, `reading.json` by
- * exact name, the newest `SESSION-*.md` whose mtime is after `since` decoded
- * once as strict UTF-8 — calls `decideStop`, executes `plan.ops` in order
+ * exact name, the newest `SESSION-*.md` whose mtime is after `armedAt`
+ * (falling back to `since` for a pre-368 store) decoded once as strict
+ * UTF-8, and whether that doc is newer than `since` — calls `decideStop`, executes `plan.ops` in order
  * (each op maps 1:1 to one `transitionStore` / `updateStoreExtras` call), and
  * prints `plan.stdout` only when every op succeeded. The store is always
  * written before stdout.
@@ -38,6 +39,12 @@ export interface StopMachine {
   since: string | null;
   instructed?: boolean;
   blocks?: number;
+  /**
+   * When this armed chain began (phase 368). Carried across the validator's
+   * `armed -> written -> armed` round trip, which moves `since`. Absent on a
+   * store written before phase 368.
+   */
+  armedAt?: string;
 }
 
 export interface StopFacts {
@@ -45,10 +52,17 @@ export interface StopFacts {
   /** The parsed `reading.json`, or `null` when absent or unreadable. */
   reading: CheckpointReading | null;
   /**
-   * The newest SESSION doc whose mtime is after `machine.since`, already
-   * decoded (strict UTF-8, BOM stripped), or `null` when there is none.
+   * The newest SESSION doc whose mtime is after `machine.armedAt` (or
+   * `machine.since` when `armedAt` is absent), already decoded (strict UTF-8,
+   * BOM stripped), or `null` when there is none.
    */
   handoffDoc: string | null;
+  /**
+   * Whether `handoffDoc`'s mtime is after `machine.since` (phase 368). A doc
+   * that is not new was already diagnosed by an earlier stop in this chain.
+   * Absent means new (the pre-368 contract).
+   */
+  handoffDocIsNew?: boolean;
   /** The Stop payload's `stop_hook_active`. */
   stopHookActive: boolean;
   /** The clock the reading's age is measured against. */
@@ -318,7 +332,13 @@ function decideArmed(facts: StopFacts, options: StopOptions): StopPlan {
 
   const expectedSince = machine.since !== null ? { expectedSince: machine.since } : {};
 
-  if (facts.handoffDoc === null) {
+  // Phase 368: a doc this chain already diagnosed (mtime not after `since`)
+  // counts as no doc on a fresh turn — CMD-D, one message per transition, not
+  // per turn — but is re-diagnosed while the agent keeps stopping
+  // (`stop_hook_active`), so an unchanged invalid doc still reaches the
+  // ceiling instead of passing silently forever.
+  const docIsNew = facts.handoffDocIsNew !== false;
+  if (facts.handoffDoc === null || (!docIsNew && !facts.stopHookActive)) {
     // CMD-D: one instruction per entry into armed, never per turn.
     if (machine.instructed === true) {
       // A silent pass on a fresh turn breaks the run of consecutive gate
@@ -356,6 +376,20 @@ function decideArmed(facts: StopFacts, options: StopOptions): StopPlan {
       stderr: null,
     };
   }
+  if (!docIsNew) {
+    // Same doc, same diagnostics: no new entry into armed, only a longer chain.
+    return blockOrRelease(facts, options, next, {
+      ops: [
+        {
+          kind: 'update-extras',
+          patch: { instructed: true, blocks: next },
+          expectedState: 'armed',
+          ...expectedSince,
+        },
+      ],
+      reason: invalidDocReason(diagnostics),
+    });
+  }
   // The block carrying the diagnostics is the instruction for the new entry
   // into armed that `written -> armed` makes.
   return blockOrRelease(facts, options, next, {
@@ -379,8 +413,12 @@ function decideArmed(facts: StopFacts, options: StopOptions): StopPlan {
  *   silent pass with `stop_hook_active` false clears a non-zero chain
  *   (`updateStoreExtras({ blocks: null })`, no stdout).
  * - `armed`, doc: a doc passing `checkHandoffDoc` settles
- *   (`armed -> written -> settled`, no stdout); a failing one goes
+ *   (`armed -> written -> settled`, no stdout); a failing new one goes
  *   `armed -> written -> armed` and blocks with its diagnostics.
+ * - `armed`, a doc that is not new (`handoffDocIsNew: false`, phase 368):
+ *   with `stop_hook_active` false it is treated as no doc; with it true it
+ *   is re-diagnosed — valid settles, invalid blocks again through a
+ *   same-state `updateStoreExtras` (chain + 1), so the ceiling is reached.
  * - Chain: `next = stop_hook_active ? blocks + 1 : 1`; a would-be block with
  *   `stop_hook_active` and `next >= ceiling` releases instead
  *   (`armed -> settled` with `ctx.forced`, `{ systemMessage }`).
@@ -713,7 +751,11 @@ async function loadReading(projectDir: string, notice: Notice): Promise<Checkpoi
  * bytes the validator would reject. Other I/O errors propagate to the
  * envelope.
  */
-async function loadHandoffDoc(projectDir: string, since: string, notice: Notice): Promise<string | null> {
+async function loadHandoffDoc(
+  projectDir: string,
+  since: string,
+  notice: Notice,
+): Promise<{ text: string; mtimeMs: number } | null> {
   const sinceMs = Date.parse(since);
   if (!Number.isFinite(sinceMs)) return null;
   const dir = join(projectDir, '.cadence', 'handoff');
@@ -737,10 +779,11 @@ async function loadHandoffDoc(projectDir: string, since: string, notice: Notice)
   }
   const newest = newestHandoffAfter(candidates, sinceMs);
   if (newest === null) return null;
+  const mtimeMs = candidates.find((candidate) => candidate.name === newest)?.mtimeMs ?? Number.NaN;
   const path = join(dir, newest);
   const bytes = await readFile(path);
   try {
-    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+    return { text: new TextDecoder('utf-8', { fatal: true }).decode(bytes), mtimeMs };
   } catch {
     notice(
       `${path} is not valid UTF-8 (NON_UTF8_INPUT); the gate cannot check it, so it counts as no handoff doc ` +
@@ -815,17 +858,26 @@ async function stopGate(opts: StopGateRunOptions, write: (chunk: string) => void
     since: read.since,
     ...(read.instructed !== undefined ? { instructed: read.instructed } : {}),
     ...(read.blocks !== undefined ? { blocks: read.blocks } : {}),
+    ...(read.armedAt !== undefined ? { armedAt: read.armedAt } : {}),
   };
 
   // Each file is read only in the state that consults it, so no other state
   // can emit a notice about it.
   const reading = machine.state === 'idle' ? await loadReading(projectDir, notice) : null;
-  const handoffDoc =
-    machine.state === 'armed' && machine.since !== null ? await loadHandoffDoc(projectDir, machine.since, notice) : null;
+  // Phase 368: look back to when the chain armed, not to `since` (which the
+  // validator round trip moves past an unchanged doc); a pre-368 store has no
+  // armedAt and keeps the old cutoff.
+  const loaded =
+    machine.state === 'armed' && machine.since !== null
+      ? await loadHandoffDoc(projectDir, machine.armedAt ?? machine.since, notice)
+      : null;
+  const handoffDoc = loaded?.text ?? null;
+  const sinceMs = machine.since !== null ? Date.parse(machine.since) : Number.NaN;
+  const handoffDocIsNew = loaded !== null && loaded.mtimeMs > sinceMs;
 
   const clock = opts.now ?? (() => new Date());
   const plan = decideStop(
-    { machine, reading, handoffDoc, stopHookActive: payload.stopHookActive, now: clock() },
+    { machine, reading, handoffDoc, handoffDocIsNew, stopHookActive: payload.stopHookActive, now: clock() },
     args.options,
   );
 
@@ -843,7 +895,7 @@ async function stopGate(opts: StopGateRunOptions, write: (chunk: string) => void
  * The `checkpoint stop-gate` command (a Claude Code `Stop` hook). Reads the
  * Stop payload, resolves the project from its `cwd` with the sensor's rule,
  * reads the machine state, `reading.json` (in `idle`) and the newest handoff
- * doc after `since` (in `armed`), calls `decideStop`, executes the plan's
+ * doc after `armedAt` (or `since`; in `armed`), calls `decideStop`, executes the plan's
  * store ops in order and — only when every op succeeded — prints the plan's
  * one JSON object. Always resolves 0 and never rejects: every refusal is one
  * stderr line, and the whole handler sits in one envelope that turns any

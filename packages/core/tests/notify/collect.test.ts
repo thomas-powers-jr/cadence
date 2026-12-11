@@ -494,3 +494,27 @@ describe('collectAnomalies checkpointForceRelease (phase 336)', () => {
     expect(events).toEqual([]);
   });
 });
+
+// Phase 368 (368-01, T4): the reset-while-armed fact, decided in settle the
+// same way as the force-release one, becomes one error-severity event.
+describe('collectAnomalies checkpointResetWhileArmed (phase 368)', () => {
+  const FIXED = new Date('2026-12-10T12:00:00.000Z');
+
+  it('368-01/AC-12: a checkpointResetWhileArmed fact emits exactly one error-severity checkpoint-reset-while-armed anomaly naming lastResetArmedAt', () => {
+    const lastResetArmedAt = '2026-12-10T10:03:00.000Z';
+    const events = collectAnomalies(ctx({ checkpointResetWhileArmed: { lastResetArmedAt } }), { now: () => FIXED });
+    expect(events).toHaveLength(1);
+    const event = events[0]!;
+    expect(event.type).toBe('checkpoint-reset-while-armed');
+    expect(event.severity).toBe('error');
+    expect(event.message).toContain(lastResetArmedAt);
+    expect(event.message).not.toContain('\n');
+    expect(event.context).toEqual({ lastResetArmedAt });
+    expect(event.ts).toBe(FIXED.toISOString());
+    expect(AnomalyEventZ.safeParse(event).success).toBe(true);
+  });
+
+  it('368-01/AC-13: without the fact no checkpoint-reset-while-armed anomaly is emitted', () => {
+    expect(collectAnomalies(ctx(), { now: () => FIXED })).toEqual([]);
+  });
+});

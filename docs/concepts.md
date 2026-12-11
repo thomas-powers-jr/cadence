@@ -233,7 +233,15 @@ below — and leaves `loopPosition`/`activeDraft` untouched so the exact same
   block ceiling without a validated handoff), it records a
   `{ gate: 'checkpoint-stop', flag: 'ceiling-release', severity: 'error' }`
   entry in `gateBypasses`, so this cap keeps that draft's grade from
-  exceeding `'mixed'` (never `'strong'`).
+  exceeding `'mixed'` (never `'strong'`). Phase 368: a session reset
+  (`startup`, `clear` or `compact`) that walks the checkpoint out of
+  `armed` — the gate was still owed a handoff — stamps a sticky
+  `lastResetArmedAt` in the same store and prints one stderr line. When
+  `settle run` finds `lastResetArmedAt` at or after the active draft's
+  `openDrafts[].since`, it records a
+  `{ gate: 'checkpoint-stop', flag: 'session-reset', severity: 'error' }`
+  entry, under the same cap. A store holding both stamps records both
+  entries.
 - Phase 287: closes a gap between phase 263 (gates learned to tag
   `providerSelection: 'empty-diff'` on a real-provider call whose diff was
   empty, so it structurally could not judge anything) and `hasRealVerifier`

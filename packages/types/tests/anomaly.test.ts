@@ -283,3 +283,12 @@ describe('build-test-bypassed anomaly type (phase 346)', () => {
     expect(AnomalyTypeZ.options.indexOf('build-test-bypassed')).toBe(existing.length);
   });
 });
+
+describe('AnomalyTypeZ (phase 368)', () => {
+  it('368-01/AC-12: accepts checkpoint-reset-while-armed, appended after boundary-scan-bypassed', () => {
+    expect(AnomalyTypeZ.parse('checkpoint-reset-while-armed')).toBe('checkpoint-reset-while-armed');
+    const options = AnomalyTypeZ.options;
+    expect(options.indexOf('checkpoint-reset-while-armed')).toBe(options.indexOf('boundary-scan-bypassed') + 1);
+    expect(options[options.length - 1]).toBe('checkpoint-reset-while-armed');
+  });
+});

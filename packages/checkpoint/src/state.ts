@@ -162,9 +162,20 @@ export function transition(from: CheckpointState, to: CheckpointState, ctx?: Tra
 export interface MachineStateExtras {
   instructed?: boolean;
   blocks?: number;
+  /**
+   * Phase 368: when the current chain armed (the `since` of its `idle -> armed`).
+   * Store-owned: set on `idle -> armed`, carried across `armed <-> written`,
+   * dropped on every other edge; no patch sets it.
+   */
+  armedAt?: string;
   forced?: true;
   forcedAt?: string;
   lastForcedAt?: string;
+  /**
+   * Phase 368: sticky time of the last `armed -> idle` session reset (an owed
+   * handoff the session moved on without). Store-owned, carried by every edge.
+   */
+  lastResetArmedAt?: string;
 }
 
 /**
@@ -229,8 +240,30 @@ function findNonDirectoryAncestor(projectDir: string): string | null {
  */
 const ISO_DATETIME_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/;
 
+/**
+ * Phase 368 (Codex review): `Date.parse` rolls an impossible calendar date
+ * over (`2026-02-31` becomes March 3) and accepts hour 24, so the regex and a
+ * finite parse are not enough. The written fields must name a real instant.
+ */
+function isCalendarTimestamp(value: string): boolean {
+  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})/.exec(value);
+  if (m === null) return false;
+  const [year, month, day, hour, minute, second] = m.slice(1).map(Number) as [number, number, number, number, number, number];
+  if (month < 1 || month > 12 || day < 1) return false;
+  // Explicit Gregorian month lengths: Date.UTC maps years 0-99 to 1900-1999.
+  const leap = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+  const monthDays = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1] ?? 0;
+  if (day > monthDays) return false;
+  return hour <= 23 && minute <= 59 && second <= 59;
+}
+
 function isTimestamp(value: unknown): value is string {
-  return typeof value === 'string' && ISO_DATETIME_RE.test(value) && Number.isFinite(Date.parse(value));
+  return (
+    typeof value === 'string' &&
+    ISO_DATETIME_RE.test(value) &&
+    isCalendarTimestamp(value) &&
+    Number.isFinite(Date.parse(value))
+  );
 }
 
 function isBlockCount(value: unknown): value is number {
@@ -241,14 +274,18 @@ function isBlockCount(value: unknown): value is number {
 function readExtras(record: Record<string, unknown>): MachineStateExtras {
   const instructed = record['instructed'];
   const blocks = record['blocks'];
+  const armedAt = record['armedAt'];
   const forcedAt = record['forcedAt'];
   const lastForcedAt = record['lastForcedAt'];
+  const lastResetArmedAt = record['lastResetArmedAt'];
   return {
     ...(typeof instructed === 'boolean' ? { instructed } : {}),
     ...(isBlockCount(blocks) ? { blocks } : {}),
+    ...(isTimestamp(armedAt) ? { armedAt } : {}),
     ...(record['forced'] === true ? { forced: true as const } : {}),
     ...(isTimestamp(forcedAt) ? { forcedAt } : {}),
     ...(isTimestamp(lastForcedAt) ? { lastForcedAt } : {}),
+    ...(isTimestamp(lastResetArmedAt) ? { lastResetArmedAt } : {}),
   };
 }
 
@@ -319,10 +356,15 @@ function readStore(projectDir: string): StoreRead {
   if (typeof record['since'] !== 'string') {
     return { ok: false, reason: `checkpoint state refused: ${path} has no string "since" timestamp` };
   }
+  // Phase 368: lastResetArmedAt is a sticky record too, so an ill-typed one
+  // is refused the same way rather than silently erased.
+  const stickyKey = ['lastForcedAt', 'lastResetArmedAt'].find((key) => key in record && !isTimestamp(record[key]));
   const stickyRefusal =
-    'lastForcedAt' in record && !isTimestamp(record['lastForcedAt'])
-      ? `checkpoint state refused: ${path} has an invalid "lastForcedAt" (expected an ISO-8601 timestamp); ` +
-        'fix or remove that key by hand, the store will not erase a force-release record'
+    stickyKey !== undefined
+      ? `checkpoint state refused: ${path} has an invalid "${stickyKey}" (expected an ISO-8601 timestamp); ` +
+        (stickyKey === 'lastForcedAt'
+          ? 'fix or remove that key by hand, the store will not erase a force-release record'
+          : 'fix or remove that key by hand, the store will not erase a session-reset record')
       : null;
   return {
     ok: true,
@@ -399,9 +441,11 @@ function serializeRecord(record: MachineStateFile): string {
     since: record.since,
     ...(record.instructed !== undefined ? { instructed: record.instructed } : {}),
     ...(record.blocks !== undefined ? { blocks: record.blocks } : {}),
+    ...(record.armedAt !== undefined ? { armedAt: record.armedAt } : {}),
     ...(record.forced !== undefined ? { forced: record.forced } : {}),
     ...(record.forcedAt !== undefined ? { forcedAt: record.forcedAt } : {}),
     ...(record.lastForcedAt !== undefined ? { lastForcedAt: record.lastForcedAt } : {}),
+    ...(record.lastResetArmedAt !== undefined ? { lastResetArmedAt: record.lastResetArmedAt } : {}),
   };
   return `${JSON.stringify(ordered, null, 2)}\n`;
 }
@@ -426,6 +470,13 @@ function serializeRecord(record: MachineStateFile): string {
  *   `updateStoreExtras`) sets it.
  * - The patch is applied last, on every edge, and always wins for
  *   `instructed`/`blocks`.
+ * - `armedAt` (phase 368) — set to `sinceIso` by `idle -> armed`; carried
+ *   across `armed -> written` and `written -> armed` (the chain's arming
+ *   time survives the validator round trip, so the Stop gate still sees a
+ *   doc written after the arming); dropped on every other edge. No patch
+ *   touches it.
+ * - `lastResetArmedAt` (phase 368) — every edge carries it; the guarded
+ *   `armed -> idle` session-reset edge sets it to `sinceIso`. No edge clears it.
  */
 function nextRecord(
   current: MachineStateReadOk,
@@ -435,15 +486,20 @@ function nextRecord(
 ): MachineStateFile {
   const from = current.state;
   const forcedEdge = from === 'armed' && to === 'settled';
+  const resetEdge = from === 'armed' && to === 'idle';
   const epochCarries = (from === 'armed' && to === 'written') || (from === 'written' && to === 'armed');
   const carried: EpochExtras = epochCarries && current.blocks !== undefined ? { blocks: current.blocks } : {};
+  const armedAt = from === 'idle' && to === 'armed' ? sinceIso : epochCarries ? current.armedAt : undefined;
   const lastForcedAt = forcedEdge ? sinceIso : current.lastForcedAt;
+  const lastResetArmedAt = resetEdge ? sinceIso : current.lastResetArmedAt;
   return {
     state: to,
     since: sinceIso,
     ...applyPatch(carried, patch),
+    ...(armedAt !== undefined ? { armedAt } : {}),
     ...(forcedEdge ? { forced: true as const, forcedAt: sinceIso } : {}),
     ...(lastForcedAt !== undefined ? { lastForcedAt } : {}),
+    ...(lastResetArmedAt !== undefined ? { lastResetArmedAt } : {}),
   };
 }
 
@@ -568,9 +624,11 @@ export async function updateStoreExtras(
     state: current.state,
     since: current.since,
     ...applyPatch(epochOf(current), patch),
+    ...(current.armedAt !== undefined ? { armedAt: current.armedAt } : {}),
     ...(current.forced !== undefined ? { forced: current.forced } : {}),
     ...(current.forcedAt !== undefined ? { forcedAt: current.forcedAt } : {}),
     ...(current.lastForcedAt !== undefined ? { lastForcedAt: current.lastForcedAt } : {}),
+    ...(current.lastResetArmedAt !== undefined ? { lastResetArmedAt: current.lastResetArmedAt } : {}),
   });
   return { ok: true, state: current.state };
 }

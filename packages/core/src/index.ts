@@ -18,3 +18,7 @@ export { atomicWriteText } from './state/atomic-write.js';
 // sections with core's own detector, so the two never disagree about what a
 // leftover `<!-- … FILL IN … -->` marker means.
 export { findUnfilledSections } from './handoff/placeholders.js';
+// Phase 368: the checkpoint SessionStart handler names the newest pre-compaction
+// record in its reset-while-armed notice with core's own finder, so the record
+// it points at is the one `cadence resume` replays.
+export { findNewestPrecompactRecord } from './handoff/precompact.js';

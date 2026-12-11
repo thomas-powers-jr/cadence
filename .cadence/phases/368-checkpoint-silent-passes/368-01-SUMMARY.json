@@ -1,0 +1,287 @@
+{
+  "schemaVersion": 2,
+  "draftId": "368-01",
+  "completedAt": "2026-12-11T03:42:21.623Z",
+  "acResults": [
+    {
+      "id": "AC-1",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-2",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-3",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-4",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-5",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-6",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-7",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-8",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-9",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-10",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-11",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-12",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-13",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-14",
+      "pass": true,
+      "evidence": "ai-verified"
+    }
+  ],
+  "gates": [
+    {
+      "gate": "draft-read",
+      "status": "ran"
+    },
+    {
+      "gate": "structural-verifier",
+      "status": "ran"
+    },
+    {
+      "gate": "boundary-scan",
+      "status": "skipped",
+      "skipReason": "boundaryEnforcement is not \"block\""
+    },
+    {
+      "gate": "task-verify-required",
+      "status": "ran"
+    },
+    {
+      "gate": "build-test-must-pass",
+      "status": "ran"
+    },
+    {
+      "gate": "test-coverage",
+      "status": "ran"
+    },
+    {
+      "gate": "interactive-verdict",
+      "status": "skipped",
+      "skipReason": "not requested (no --deep / --interactive, not in gate set)"
+    },
+    {
+      "gate": "deep-verify",
+      "status": "ran",
+      "observedProvider": "host-cli",
+      "hostCliIsolation": [
+        "--ignore-user-config"
+      ]
+    },
+    {
+      "gate": "code-review",
+      "status": "ran",
+      "provider": "host-cli",
+      "providerSelection": "configured",
+      "hostCliIsolation": [
+        "--ignore-user-config"
+      ]
+    },
+    {
+      "gate": "security-audit",
+      "status": "skipped",
+      "skipReason": "not in the active tier × profile gate set"
+    }
+  ],
+  "taskResults": [
+    {
+      "id": "T1",
+      "status": "DONE",
+      "notes": ""
+    },
+    {
+      "id": "T2",
+      "status": "DONE",
+      "notes": ""
+    },
+    {
+      "id": "T3",
+      "status": "DONE",
+      "notes": ""
+    },
+    {
+      "id": "T4",
+      "status": "DONE",
+      "notes": ""
+    },
+    {
+      "id": "T5",
+      "status": "DONE",
+      "notes": ""
+    }
+  ],
+  "decisions": [],
+  "deferred": [],
+  "skillAudit": {
+    "required": [
+      "phase-build"
+    ],
+    "invoked": [],
+    "provenance": [
+      {
+        "skill": "phase-build",
+        "source": "pack:cadence/core-skills"
+      }
+    ]
+  },
+  "coverageScheme": "phase-qualified",
+  "coverageMode": "assertion",
+  "deepVerify": {
+    "AC-1": {
+      "pass": true,
+      "reason": "armedAt preserves the doc lookup across blocks; unchanged invalid docs reach the ceiling. stop-gate-ceiling.test.ts asserts diagnostics, chain counts, release text and exact forced timestamps.",
+      "provider": "host-cli"
+    },
+    "AC-2": {
+      "pass": true,
+      "reason": "New invalid docs retain the consecutive block count and invoke ceiling release. The linked test rewrites the doc and asserts the message, settled state and lastForcedAt.",
+      "provider": "host-cli"
+    },
+    "AC-3": {
+      "pass": true,
+      "reason": "Valid docs take armed → written → settled before ceiling handling. The linked test asserts empty stdout and an exact settled record without any force-release keys.",
+      "provider": "host-cli"
+    },
+    "AC-4": {
+      "pass": true,
+      "reason": "An unchanged doc on a fresh turn follows the no-doc path, clearing blocks without settling. The linked test asserts empty stdout, armed state and absence of blocks.",
+      "provider": "host-cli"
+    },
+    "AC-5": {
+      "pass": true,
+      "reason": "nextRecord sets armedAt on initial arming, carries it across validation transitions and drops it on settling. state-store.test.ts asserts each requested record and timestamp.",
+      "provider": "host-cli"
+    },
+    "AC-6": {
+      "pass": true,
+      "reason": "Doc lookup falls back to since when armedAt is absent. The linked test seeds the legacy store and older invalid doc, asserting empty stdout and byte-identical store contents.",
+      "provider": "host-cli"
+    },
+    "AC-7": {
+      "pass": true,
+      "reason": "The armed → idle edge stamps lastResetArmedAt and emits the reset notice through stderr only. The linked compact test asserts exit 0, one diagnostic line and the exact idle record.",
+      "provider": "host-cli"
+    },
+    "AC-8": {
+      "pass": true,
+      "reason": "Only armed → idle stamps and reports the reset. session-start-owed.test.ts separately exercises settled and idle clear resets, asserting empty stderr and no lastResetArmedAt.",
+      "provider": "host-cli"
+    },
+    "AC-9": {
+      "pass": true,
+      "reason": "resetWhileArmedNotice includes the newest record only when generatedAt exceeds armedAt. Tests assert the exact 10:02:30 record path and exclude the 09:59:00 record.",
+      "provider": "host-cli"
+    },
+    "AC-10": {
+      "pass": true,
+      "reason": "nextRecord carries lastResetArmedAt across every edge. The linked store test asserts the unchanged timestamp in armed, written and settled records.",
+      "provider": "host-cli"
+    },
+    "AC-11": {
+      "pass": true,
+      "reason": "Handler failure envelopes preserve exit 0 and empty stdout. Tests cover a regular-file checkpoint path in both handlers and an arming write rejected with ENOTDIR.",
+      "provider": "host-cli"
+    },
+    "AC-12": {
+      "pass": true,
+      "reason": "Settle compares the reset stamp with draft opening, collects the anomaly and maps it to session-reset/error. The integration test asserts the SUMMARY entry and emitted anomaly.",
+      "provider": "host-cli"
+    },
+    "AC-13": {
+      "pass": true,
+      "reason": "Settle's timestamp comparison excludes resets before draft opening. The linked integration test seeds a one-minute-earlier stamp and asserts no session-reset bypass.",
+      "provider": "host-cli"
+    },
+    "AC-14": {
+      "pass": true,
+      "reason": "docs/concepts.md includes lastResetArmedAt and flag: 'session-reset'. The linked documentation test reads that file and asserts both strings and the full bypass entry.",
+      "provider": "host-cli"
+    }
+  },
+  "deepVerifyMeta": {
+    "diffProvided": true,
+    "diffBytes": 93243,
+    "truncated": false,
+    "filesCount": 21,
+    "provider": "host-cli"
+  },
+  "codeReview": {},
+  "gateBypasses": [
+    {
+      "gate": "skill-audit",
+      "flag": "--allow-skill-audit-miss",
+      "reason": "required skill(s) not invoked: phase-build (no invocation in this slice)",
+      "severity": "warn"
+    }
+  ],
+  "stateAtSettle": {
+    "loopPositionBeforeSettle": "BUILD",
+    "revision": 182,
+    "sessionSubagentSpawns": 65
+  },
+  "assurance": {
+    "verifierRollup": [
+      {
+        "provider": "host-cli",
+        "gateCount": 1
+      }
+    ],
+    "evidenceTally": {
+      "ai-verified": 14,
+      "executed": 0,
+      "assertion": 0,
+      "mention": 0,
+      "unverified": 0
+    },
+    "overall": "strong"
+  },
+  "contentHash": {
+    "algorithm": "sha256",
+    "value": "5c65e7f9c436ce58d143a52788fdbe5fe5ef8b7c16a75eb4d76035e4c46c5e38"
+  }
+}

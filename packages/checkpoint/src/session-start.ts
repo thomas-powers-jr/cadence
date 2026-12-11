@@ -2,6 +2,7 @@ import { open, stat, unlink } from 'node:fs/promises';
 import type { FileHandle } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
+import { findNewestPrecompactRecord } from '@thomas-powers-jr/cadence-core';
 import { defaultExcludedCadenceDirs, defaultProjectMarker, resolveProjectDir } from './sensor.js';
 import { checkpointStatePath, readMachineState, transitionStore } from './state.js';
 import type { CheckpointState, TransitionContext } from './state.js';
@@ -19,6 +20,13 @@ import type { CheckpointState, TransitionContext } from './state.js';
  * + suggest). It prints nothing to stdout: cadence's own SessionStart banner
  * names the freshest SESSION handoff (phase 366) for the new session to read
  * with `cadence resume`, so there is no context to inject here.
+ *
+ * Phase 368 (rec-20261203-001): a walk that crosses `armed -> idle` means the
+ * session reset while the checkpoint was still owed a handoff. That edge is no
+ * longer silent: the store stamps the sticky `lastResetArmedAt` (settle reports
+ * it as a `checkpoint-stop` `session-reset` gate bypass) and the handler prints
+ * one stderr line naming the source, the arming time and, when one was written
+ * after the arming, the newest pre-compaction record.
  *
  * The pure half is `parseSessionStartPayload` and `nextResetEdge`; the impure
  * shell is `runSessionStart`.
@@ -110,6 +118,42 @@ export function nextResetEdge(state: CheckpointState): ResetEdge | null {
     case 'written':
       return { to: 'armed' };
   }
+}
+
+/** The newest pre-compaction record, as the notice names it. */
+export interface PrecompactPointer {
+  path: string;
+  generatedAt: string;
+}
+
+/**
+ * Pure: the one line (no trailing newline) printed after a reset walk crosses
+ * `armed -> idle` (phase 368). `armedAt` is the store's arming time, or
+ * `undefined` on a store written before phase 368. The record is named only
+ * when it was generated after the arming; with no known arming time it is
+ * never named.
+ */
+export function resetWhileArmedNotice(
+  source: string,
+  armedAt: string | undefined,
+  record: PrecompactPointer | null,
+): string {
+  const armedMs = armedAt !== undefined ? Date.parse(armedAt) : Number.NaN;
+  const since =
+    armedAt !== undefined && Number.isFinite(armedMs)
+      ? `since it armed at ${armedAt}`
+      : 'since it armed (the arming time was not recorded)';
+  const recordMs = record !== null ? Date.parse(record.generatedAt) : Number.NaN;
+  const pointer =
+    record !== null && Number.isFinite(armedMs) && Number.isFinite(recordMs) && recordMs > armedMs
+      ? ` The newest pre-compaction record is ${record.path}.`
+      : '';
+  return (
+    `${NOTICE_PREFIX}the ${oneLine(source)} session reset the checkpoint while it was armed: no handoff passed ` +
+    `the checkpoint gate ${since}. The reset is recorded as lastResetArmedAt in .cadence/checkpoint/state.json, ` +
+    `and settle reports it as a checkpoint-stop session-reset bypass.${pointer} Write the handoff with ` +
+    '`cadence handoff`.'
+  );
 }
 
 /** The longest walk (`settled -> reset -> resumed -> idle`). */
@@ -215,7 +259,12 @@ type Write = (chunk: string) => void;
  * claim), then takes one edge at a time from each result's state, stopping at
  * `idle` or at the first refusal (which has already written its one line).
  */
-async function walkToIdle(projectDir: string, opts: SessionStartRunOptions, write: Write): Promise<void> {
+async function walkToIdle(
+  projectDir: string,
+  source: string,
+  opts: SessionStartRunOptions,
+  write: Write,
+): Promise<void> {
   const read = readMachineState(projectDir);
   if (!read.ok) {
     write(`${read.reason}\n`);
@@ -228,6 +277,8 @@ async function walkToIdle(projectDir: string, opts: SessionStartRunOptions, writ
       return true;
     },
   };
+  // armedAt survives written -> armed, so the first read holds it for both walks.
+  const armedAt = read.armedAt;
   let state = read.state;
   for (let step = 0; step < MAX_RESET_EDGES; step++) {
     const edge = nextResetEdge(state);
@@ -238,6 +289,12 @@ async function walkToIdle(projectDir: string, opts: SessionStartRunOptions, writ
       ...(edge.ctx !== undefined ? { ctx: edge.ctx } : {}),
     });
     if (!result.ok) return;
+    if (state === 'armed' && result.state === 'idle') {
+      // Printed only after the store recorded the reset. The finder never throws.
+      const newest = await findNewestPrecompactRecord(projectDir);
+      write(`${resetWhileArmedNotice(source, armedAt, newest)}
+`);
+    }
     state = result.state;
   }
 }
@@ -300,7 +357,7 @@ async function sessionStart(opts: SessionStartRunOptions, write: Write): Promise
       // Closed before the walk, so the unlink below never meets an open handle.
       await handle.close();
     }
-    await walkToIdle(projectDir, opts, write);
+    await walkToIdle(projectDir, payload.source, opts, write);
   } finally {
     try {
       await removeOwnLock(lockPath, opts.unlinkLock ?? ((path: string) => unlink(path)));

@@ -54,6 +54,14 @@ export interface CollectAnomaliesContext {
    */
   checkpointForceRelease?: { lastForcedAt: string };
   /**
+   * Phase 368 (368-01): present iff settle found a checkpoint reset while
+   * armed (the sticky `lastResetArmedAt` in `.cadence/checkpoint/state.json`)
+   * at or after the active draft's `openDrafts[].since` — a session reset
+   * while the gate was still owed a handoff. Decided in settle, like
+   * `checkpointForceRelease`; omit the key when there is no such fact.
+   */
+  checkpointResetWhileArmed?: { lastResetArmedAt: string };
+  /**
    * Phase 346 (346-01): present iff the build-test-must-pass gate let a
    * failing test suite through (its `flags.buildTestBypass`) — `flag` is the
    * flag that fired, `command`/`exitCode` the failing run, `outputTail` its
@@ -212,6 +220,21 @@ export function collectAnomalies(
       severity: 'error',
       message: `checkpoint stop-gate force-released a session at its block ceiling during this draft (lastForcedAt ${lastForcedAt}), without a validated handoff`,
       context: { lastForcedAt },
+      ts: stamp(),
+    });
+  }
+
+  // checkpoint-reset-while-armed — single error event when a session reset
+  // (startup, clear or compact) walked the checkpoint out of armed during this
+  // draft, so no handoff passed the gate (phase 368). Mapped by settle to a
+  // `checkpoint-stop` / `session-reset` gate bypass.
+  if (ctx.checkpointResetWhileArmed) {
+    const { lastResetArmedAt } = ctx.checkpointResetWhileArmed;
+    events.push({
+      type: 'checkpoint-reset-while-armed',
+      severity: 'error',
+      message: `a session reset while the checkpoint was armed during this draft (lastResetArmedAt ${lastResetArmedAt}), so no handoff passed the checkpoint gate`,
+      context: { lastResetArmedAt },
       ts: stamp(),
     });
   }
