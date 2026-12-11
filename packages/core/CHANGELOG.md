@@ -1,5 +1,19 @@
 # @thomas-powers-jr/cadence-core
 
+## 1.78.0
+
+### Minor Changes
+
+- 06cced8: `cadence settle run` now records a session reset that happened while the checkpoint Stop gate was armed as a gate bypass (phase 368). Such a reset (`startup`, `clear` or `compact`) means the gate was still owed a handoff and none passed it. The checkpoint's SessionStart handler now stamps a sticky `lastResetArmedAt` in `.cadence/checkpoint/state.json` and prints one stderr line; when `lastResetArmedAt` is at or after the draft's open time, `SUMMARY.gateBypasses` gains `{ gate: 'checkpoint-stop', flag: 'session-reset', severity: 'error' }`, so that slice's `assurance.overall` cannot exceed `mixed`. A new `checkpoint-reset-while-armed` anomaly type carries the event; an absent, old or malformed record changes nothing. The Stop gate also no longer passes silently when an invalid handoff doc is left unchanged after a block: it re-checks that doc while the agent keeps stopping, so the block ceiling and its force-release are reached. Core now exports `findNewestPrecompactRecord`, which the reset notice uses to name a pre-compaction record written after the gate armed.
+
+### Patch Changes
+
+- f179ad8: The SessionStart banner now names the freshest SESSION handoff with a `Session handoff: <path> (label: …, generated_at: …) — cadence resume replays it` line, so a session that starts after `/clear` or compaction learns a handoff is waiting. It names the same doc `cadence resume` serves, comes before any `Pre-compaction record:` line, and a failed lookup adds nothing (phase 366).
+- 9cd2178: `install --local` now writes hook commands the host's hook shell can run (phase 367). Before, win32 paths were written unquoted with backslashes, so under Git Bash every Cadence hook failed with `MODULE_NOT_FOUND`. The Claude Code adapter writes `node '<shim>' hook --core-cli '<core>'`, single-quoted (forward slashes on Windows), which Git Bash and PowerShell both run, and a path containing a space stays one argument. The Codex adapter writes the same form on Linux and macOS; on Windows, where Codex runs hooks through `cmd.exe`, it writes the paths unquoted with forward slashes and refuses a path containing a space or a `cmd.exe` special character. Both shims gain `--core-cli <path>`, which runs core with the shim's own node and no shell; it overrides `--cadence`. A path the form cannot carry is refused before anything is written. `cadence doctor` warns when a managed hook command in `.claude/settings.json` or `.codex/hooks.json` still holds a backslash path. The `npx` commands and an explicit `--cadence` are unchanged, except that the generated local shim path is now quoted too.
+- f07a9d0: The skill-stamp cap never evicts an open slice's skill (phase 365; rec-20261203-005). Stamp pruning keeps stamps for at most 100 skills, and past that cap it evicted the skill whose newest stamp was oldest, deleting every one of its stamp entries, including the newest entry for an open slice's key that phase 364 keeps. So a required skill invoked early in a keyed slice, followed by 100 other distinct skills, lost its stamp and settle refused with `(no invocation in this slice)`. A skill with a stamp entry in an open slice (its `slice` is a key in `openDrafts`) is now exempt: the cap evicts only among the other skills, oldest first, never the skill just written, until at most 100 skills remain or no other candidate is left. The store can therefore hold more than 100 skills only by skills open slices hold, plus the one just written. Slices opened before phase 364 have no key and get no exemption.
+- Updated dependencies [06cced8]
+  - @thomas-powers-jr/cadence-types@1.78.0
+
 ## 1.77.1
 
 ### Patch Changes
