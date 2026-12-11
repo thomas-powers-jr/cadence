@@ -175,6 +175,13 @@ session to do the same. The shape of a healthy session:
    the old one is actually dead first, then resume in place — reattach to
    its worktree/session — rather than spinning up a fresh session or
    worktree against the same draft (see "The Zombie Session" below).
+   **After `/clear`:** when the SessionStart banner (the context the
+   SessionStart hook injects) carries a `Session handoff:` line, run
+   `cadence resume` before any other action. The banner only names the
+   doc; its "do not" lines and gotchas reach you only by reading it. After
+   a compaction, prefer the compaction summary, which is newer than the
+   handoff; run `cadence resume` only if the summary has lost a rule or a
+   decision you need. *(Operator review only — no hook enforces the read.)*
 2. **A unit of work is a phase, dogfooded.** New work is usually sourced
    from a Praxis recommendation (`cadence recommend`), converted to a phase,
    and run as SPEC/DRAFT → BUILD → SETTLE with real gates. Do not build
