@@ -4,6 +4,25 @@ All notable changes to this project are documented in this file. Format follows 
 
 ## [Unreleased]
 
+## [1.78.0] - 2026-12-10
+
+> Published to npm via the `Release` workflow (provenance), tag `v1.78.0`. Per-package bumps managed by changesets, lockstep across all five published packages.
+
+### Added
+
+- **Settle records a session reset while the checkpoint was armed.** A SessionStart reset (`startup`, `clear` or `compact`) that walks the checkpoint Stop gate out of `armed` (it was still owed a handoff) now stamps a sticky `lastResetArmedAt` in `.cadence/checkpoint/state.json` and prints one stderr line. When it is at or after the draft's open time, `SUMMARY.gateBypasses` gains `{ gate: 'checkpoint-stop', flag: 'session-reset', severity: 'error' }`, so the slice's `assurance.overall` cannot exceed `mixed`. A new `checkpoint-reset-while-armed` anomaly type carries the event. Core now exports `findNewestPrecompactRecord`. (Phase `368`, rec-20261203-001, #653.)
+- **The SessionStart banner names the freshest SESSION handoff** with a `Session handoff: <path> (label: …, generated_at: …) — cadence resume replays it` line, so a session that starts after `/clear` or compaction learns a handoff is waiting. (Phase `366`, rec-20261210-002, #650.)
+
+### Fixed
+
+- **The checkpoint Stop gate reaches its block ceiling when an invalid handoff doc is left unchanged.** The validator round trip moved `since` past the doc's mtime, so later stops found no doc and passed silently, with no force-release. The gate now looks back to when the chain armed and re-checks that doc while the agent keeps stopping; a fresh turn stays silent. Settle and the store also reject impossible calendar timestamps (`2026-02-31`, hour 24), which `Date.parse` rolled over into real dates. (Phase `368`, rec-20261210-003, #653.)
+- **`install --local` writes hook commands the host's hook shell can run.** Paths are forward-slash, single-quoted for Claude Code (Git Bash, PowerShell) and for Codex on Linux/macOS, and unquoted for Codex on Windows (`cmd.exe`); a new shim flag `--core-cli <path>` passes the core path as one argument. Before, unquoted Windows backslash paths failed every Cadence hook under Git Bash with `MODULE_NOT_FOUND`. `cadence doctor` warns on a managed command that still holds a backslash path. (Phase `367`, rec-20261210-001, #652.)
+- **The skill-stamp cap never evicts an open slice's skill.** Past the 100-skill cap, a required skill invoked early in a keyed slice could lose its stamp, and settle refused with `(no invocation in this slice)`. (Phase `365`, rec-20261203-005, #641.)
+
+### Upgrade notes
+
+- **Re-run `install --local`** for a project installed that way on Windows, so its hook commands take the new form; `cadence doctor` names any that still hold a backslash path.
+
 ## [1.77.1] - 2026-12-05
 
 > Published to npm via the `Release` workflow (provenance), tag `v1.77.1`. Per-package bumps managed by changesets, lockstep across all five published packages.
