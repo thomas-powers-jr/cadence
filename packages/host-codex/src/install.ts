@@ -3,6 +3,8 @@ import { dirname, join } from 'node:path';
 import { mergeManagedHookEntries } from '@thomas-powers-jr/cadence-host-toolkit/install-merge';
 import type { ManagedHookEntry } from '@thomas-powers-jr/cadence-host-toolkit/install-merge';
 import { CODEX_EXPECTED_HOOKS } from '@thomas-powers-jr/cadence-host-toolkit';
+import { buildLocalHookCommand, buildLocalShimPart } from '@thomas-powers-jr/cadence-host-toolkit/hook-command';
+import type { LocalPaths } from '@thomas-powers-jr/cadence-host-toolkit/locate-self';
 import { resolveLocalPaths } from './locate-self.js';
 
 export interface InstallOptions {
@@ -24,6 +26,47 @@ export interface InstallOptions {
    * defaults. Monorepo dogfood only — writes machine-absolute paths.
    */
   local?: boolean;
+  /**
+   * Phase 367: the local shim and core paths `local` uses. A test seam;
+   * omitted, they are resolved from this package's own location.
+   */
+  localPaths?: LocalPaths;
+  /** Phase 367: the platform the hook commands are for. Default `process.platform`. */
+  platform?: NodeJS.Platform;
+}
+
+/**
+ * The hook command every managed entry runs (phase 367). Codex runs hook
+ * commands through `cmd.exe` on Windows, which does not honor single quotes,
+ * so with `local` on win32 each path is written with forward slashes and
+ * unquoted (`node C:/…/cli.js hook --core-cli C:/…/index.js`), refusing a path
+ * with a space or a character cmd.exe treats specially. Elsewhere paths are
+ * single-quoted, as for Claude Code. A caller's `command` is used verbatim as
+ * the shim part. A non-empty `cadenceCommand` keeps the `--cadence "<cmd>"`
+ * form, verbatim; an empty one is ignored, as before. Throws, before anything
+ * is written, when a path cannot be carried.
+ */
+function resolveHookCommand(opts: InstallOptions): string {
+  const npxBase = 'npx @thomas-powers-jr/cadence-host-codex hook';
+  const platform = opts.platform ?? process.platform;
+  const style = { platform, style: platform === 'win32' ? 'cmd' : 'quoted' } as const;
+  const refuse = (reason: string): never => {
+    throw new Error(`Refusing to install: ${reason}. Move the project to a path without one.`);
+  };
+  if (opts.cadenceCommand) {
+    let base = opts.command ?? npxBase;
+    if (opts.command === undefined && opts.local) {
+      const shim = buildLocalShimPart((opts.localPaths ?? resolveLocalPaths()).shimCli, style);
+      base = shim.ok ? shim.command : refuse(shim.reason);
+    }
+    return `${base} --cadence "${opts.cadenceCommand}"`;
+  }
+  if (!opts.local) return opts.command ?? npxBase;
+  const built = buildLocalHookCommand(opts.localPaths ?? resolveLocalPaths(), {
+    ...style,
+    ...(opts.command !== undefined ? { base: opts.command } : {}),
+  });
+  return built.ok ? built.command : refuse(built.reason);
 }
 
 type HookEntry = ManagedHookEntry;
@@ -40,10 +83,7 @@ interface HooksFile {
  * preserved. Hooks are project-scoped — unlike the global slash-command prompts.
  */
 export async function installHooks(root: string, opts: InstallOptions = {}): Promise<void> {
-  const local = opts.local ? resolveLocalPaths() : null;
-  const base = opts.command ?? (local ? `node ${local.shimCli} hook` : 'npx @thomas-powers-jr/cadence-host-codex hook');
-  const cadenceCommand = opts.cadenceCommand ?? (local ? `node ${local.coreCli}` : undefined);
-  const command = cadenceCommand ? `${base} --cadence "${cadenceCommand}"` : base;
+  const command = resolveHookCommand(opts);
   const hooksPath = join(root, opts.hooksPath ?? '.codex/hooks.json');
 
   let current: HooksFile = {};

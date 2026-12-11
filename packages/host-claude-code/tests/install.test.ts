@@ -143,8 +143,8 @@ describe('installHooks', () => {
     const cfg = JSON.parse(await readFile(join(root, '.claude/settings.json'), 'utf8'));
     const cmd = cfg.hooks.SessionStart[0].hooks[0].command;
     expect(cmd).not.toMatch(/npx /);
-    expect(cmd).toMatch(/^node .+host-claude-code[\\/]dist[\\/]cli\.js hook /);
-    expect(cmd).toMatch(/--cadence "node .+core[\\/]dist[\\/]cli[\\/]index\.js"/);
+    // Phase 367: forward slashes, single-quoted, core passed as --core-cli.
+    expect(cmd).toMatch(/^node '[^'\\]+\/host-claude-code\/dist\/cli\.js' hook --core-cli '[^'\\]+\/core\/dist\/cli\/index\.js'$/);
   });
 
   it('local=true is overridden by explicit opts.command / opts.cadenceCommand', async () => {

@@ -11,9 +11,14 @@ interface Result {
   code: number;
 }
 
+// Phase 367: run the command the way Codex does — through cmd.exe on win32
+// (`COMSPEC /C`, the command passed verbatim), `sh -c` elsewhere.
 function runShellCommand(cmd: string, cwd: string, stdin: string): Promise<Result> {
   return new Promise((resolve) => {
-    const p = spawn(cmd, { cwd, shell: true });
+    const p =
+      process.platform === 'win32'
+        ? spawn(process.env['ComSpec'] ?? 'cmd.exe', ['/d', '/s', '/c', cmd], { cwd, windowsVerbatimArguments: true })
+        : spawn('sh', ['-c', cmd], { cwd });
     let stdout = '';
     let stderr = '';
     p.stdout?.on('data', (d) => (stdout += d.toString()));
@@ -38,8 +43,13 @@ describe('codex install --local round-trip', () => {
     await installHooks(active.root, { local: true });
     const cfg = JSON.parse(await readFile(join(active.root, '.codex/hooks.json'), 'utf8'));
     const cmd = cfg.hooks.SessionStart[0].hooks[0].command as string;
-    expect(cmd).toMatch(/host-codex[\\/]dist[\\/]cli\.js hook/);
-    expect(cmd).toMatch(/--cadence "node .+core[\\/]dist[\\/]cli[\\/]index\.js"/);
+    // Phase 367: core passed as --core-cli; unquoted forward slashes on win32
+    // (cmd.exe), single-quoted elsewhere.
+    expect(cmd).toMatch(
+      process.platform === 'win32'
+        ? /^node [^'"\\ ]+\/host-codex\/dist\/cli\.js hook --core-cli [^'"\\ ]+\/core\/dist\/cli\/index\.js$/
+        : /^node '[^']+\/host-codex\/dist\/cli\.js' hook --core-cli '[^']+\/core\/dist\/cli\/index\.js'$/,
+    );
 
     const r = await runShellCommand(
       cmd,

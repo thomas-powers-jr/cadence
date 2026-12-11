@@ -1,0 +1,77 @@
+{
+  "draftId": "367-01",
+  "tasks": {
+    "T1": {
+      "status": "DONE",
+      "notes": "phase 367 T1: TDD; amended after Codex review 1 (Codex win32 cmd form, platform option, review fixes); full suite green",
+      "touchedFiles": [
+        ".changeset/367-hook-command-paths.md",
+        "docs/claude-code.md",
+        "docs/reference/commands.md",
+        "packages/core/src/doctor/host-hooks-state.ts",
+        "packages/core/src/doctor/host-hooks.ts",
+        "packages/core/src/doctor/run.ts",
+        "packages/core/tests/docs/hook-core-cli.test.ts",
+        "packages/core/tests/doctor/hook-backslash-paths.test.ts",
+        "packages/host-claude-code/src/cli.ts",
+        "packages/host-claude-code/src/install.ts",
+        "packages/host-claude-code/tests/install-local-paths.test.ts",
+        "packages/host-claude-code/tests/install.test.ts",
+        "packages/host-claude-code/tests/local-roundtrip.test.ts",
+        "packages/host-claude-code/tests/powershell-transport.test.ts",
+        "packages/host-claude-code/tests/shim-core-cli.test.ts",
+        "packages/host-codex/src/cli.ts",
+        "packages/host-codex/src/install.ts",
+        "packages/host-codex/tests/install-local-paths.test.ts",
+        "packages/host-codex/tests/install.test.ts",
+        "packages/host-codex/tests/local-roundtrip.test.ts",
+        "packages/host-codex/tests/shim-core-cli.test.ts",
+        "packages/host-toolkit/package.json",
+        "packages/host-toolkit/src/hook-command.ts",
+        "packages/host-toolkit/src/routing.ts",
+        "packages/host-toolkit/tests/hook-command.test.ts",
+        "docs/handoffs/HANDOFF-367-369-release-checkpoint-ship.md"
+      ],
+      "updatedAt": "2026-12-11T01:56:50.544Z",
+      "execution": "inline",
+      "isolation": "none",
+      "hooksObserved": true
+    },
+    "T2": {
+      "status": "DONE",
+      "notes": "phase 367 T2: TDD; amended after Codex review 1 (Codex win32 cmd form, platform option, review fixes); full suite green",
+      "touchedFiles": [],
+      "updatedAt": "2026-12-11T01:56:51.550Z",
+      "execution": "inline",
+      "isolation": "none",
+      "hooksObserved": true
+    },
+    "T3": {
+      "status": "DONE",
+      "notes": "phase 367 T3: TDD; amended after Codex review 1 (Codex win32 cmd form, platform option, review fixes); full suite green",
+      "touchedFiles": [],
+      "updatedAt": "2026-12-11T01:56:52.585Z",
+      "execution": "inline",
+      "isolation": "none",
+      "hooksObserved": true
+    },
+    "T4": {
+      "status": "DONE",
+      "notes": "phase 367 T4: TDD; amended after Codex review 1 (Codex win32 cmd form, platform option, review fixes); full suite green",
+      "touchedFiles": [],
+      "updatedAt": "2026-12-11T01:56:53.588Z",
+      "execution": "inline",
+      "isolation": "none",
+      "hooksObserved": true
+    },
+    "T5": {
+      "status": "DONE",
+      "notes": "phase 367 T5: TDD; amended after Codex review 1 (Codex win32 cmd form, platform option, review fixes); full suite green",
+      "touchedFiles": [],
+      "updatedAt": "2026-12-11T01:56:54.587Z",
+      "execution": "inline",
+      "isolation": "none",
+      "hooksObserved": true
+    }
+  }
+}

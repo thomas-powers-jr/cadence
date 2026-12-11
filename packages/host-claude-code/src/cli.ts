@@ -9,6 +9,7 @@ import { routeHookEvent } from './shim.js';
 import {
   cwdDivergenceNotice,
   planCoreSpawn,
+  planShimCoreSpawn,
   resolveHookShimExit,
   type HookShimOutcome,
 } from '@thomas-powers-jr/cadence-host-toolkit';
@@ -98,7 +99,8 @@ program
   .command('hook')
   .description('Shim invoked by Claude Code hooks: translates stdin and calls cadence hook <event>')
   .option('--cadence <cmd>', 'base command to invoke core (default: "npx @thomas-powers-jr/cadence-core")', 'npx @thomas-powers-jr/cadence-core')
-  .action(async (opts: { cadence: string }) => {
+  .option('--core-cli <path>', 'path to the core CLI script; run with this node and no shell (overrides --cadence)')
+  .action(async (opts: { cadence: string; coreCli?: string }) => {
     // Phase 345 (AC-6): the exit-code policy lives in host-toolkit's pure
     // resolveHookShimExit — `pre-compact` never blocks a compaction (every
     // non-zero core exit, spawn failure or shim error ends at exit 0 with one
@@ -118,9 +120,13 @@ program
       abstractEvent = routed.abstractEvent;
       const { translatedStdin } = routed;
       if (abstractEvent === null) return; // exit 0 silently for unmapped events
-      const [exe, ...baseArgs] = opts.cadence.split(/\s+/).filter(Boolean);
-      if (!exe) {
-        finish({ kind: 'error', message: '--cadence command is empty' });
+      // Phase 367: --core-cli runs core with this node and no shell, the
+      // path as one argument; it overrides --cadence.
+      const planned = planShimCoreSpawn(opts, abstractEvent, process.execPath, (exe, args) =>
+        planCoreSpawn(exe, args, process.platform),
+      );
+      if (!planned.ok) {
+        finish({ kind: 'error', message: planned.message });
         return;
       }
 
@@ -145,7 +151,7 @@ program
       const shimCwd = process.cwd();
       process.stderr.write(cwdDivergenceNotice(abstractEvent, payloadCwd, shimCwd));
 
-      const plan = planCoreSpawn(exe, [...baseArgs, 'hook', abstractEvent], process.platform);
+      const { plan } = planned;
       const child = spawn(plan.command, plan.args, {
         stdio: ['pipe', 'inherit', 'inherit'],
         shell: plan.shell,

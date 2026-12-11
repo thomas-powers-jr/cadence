@@ -7,6 +7,7 @@ import { installHooks, type InstallOptions } from './install.js';
 import { installCommands, resolveCodexHome, type InstallCommandsOptions } from './install-commands.js';
 import { routeHookEvent } from './shim.js';
 import { codexCapabilities } from './capabilities.js';
+import { planShimCoreSpawn } from '@thomas-powers-jr/cadence-host-toolkit';
 
 // Read the real version from package.json so `--version` never drifts.
 const pkg = JSON.parse(
@@ -86,7 +87,8 @@ program
   .command('hook')
   .description('Shim invoked by Codex hooks: translates stdin and calls cadence hook <event>')
   .option('--cadence <cmd>', 'base command to invoke core (default: "npx @thomas-powers-jr/cadence-core")', 'npx @thomas-powers-jr/cadence-core')
-  .action(async (opts: { cadence: string }) => {
+  .option('--core-cli <path>', 'path to the core CLI script; run with this node and no shell (overrides --cadence)')
+  .action(async (opts: { cadence: string; coreCli?: string }) => {
     try {
       let raw = '';
       if (!process.stdin.isTTY) {
@@ -94,9 +96,15 @@ program
       }
       const { abstractEvent, translatedStdin } = routeHookEvent(raw);
       if (abstractEvent === null) return; // exit 0 silently for unmapped events
-      const [exe, ...baseArgs] = opts.cadence.split(/\s+/).filter(Boolean);
-      if (!exe) {
-        process.stderr.write('--cadence command is empty\n');
+      // Phase 367: --core-cli runs core with this node and no shell, the path
+      // as one argument; it overrides --cadence (whose plan is unchanged).
+      const planned = planShimCoreSpawn(opts, abstractEvent, process.execPath, (exe, args) => ({
+        command: exe,
+        args,
+        shell: process.platform === 'win32',
+      }));
+      if (!planned.ok) {
+        process.stderr.write(`${planned.message}\n`);
         process.exitCode = 1;
         return;
       }
@@ -138,9 +146,10 @@ program
           );
         }
       }
-      const child = spawn(exe, [...baseArgs, 'hook', abstractEvent], {
+      const { plan } = planned;
+      const child = spawn(plan.command, plan.args, {
         stdio: ['pipe', 'inherit', 'inherit'],
-        shell: process.platform === 'win32',
+        shell: plan.shell,
         ...(spawnCwd !== undefined ? { cwd: spawnCwd } : {}),
       });
       child.stdin.write(stdinToSend);

@@ -3486,7 +3486,26 @@ Write Claude Code hook entries and slash commands into the project
 `--no-hooks`) and writes slash command files into `.claude/commands/` (unless
 `--no-commands`). The `--local` flag is intended for monorepo development;
 it substitutes `npx` invocations with absolute paths to the local build
-outputs.
+outputs. Since phase 367 each managed hook command is
+`node '<shim>' hook --core-cli '<core>'`: both paths are single-quoted (with
+forward slashes on Windows; elsewhere a backslash is kept as an ordinary
+file-name character), so Git Bash and PowerShell (the shells Claude Code runs
+hooks with on Windows) both run it, and a path containing a space stays one
+argument. A path containing a single quote (or a `‘ ’ ‚ ‛` typographic quote,
+which PowerShell also treats as one) or a newline is refused and nothing is
+written. An explicit `--command` is used verbatim as the shim part; an
+explicit non-empty `--cadence` keeps the `--cadence "<cmd>"` form, verbatim,
+with the generated shim path still quoted, and an empty one is ignored.
+Re-running the install replaces an older managed entry, and `cadence doctor`'s
+`host-hooks` and `codex-hooks` checks warn about a managed command that still
+holds a backslash path.
+
+The Codex adapter's `install --local` writes the same single-quoted form on
+Linux and macOS. On Windows Codex runs hook commands through `cmd.exe`, which
+does not treat single quotes as quotes, so there each path is written with
+forward slashes and unquoted, `node C:/…/cli.js hook --core-cli C:/…/index.js`,
+and a path containing a space or a character `cmd.exe` treats specially
+(`" % ^ & | < > ! ( )`) is refused.
 
 Most installed slash commands are thin wrappers over a single `cadence`
 subcommand (`/cadence-draft`, `/cadence-approve`, `/cadence-settle`, …). The
@@ -3513,7 +3532,15 @@ Shim invoked by Claude Code hooks: translates stdin and calls cadence hook <even
 | Option | Default | Description |
 |---|---|---|
 | `--cadence <cmd>` | `"npx @thomas-powers-jr/cadence-core"` | Base command to invoke core |
+| `--core-cli <path>` | — | Path to the core CLI script; run with this node and no shell (overrides `--cadence`) |
 | `-h, --help` | — | Display help for command |
+
+**`--core-cli <path>`** (phase 367) — the shim runs `node <path> hook <event>`
+with its own node and no shell on every platform, so the path reaches node as
+one argument (`--cadence` is split on whitespace and, on win32, run through
+`cmd.exe`). When both are given, `--core-cli` wins. `install --local` writes
+it. The Codex shim, `cadence-host-codex hook`, takes the same
+`--core-cli <path>` with the same precedence.
 
 **Behavior** — this command is invoked by Claude Code at hook time (e.g.
 `PostToolUse`). It reads the hook payload from stdin, translates it into an

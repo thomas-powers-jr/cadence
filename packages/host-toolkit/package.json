@@ -31,6 +31,10 @@
     "./install-merge": {
       "import": "./dist/install-merge.js",
       "types": "./dist/install-merge.d.ts"
+    },
+    "./hook-command": {
+      "import": "./dist/hook-command.js",
+      "types": "./dist/hook-command.d.ts"
     }
   },
   "files": [

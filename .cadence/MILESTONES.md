@@ -1469,6 +1469,12 @@ changeset (example/test-only change, no published-package surface).*
   carries a `Session handoff:` line pointing at the doc `cadence resume`
   resolves, so a session that starts after `/clear` or compaction knows a
   handoff is waiting (rec-20261210-002, D-CH).
+- **Phase 367** — local hook commands the host's hook shell can run:
+  `install --local` writes forward-slash paths, single-quoted for Claude Code
+  (Git Bash, PowerShell) and Codex on Linux/macOS, unquoted for Codex on
+  Windows (`cmd.exe`), with a new shim flag `--core-cli` so the core path
+  reaches node as one argument; doctor warns on old backslash commands
+  (rec-20261210-001).
 
 
 

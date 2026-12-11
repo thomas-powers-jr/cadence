@@ -83,6 +83,12 @@ Options:
                      (monorepo dogfood)
 ```
 
+With `--local`, each managed hook command is
+`node '<shim>' hook --core-cli '<core>'` (phase 367): forward slashes and
+single quotes, so it runs under both Git Bash and PowerShell, which Claude
+Code uses for hooks on Windows. A path containing a quote or newline is
+refused.
+
 **Skip hooks only** (keep existing slash commands):
 
 ```sh

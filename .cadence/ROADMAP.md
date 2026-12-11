@@ -5165,6 +5165,48 @@ handoff code only.
   on each SessionStart, and with a pre-compaction record the directory is
   scanned twice — 11.5 ms for this repo's 42 docs against a ~700 ms hook.
 
+### Phase 367 — local hook commands the host's hook shell can run (rec-20261210-001)
+
+**Objective.** `install --local` wrote `node <shim> hook --cadence "node
+<core>"` with unquoted win32 backslash paths; under Git Bash every Cadence hook
+failed with `MODULE_NOT_FOUND`. Tier `standard` (installer, shim transport,
+doctor). Operator decision: shape C, a `--core-cli <path>` shim flag.
+
+**As built.**
+- T1: host-toolkit `formatHookPath` / `buildLocalShimPart` /
+  `buildLocalHookCommand` (style `quoted`: single quotes, refusing quote
+  characters or newlines; style `cmd`: unquoted, refusing whitespace and
+  `" % ^ & | < > ! ( )`; backslashes to `/` only on win32), and pure
+  `planCoreCliSpawn` / `planShimCoreSpawn`.
+- T2/T3: both installers take `platform` (default `process.platform`).
+  Claude Code writes `node '<shim>' hook --core-cli '<core>'` everywhere
+  (it runs hooks through Git Bash or PowerShell, measured). Codex writes the
+  same on Linux/macOS and, on win32, where it runs hooks through `cmd.exe`,
+  `node C:/…/cli.js hook --core-cli C:/…/index.js`. Both shims gain
+  `--core-cli`, run with their own node and no shell; it overrides `--cadence`.
+  The two `local-roundtrip` tests now run through the host's real shell
+  (PowerShell for Claude Code and `cmd.exe /d /s /c` for Codex on win32,
+  `sh -c` elsewhere) instead of `shell: true`.
+- T4: `cadence doctor`'s `host-hooks` and `codex-hooks` warn (no fix id) on a
+  managed command still holding a backslash path.
+- T5: `commands.md`, `claude-code.md`, a doc test, and a lockstep patch changeset.
+- Codex review 1 (before settle) found Codex's win32 shell is `cmd.exe`, so
+  the single-quoted form first built for Codex would have broken it (measured:
+  `MODULE_NOT_FOUND`), plus three smaller issues (POSIX backslashes,
+  `--local` + `--cadence`, empty `--cadence`). The DRAFT was amended in BUILD
+  (ACs 13–17) and re-approved. Codex review 2: no high/medium; its low
+  (the Codex warning wrongly blamed Git Bash) fixed. Both reviews and the PC
+  measurements are saved beside the DRAFT.
+- The new shim tests strip `NODE_V8_COVERAGE` from the spawned shim; local
+  coverage runs on Windows also produced intermittent all-zero reports that
+  did not reproduce on re-run (CI is the record).
+- Built inline; settled with `--allow-skill-audit-miss` (operator-approved).
+  Files changed outside the DRAFT's `files:` lists: the existing shape
+  assertions in both adapters' `install.test.ts` and `local-roundtrip.test.ts`
+  and in `powershell-transport.test.ts`, updated to the new form (settle
+  flagged `host-codex/tests/local-roundtrip.test.ts`).
+- Not done: an interactive Codex session running the installed hook.
+
 ### Phase 237 — Invariant promotion from recurring findings *(sketch — contingent)*
 
 **Gate to entry.** Phase 236 settled and has produced enough routed findings for

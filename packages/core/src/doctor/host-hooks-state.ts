@@ -5,6 +5,7 @@ import {
   hasManagedCadence,
   hasStaleScopeManagedHook,
   findMissingManagedHooks,
+  findBackslashManagedCommand,
   type ExpectedManagedHook,
 } from './host-hooks.js';
 
@@ -25,7 +26,13 @@ export type HostHooksInstallState =
   /** `firstManagedEntry`: the first `_managedBy: "cadence"` entry in document
    *  order (`hooks` object key order, then array order), or `null` if none
    *  could be located (defensive; a complete install always has one). */
-  | { kind: 'complete'; firstManagedEntry: Record<string, unknown> | null };
+  | {
+      kind: 'complete';
+      firstManagedEntry: Record<string, unknown> | null;
+      /** Phase 367: the first managed command holding a backslash path (the
+       *  pre-367 `install --local` form), present only when one exists. */
+      backslashCommand?: string;
+    };
 
 /** The first `_managedBy: "cadence"` hook entry in a parsed settings document,
  *  walked in document order: `hooks` object key order, then each event's array order. */
@@ -63,7 +70,12 @@ export function classifyHostHooksSettings(
   const missing = findMissingManagedHooks(parsed);
   if (missing.length > 0) return { kind: 'incomplete', missing };
   if (hasManagedCadence(parsed)) {
-    return { kind: 'complete', firstManagedEntry: firstManagedCadenceEntry(parsed) };
+    const backslashCommand = findBackslashManagedCommand(parsed);
+    return {
+      kind: 'complete',
+      firstManagedEntry: firstManagedCadenceEntry(parsed),
+      ...(backslashCommand !== null ? { backslashCommand } : {}),
+    };
   }
   if (hasStaleScopeManagedHook(parsed)) return { kind: 'stale-scope' };
   return { kind: 'no-managed-entries' };
