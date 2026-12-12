@@ -1991,3 +1991,19 @@ Codex findings 352-3 and 350-2, confirmed. (352-3) The boundary-scan bypass reco
 - next: cadence milestone propose
 
 Codex findings 350-1, 350-3 and 350-4, confirmed. (1) draft-check.ts loads config only when a warn-severity issue exists; a malformed .cadence/config.json then throws into the catch and exits 1, while a clean DRAFT exits 0, against the documented warning-only exit 0. Degrade to printing the warning without anomaly emission when config cannot load (best-effort, with a notice). (3) commands.md:361 says draft check 'does not modify any files', but with notify.transport file and anomaly-notify in the cell a coherence-warn is appended to the anomaly log. (4) commands.md:389 says approve 'shows' the anomaly line whenever anomaly-notify is in the cell; delivery depends on notify.transport (none emits nothing, file writes the log).
+
+## rec-20261212-001 — Skill-audit stamp missing after a Skill invocation inside an EnterWorktree session
+
+- status: candidate
+- ready: needs-evidence
+- priority: medium
+- leverage: 5/10
+- risk: 5/10
+- confidence: 70%
+- decay: fresh
+- areas: hooks, skill-audit, worktrees
+- files: packages/core/src/hooks/handlers.ts, packages/core/src/state/skill-stamps.ts
+- evidence: phase 372 session 2026-12-12: two refused settles at skill-audit; stamp appeared only on the third Skill invocation
+- next: cadence milestone propose
+
+Phase 372 settle refused twice at skill-audit: the first Skill(phase-build) invocation in the 372 worktree session left no stamp anywhere (no .cadence/local/skill-stamps in the worktree, none new in the primary checkout). A second invocation a few minutes later wrote a correct stamp (slice key matched) and settle passed. Cause unknown: candidates are a PostToolUse Skill hook that did not fire on that invocation, or a hook run whose cwd was not the worktree. Diagnose before the next worktree phase; settle --dry-run already surfaces the miss.
