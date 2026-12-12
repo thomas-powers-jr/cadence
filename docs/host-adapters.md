@@ -151,7 +151,11 @@ any non-zero core exit, signal, spawn failure or shim error resolves to exit 0
 with one stderr line naming the cause. A shim that uses it cannot block a
 compaction even when it runs against an older core that rejects the event
 (phase 345). Its `./locate-self` and `./install-merge` subpaths hold the self-
-locating and managed-marker merge helpers.
+locating and managed-marker merge helpers, `./hook-command` builds the
+installed hook command string, and `./child-stdin` (phase 370) guards the
+spawned core's stdin so a core that exits before reading it leaves the shim
+with core's exit code instead of an unhandled closed-pipe (`EPIPE`, or `EOF`
+on Windows) crash.
 
 The shim and locate-self are **host-internal plumbing** — the contract does not
 pin their shapes, because how a host hands you a raw event and how you find your

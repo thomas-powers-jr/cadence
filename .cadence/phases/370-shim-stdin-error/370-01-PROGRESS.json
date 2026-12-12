@@ -1,0 +1,30 @@
+{
+  "draftId": "370-01",
+  "tasks": {
+    "T1": {
+      "status": "DONE",
+      "notes": "guardChildStdin in host-toolkit ./child-stdin: on('error') ignores EPIPE/EOF/ECONNRESET, other errors one stderr line, never throws; export map entry; docs/host-adapters.md subpath sentence. Review APPROVE (verified EOF on win32 and guarded exit code by experiment); M1/M2 applied. Main thread: host-toolkit 96 pass (AC tests 3/3 after M2), typecheck/lint clean.",
+      "touchedFiles": [
+        "docs/host-adapters.md",
+        "packages/host-claude-code/src/cli.ts",
+        "packages/host-codex/src/cli.ts",
+        "packages/host-toolkit/package.json",
+        "packages/host-claude-code/tests/shim-stdin-closed.test.ts",
+        "packages/host-codex/tests/shim-stdin-closed.test.ts",
+        "packages/host-toolkit/src/child-stdin.ts",
+        "packages/host-toolkit/tests/child-stdin.test.ts"
+      ],
+      "updatedAt": "2026-12-12T03:13:30.978Z",
+      "hooksObserved": true
+    },
+    "T2": {
+      "status": "DONE",
+      "notes": "both shims call guardChildStdin(child.stdin, process.stderr) between spawn and first write; nothing else changed. AC-3/AC-4 end-to-end tests (stub exits 7 without reading stdin, 2,000,000-char pad) red before (Unhandled 'error' event) and green after; repro script 40/40 + 20/20 clean. Changeset patch x3. Combined T2+whole-branch review READY TO MERGE. Main thread: host-codex 73 pass, host-claude-code 142 pass, typecheck/lint clean.",
+      "touchedFiles": [
+        ".changeset/370-shim-stdin-error.md"
+      ],
+      "updatedAt": "2026-12-12T03:16:54.582Z",
+      "hooksObserved": true
+    }
+  }
+}

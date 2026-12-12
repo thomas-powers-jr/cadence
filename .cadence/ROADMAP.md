@@ -5283,6 +5283,31 @@ Publishes nothing itself: the first publish is the next release.
 - Risk carried to the release: the first publish of a new package name needs
   an `NPM_TOKEN` allowed to create packages; a dry run cannot show that.
 
+### Phase 370 — hook shims survive a core that exits before reading stdin (rec-20261211-001)
+
+**Objective.** Both hook shims wrote the payload into core's stdin with no
+`'error'` listener, so a core that exited before reading it crashed the shim
+(`EPIPE`, or `EOF` on Windows) with exit 1 and a stack trace instead of core's
+exit code. This was the likely cause of the macOS-only flake in both
+packages' `shim-core-cli.test.ts`, which failed three times on 2026-12-11
+(PR #655 and twice on PR #657). Reproduced locally with a 2 MB payload: 40 of
+40 and 20 of 20 crashes. Tier `standard` (host adapters only).
+
+**As built.**
+- T1: `guardChildStdin` in a new `@thomas-powers-jr/cadence-host-toolkit/child-stdin`
+  subpath attaches a persistent `'error'` listener: `EPIPE`, `EOF` and
+  `ECONNRESET` are ignored, any other write error prints one `hook shim:`
+  stderr line, and it never throws. `docs/host-adapters.md` now names the
+  toolkit's four subpaths.
+- T2: both shims call it between `spawn` and the first write; nothing else in
+  routing, translation or exit handling changed. New end-to-end tests in
+  both packages use a stub core that exits 7 without reading stdin and a
+  payload with a 2,000,000-character pad, which makes the race happen on
+  every run: red before the fix, green after (40 of 40 and 20 of 20 clean in
+  the repro script).
+- Not covered: the Claude Code PreCompact one-stderr-line promise can gain a
+  second line on a rare non-pipe write error.
+
 ### Phase 237 — Invariant promotion from recurring findings *(sketch — contingent)*
 
 **Gate to entry.** Phase 236 settled and has produced enough routed findings for

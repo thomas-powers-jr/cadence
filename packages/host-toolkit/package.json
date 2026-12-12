@@ -35,6 +35,10 @@
     "./hook-command": {
       "import": "./dist/hook-command.js",
       "types": "./dist/hook-command.d.ts"
+    },
+    "./child-stdin": {
+      "import": "./dist/child-stdin.js",
+      "types": "./dist/child-stdin.d.ts"
     }
   },
   "files": [

@@ -8,6 +8,7 @@ import { installCommands, resolveCodexHome, type InstallCommandsOptions } from '
 import { routeHookEvent } from './shim.js';
 import { codexCapabilities } from './capabilities.js';
 import { planShimCoreSpawn } from '@thomas-powers-jr/cadence-host-toolkit';
+import { guardChildStdin } from '@thomas-powers-jr/cadence-host-toolkit/child-stdin';
 
 // Read the real version from package.json so `--version` never drifts.
 const pkg = JSON.parse(
@@ -152,6 +153,9 @@ program
         shell: plan.shell,
         ...(spawnCwd !== undefined ? { cwd: spawnCwd } : {}),
       });
+      // Phase 370: a core that exits before reading stdin must not crash the
+      // shim; its exit code is the shim's.
+      guardChildStdin(child.stdin, process.stderr);
       child.stdin.write(stdinToSend);
       child.stdin.end();
       await new Promise<void>((resolve) => {

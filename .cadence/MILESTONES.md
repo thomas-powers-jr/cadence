@@ -1487,6 +1487,10 @@ changeset (example/test-only change, no published-package surface).*
   `checkpoint-hooks` doctor check reports whether its Stop hook, SessionStart
   hook and statusline sensor are installed, and an install page explains what
   the threshold measures (rec-20261210-004).
+- **Phase 370** — hook shims survive a core that exits before reading stdin:
+  a shared host-toolkit guard ignores the closed-pipe error, so the shim
+  exits with core's own code instead of crashing with exit 1; the likely
+  cause of the macOS-only `shim-core-cli.test.ts` flake (rec-20261211-001).
 
 
 

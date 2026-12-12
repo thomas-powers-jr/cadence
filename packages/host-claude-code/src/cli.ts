@@ -13,6 +13,7 @@ import {
   resolveHookShimExit,
   type HookShimOutcome,
 } from '@thomas-powers-jr/cadence-host-toolkit';
+import { guardChildStdin } from '@thomas-powers-jr/cadence-host-toolkit/child-stdin';
 import type { AbstractEvent } from '@thomas-powers-jr/cadence-types';
 
 // Read the real version from package.json so `--version` never drifts.
@@ -157,6 +158,9 @@ program
         shell: plan.shell,
         ...(payloadCwd !== undefined ? { cwd: payloadCwd } : {}),
       });
+      // Phase 370: a core that exits before reading stdin must not crash the
+      // shim; its exit code is the shim's.
+      guardChildStdin(child.stdin, process.stderr);
       child.stdin.write(translatedStdin);
       child.stdin.end();
       await new Promise<void>((resolve) => {

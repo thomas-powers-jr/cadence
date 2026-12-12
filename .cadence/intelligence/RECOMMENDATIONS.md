@@ -2024,19 +2024,3 @@ Codex findings 352-3 and 350-2, confirmed. (352-3) The boundary-scan bypass reco
 - next: cadence milestone propose
 
 Codex findings 350-1, 350-3 and 350-4, confirmed. (1) draft-check.ts loads config only when a warn-severity issue exists; a malformed .cadence/config.json then throws into the catch and exits 1, while a clean DRAFT exits 0, against the documented warning-only exit 0. Degrade to printing the warning without anomaly emission when config cannot load (best-effort, with a notice). (3) commands.md:361 says draft check 'does not modify any files', but with notify.transport file and anomaly-notify in the cell a coherence-warn is appended to the anomaly log. (4) commands.md:389 says approve 'shows' the anomaly line whenever anomaly-notify is in the cell; delivery depends on notify.transport (none emits nothing, file writes the log).
-
-## rec-20261211-001 — Root-cause the macOS flake in host-codex shim-core-cli.test.ts (--core-cli precedence)
-
-- status: candidate
-- ready: needs-evidence
-- priority: medium
-- leverage: 5/10
-- risk: 5/10
-- confidence: 70%
-- decay: fresh
-- areas: host-codex, tests, ci
-- files: packages/host-codex/tests/shim-core-cli.test.ts
-- evidence: CI run 48724770869, job 149779529577 (test macos-latest 22) on PR #655, 2026-12-11; same test green on runs 48714946606, 48713382423, 48712464170, 48707900081, 48699561554, 48696580199
-- next: cadence milestone propose
-
-The phase 367 test '367-01: Codex shim --core-cli > --core-cli wins over --cadence (same precedence as the Claude Code shim)' failed once on macOS/Node 22 (AssertionError: expected 1 to be +0, the shim exited 1) on PR #655, a docs-only change. It passed on macOS in the six prior CI runs, including main at 553a7b26 with identical code. Find why the spawned shim can exit 1 on macOS (spawn race, temp-dir timing, missing build artifact) and fix the root cause; do not add a per-test timeout or retry. If it recurs before a fix, add it to the known-flake list in CLAUDE.md.
