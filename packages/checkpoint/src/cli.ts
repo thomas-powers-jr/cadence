@@ -7,12 +7,12 @@ import { runStopGate } from './stop-gate.js';
 import { validate } from './validate.js';
 
 const USAGE =
-  'Usage: checkpoint validate <path>\n' +
-  '       checkpoint statusline [--] <command> [args...]\n' +
-  '       checkpoint statusline-install --settings <path>\n' +
-  '       checkpoint hooks-install --settings <path> [--threshold <pct>] [--ceiling <n>]\n' +
-  '       checkpoint stop-gate [--threshold <pct>] [--ceiling <n>] [--max-reading-age-s <s>]\n' +
-  '       checkpoint session-start\n';
+  'Usage: cadence-checkpoint validate <path>\n' +
+  '       cadence-checkpoint statusline [--] <command> [args...]\n' +
+  '       cadence-checkpoint statusline-install --settings <path>\n' +
+  '       cadence-checkpoint hooks-install --settings <path> [--threshold <pct>] [--ceiling <n>]\n' +
+  '       cadence-checkpoint stop-gate [--threshold <pct>] [--ceiling <n>] [--max-reading-age-s <s>]\n' +
+  '       cadence-checkpoint session-start\n';
 
 /** `--settings <path>` or `--settings=<path>`, and nothing else; null on anything unexpected. */
 function parseSettingsFlag(args: string[]): string | null {

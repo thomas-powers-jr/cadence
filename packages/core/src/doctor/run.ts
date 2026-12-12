@@ -72,6 +72,7 @@ import {
   CODEX_EXPECTED_HOOKS,
 } from './host-hooks.js';
 import { readHostHooksInstallState, type HostHooksInstallState } from './host-hooks-state.js';
+import { checkCheckpointHooks } from './checkpoint-hooks.js';
 
 function checkNode(env: DoctorEnv): DoctorCheck {
   const r = checkNodeMajor(env.nodeVersion);
@@ -2988,5 +2989,7 @@ export async function runDoctor(
   // point-in-time verdict above — deliberately placed right after it in the report.
   // Needs only `root` (no config), so it sits outside the try/catch above.
   checks.push(await checkConductionDriftStreak(root));
+  // Phase 369 (T3): appended last so existing `Next:` ordering is unchanged.
+  checks.push(await checkCheckpointHooks(root, env.homeDir));
   return rollup(checks);
 }

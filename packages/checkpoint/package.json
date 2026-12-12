@@ -1,13 +1,40 @@
 {
   "name": "@thomas-powers-jr/cadence-checkpoint",
-  "version": "0.0.0",
-  "private": true,
-  "description": "Handoff-before-reset checkpoint validator (working name; not yet publicly named — see docs/handoffs/HANDOFF-checkpoint-handoff-before-reset.md)",
+  "version": "1.78.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "description": "Handoff-before-reset checkpoint for Claude Code: a Stop hook that asks for a CADENCE session handoff before the context window fills, a SessionStart hook, and a statusline sensor that records context usage.",
+  "license": "MIT",
+  "author": "Thomas Powers",
+  "homepage": "https://thomas-powers-jr.github.io/cadence/",
+  "bugs": "https://github.com/thomas-powers-jr/cadence/issues",
+  "keywords": [
+    "cadence",
+    "claude-code",
+    "hooks",
+    "handoff",
+    "context-window",
+    "statusline"
+  ],
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "bin": {
-    "checkpoint": "./bin/checkpoint.cjs"
+    "cadence-checkpoint": "./bin/checkpoint.cjs"
+  },
+  "files": [
+    "dist",
+    "bin",
+    "!dist/tsconfig.tsbuildinfo"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/thomas-powers-jr/cadence.git",
+    "directory": "packages/checkpoint"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",

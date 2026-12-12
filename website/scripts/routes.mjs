@@ -19,6 +19,7 @@ export const ROUTES = [
   { src: 'docs/cli.md',               out: 'guides/cli',             group: 'Guides',      label: 'CLI usage' },
   { src: 'docs/migration-npm-scope.md', out: 'guides/npm-scope-migration', group: 'Guides', label: 'npm scope migration' },
   { src: 'docs/team-rollout.md',      out: 'guides/team-rollout',    group: 'Guides',      label: 'Team rollout' },
+  { src: 'docs/checkpoint-install.md', out: 'guides/checkpoint',     group: 'Guides',      label: 'Checkpoint install' },
   // Reference
   { src: 'docs/reference/commands.md', out: 'reference/commands',    group: 'Reference',   label: 'Commands' },
   { src: 'docs/reference/config.md',  out: 'reference/config',       group: 'Reference',   label: 'Config' },

@@ -2,7 +2,7 @@
 var nodeMajor = parseInt(process.versions.node.split('.')[0], 10);
 if (Number.isFinite(nodeMajor) && nodeMajor < 22) {
   process.stderr.write(
-    'checkpoint requires Node >=22 (you have ' + process.versions.node + '). Upgrade Node and retry.\n',
+    'cadence-checkpoint requires Node >=22 (you have ' + process.versions.node + '). Upgrade Node and retry.\n',
   );
   process.exit(1);
 }
@@ -14,6 +14,6 @@ import(
   // Reached by a missing or unresolvable dist/cli.js and by any error thrown
   // while it runs its top-level main(); keep the stack, as the old spawned
   // process printed it.
-  process.stderr.write('checkpoint: dist/cli.js failed: ' + (err && err.stack ? err.stack : String(err)) + '\n');
+  process.stderr.write('cadence-checkpoint: dist/cli.js failed: ' + (err && err.stack ? err.stack : String(err)) + '\n');
   process.exit(1);
 });

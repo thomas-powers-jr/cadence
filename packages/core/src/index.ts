@@ -22,3 +22,7 @@ export { findUnfilledSections } from './handoff/placeholders.js';
 // record in its reset-while-armed notice with core's own finder, so the record
 // it points at is the one `cadence resume` replays.
 export { findNewestPrecompactRecord } from './handoff/precompact.js';
+// Phase 369: checkpoint's hook marker and statusline wrapper pattern live here
+// so checkpoint's installers and core's checkpoint-hooks doctor check match the
+// same strings. Checkpoint imports them; core never imports checkpoint.
+export { CHECKPOINT_MANAGED_BY, CHECKPOINT_STATUSLINE_COMMAND_RE } from './doctor/checkpoint-hooks.js';

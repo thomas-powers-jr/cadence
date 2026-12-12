@@ -172,6 +172,8 @@ Two axes: **tier** (phase size) × **profile** (user-involvement). Verification 
 | ~~F5~~ | ~~Test ↔ AC linkage convention~~ | **Resolved — Phase 14.** AC id token (`AC-N`) anywhere in a test file's contents; binary per-AC; scanner walks `verification.testGlobs` from `.cadence/config.json` (default `packages/**/*.test.ts(x)`). |
 | ~~F6~~ | ~~Verifier agent shape (`--deep`)~~ | **Resolved — Phase 15.** Two providers: `mock` (deterministic, offline, linked-test rule) + `anthropic` (opt-in via `ANTHROPIC_API_KEY`, prompt-cached system prompt, Zod-typed per-AC verdicts via `messages.parse()`). |
 
+> **Checkpoint install stays opt-in (phase 369, D-CI, `dec-20261210-003`)** — `@thomas-powers-jr/cadence-checkpoint` publishes with the other packages from the next release on, but nothing installs its hooks or statusline sensor for you: `cadence init`, `--wire-host` and `doctor --fix` never touch them, and the operator runs `cadence-checkpoint hooks-install` and `statusline-install` by hand. A default-on install is not yet: it waits until the checkpoint has run on the operator's own sessions for a few weeks. `docs/checkpoint-install.md` is the install page.
+
 ## 7. Anti-goals
 
 - ❌ Adding back every GSD gate (defeats the speed goal).

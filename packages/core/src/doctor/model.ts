@@ -38,6 +38,11 @@ export interface DoctorReport {
 export interface DoctorEnv {
   nodeVersion: string;
   platform: NodeJS.Platform;
+  /**
+   * Phase 369: the home directory whose `.claude/settings.json` the
+   * `checkpoint-hooks` check reads. Omitted → `CLAUDE_CONFIG_DIR` when set, else `~/.claude`.
+   */
+  homeDir?: string;
 }
 
 export function pass(name: string, detail: string): DoctorCheck {

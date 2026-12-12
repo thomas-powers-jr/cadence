@@ -8,7 +8,8 @@
       "@thomas-powers-jr/cadence-types",
       "@thomas-powers-jr/cadence-host-claude-code",
       "@thomas-powers-jr/cadence-host-codex",
-      "@thomas-powers-jr/cadence-host-toolkit"
+      "@thomas-powers-jr/cadence-host-toolkit",
+      "@thomas-powers-jr/cadence-checkpoint"
     ]
   ],
   "linked": [],

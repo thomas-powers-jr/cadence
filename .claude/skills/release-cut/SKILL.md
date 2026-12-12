@@ -23,9 +23,9 @@ release PR, and firing the Release workflow. Neither happens on a generic
 ## 2 — Version bump (lockstep)
 
 - On a release branch: `pnpm changeset:version`.
-- Verify **all five published packages** (`core`, `types`,
-  `host-claude-code`, `host-codex`, `host-toolkit`) moved to the identical new
-  version and `testkit` did not. Anything else is a stop-and-investigate.
+- Verify **all six published packages** (`core`, `types`,
+  `host-claude-code`, `host-codex`, `host-toolkit`, `checkpoint`) moved to the
+  identical new version and `testkit` did not. Anything else is a stop-and-investigate.
 - Update the version line near the top of `CLAUDE.md` to the new version
   string. The doc-sync pre-commit hook aborts the commit otherwise, and
   `packages/core/tests/docs/doc-sync-hook.test.ts` re-asserts it in CI.
@@ -73,6 +73,13 @@ test covering them.
 
 ## 5 — Publish (operator-triggered, never automatic)
 
+- **First publish of a new package name** (once, for the first release that
+  includes `@thomas-powers-jr/cadence-checkpoint`, phase 369): before
+  triggering, confirm on npmjs.com that the `NPM_TOKEN` secret can create
+  new packages under `@thomas-powers-jr`. A granular token limited to the
+  existing packages publishes those and then fails on the new one, a partial
+  release; a dry run cannot show this. Delete this bullet once checkpoint is
+  on npm.
 - After the release PR merges, ask for the explicit go-ahead, then trigger
   the manual `Release` workflow
   (`gh workflow run Release` / `.github/workflows/release.yml`).
@@ -97,12 +104,13 @@ npm view @thomas-powers-jr/cadence-types version
 npm view @thomas-powers-jr/cadence-host-claude-code version
 npm view @thomas-powers-jr/cadence-host-codex version
 npm view @thomas-powers-jr/cadence-host-toolkit version
+npm view @thomas-powers-jr/cadence-checkpoint version
 git ls-remote --tags origin | grep vX.Y.Z
 gh release view vX.Y.Z
 ```
 
 Decision table on a red/ambiguous run: check what is *actually* missing.
-All five on npm + tag + release page present → the run's red was cosmetic;
+All six on npm + tag + release page present → the run's red was cosmetic;
 done. Packages on npm but tag/release missing → create only the missing
 artifact by hand (`git tag -a` + push, `gh release create`). Some packages
 missing on npm → if the release-integrity step ran its full poll (its log

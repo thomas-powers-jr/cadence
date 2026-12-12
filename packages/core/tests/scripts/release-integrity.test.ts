@@ -204,6 +204,28 @@ describe('release-integrity helper', () => {
     }
   });
 
+  // Phase 369 (D-CI): checkpoint is the sixth published package. This reads
+  // the real repo, not a fixture: the release scripts and the changeset
+  // lockstep group must agree on the same six names.
+  it('369-01/AC-3: the real repo publishes exactly six packages and the changeset fixed group lists the same six', async () => {
+    const SIX = [
+      '@thomas-powers-jr/cadence-checkpoint',
+      '@thomas-powers-jr/cadence-core',
+      '@thomas-powers-jr/cadence-host-claude-code',
+      '@thomas-powers-jr/cadence-host-codex',
+      '@thomas-powers-jr/cadence-host-toolkit',
+      '@thomas-powers-jr/cadence-types',
+    ];
+    const packages = await script.discoverPublicPackages(ROOT);
+    expect(packages.map((pkg: { name: string }) => pkg.name)).toEqual(SIX);
+
+    const config = JSON.parse(readFileSync(join(ROOT, '.changeset', 'config.json'), 'utf8')) as {
+      fixed: string[][];
+    };
+    expect(config.fixed).toHaveLength(1);
+    expect([...(config.fixed[0] ?? [])].sort()).toEqual(SIX);
+  });
+
   it('renders release notes from changelog, package list, and workflow run URL (AC-1)', () => {
     const notes = script.buildReleaseNotes({
       version: '1.31.0',

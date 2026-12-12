@@ -1,7 +1,7 @@
 import { statSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { isDeepStrictEqual } from 'node:util';
-import { atomicWriteText } from '@thomas-powers-jr/cadence-core';
+import { atomicWriteText, CHECKPOINT_MANAGED_BY } from '@thomas-powers-jr/cadence-core';
 import { mergeManagedHookEntries } from '@thomas-powers-jr/cadence-host-toolkit/install-merge';
 import type { ManagedHookEntry } from '@thomas-powers-jr/cadence-host-toolkit/install-merge';
 import { checkpointBinPath, wrapperPrefixFor } from './install.js';
@@ -44,7 +44,9 @@ import { parseStopGateArgs } from './stop-gate.js';
  *   silently not gate) is refused here instead.
  */
 
-export const CHECKPOINT_MANAGED_BY = 'cadence-checkpoint';
+// Phase 369: defined in core so core's checkpoint-hooks doctor check matches
+// the same marker; re-exported so this module's export keeps its name.
+export { CHECKPOINT_MANAGED_BY };
 
 /** The two events this installer owns entries in. */
 const MANAGED_EVENTS = ['Stop', 'SessionStart'] as const;

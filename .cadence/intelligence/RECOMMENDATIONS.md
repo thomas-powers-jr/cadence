@@ -2025,22 +2025,6 @@ Codex findings 352-3 and 350-2, confirmed. (352-3) The boundary-scan bypass reco
 
 Codex findings 350-1, 350-3 and 350-4, confirmed. (1) draft-check.ts loads config only when a warn-severity issue exists; a malformed .cadence/config.json then throws into the catch and exits 1, while a clean DRAFT exits 0, against the documented warning-only exit 0. Degrade to printing the warning without anomaly emission when config cannot load (best-effort, with a notice). (3) commands.md:361 says draft check 'does not modify any files', but with notify.transport file and anomaly-notify in the cell a coherence-warn is appended to the anomaly log. (4) commands.md:389 says approve 'shows' the anomaly line whenever anomaly-notify is in the cell; delivery depends on notify.transport (none emits nothing, file writes the log).
 
-## rec-20261210-004 — Ship the checkpoint package: publish it as a sixth package with opt-in hook install, and have doctor report whether its hooks are present
-
-- status: candidate
-- ready: needs-decision
-- priority: medium
-- leverage: 5/10
-- risk: 5/10
-- confidence: 40%
-- decay: fresh
-- areas: checkpoint, release, doctor
-- files: packages/checkpoint/package.json, .github/workflows/release.yml, docs/release.md
-- decisions: dec-20261210-003 (active), dec-20261212-001 (active), dec-20261212-002 (active), dec-20261212-003 (active)
-- next: cadence milestone propose
-
-Today the only install of the checkpoint (handoff-before-reset) hooks is a manual 'checkpoint hooks-install' / 'statusline-install' from the private 0.0.0 package packages/checkpoint. Per D-CI: publish it as a sixth npm package in the lockstep release, keep the install opt-in (no default-on), and add a doctor check that reports whether the checkpoint Stop and SessionStart hooks and the statusline sensor are installed. Core must still never import it. Open items for the phase: the package has only a working name (package.json description says it is not yet publicly named), so a public name is needed; release workflow and docs/release.md cover five packages; README/docs need an install page. Known gaps from the 2026-12-10 live capture to weigh before or alongside publishing: rec-20261210-002 (no handoff pointer at session start), rec-20261210-003 (unchanged invalid doc never reaches the ceiling), rec-20261203-001 (armed -> idle reset is silent), and the unverified used_percentage unit question in ev on PR #647.
-
 ## rec-20261211-001 — Root-cause the macOS flake in host-codex shim-core-cli.test.ts (--core-cli precedence)
 
 - status: candidate

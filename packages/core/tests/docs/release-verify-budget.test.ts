@@ -55,14 +55,18 @@ describe('post-publish verify budget docs (phase 323)', () => {
     expect(releaseDoc).toContain('latest release');
   });
 
-  it('323-01/AC-4: the release-cut skill names all five published packages, host-toolkit included', () => {
-    expect(skill).toContain('all five published packages');
+  it('323-01/AC-4: the release-cut skill names all six published packages, host-toolkit and checkpoint included', () => {
+    // Phase 369 made checkpoint the sixth published package.
+    expect(skill).toContain('all six published packages');
     // Step 2's list, not just step 6's npm view line.
-    expect(skill).toContain('`host-codex`, `host-toolkit`');
+    expect(skill).toContain('`host-codex`, `host-toolkit`, `checkpoint`');
     expect(skill).toContain('npm view @thomas-powers-jr/cadence-host-toolkit version');
-    expect(skill).toContain('All five on npm');
+    expect(skill).toContain('npm view @thomas-powers-jr/cadence-checkpoint version');
+    expect(skill).toContain('All six on npm');
     expect(skill).not.toContain('all four published packages');
     expect(skill).not.toContain('All four on npm');
+    expect(skill).not.toContain('all five published packages');
+    expect(skill).not.toContain('All five on npm');
   });
 
   it('323-01/AC-4: the release-cut skill no longer excuses a red verify step as a propagation race', () => {
@@ -75,13 +79,14 @@ describe('post-publish verify budget docs (phase 323)', () => {
     expect(skill).toContain('Never `gh run rerun --failed` on the Release workflow');
   });
 
-  it('323-01/AC-4: CLAUDE.md\'s "The Release Re-Run" entry agrees with the skill (five packages, no propagation-race excuse)', () => {
+  it('323-01/AC-4: CLAUDE.md\'s "The Release Re-Run" entry agrees with the skill (six packages, no propagation-race excuse)', () => {
     const start = manual.indexOf('**The Release Re-Run.**');
     expect(start).toBeGreaterThan(-1);
     const entry = manual.slice(start, manual.indexOf('**The Auto-Renumber.**', start));
     expect(entry).not.toContain('npm-CDN propagation race');
     expect(entry).not.toContain('all four packages');
-    expect(entry).toContain('all five packages');
+    expect(entry).not.toContain('all five packages');
+    expect(entry).toContain('all six packages');
     expect(entry).toContain(`about ${minutes} minutes`);
   });
 });

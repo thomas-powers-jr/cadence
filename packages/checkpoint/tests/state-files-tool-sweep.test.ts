@@ -118,7 +118,13 @@ describe('state files vs the cadence tool sweep', () => {
     expect(withFiles.checks.map((c) => [c.name, c.severity])).toEqual(without.checks.map((c) => [c.name, c.severity]));
     expect(withFiles.ok).toBe(without.ok);
     expect(withFiles.status).toBe(without.status);
-    for (const check of withFiles.checks) {
+    // Phase 369: the `checkpoint-hooks` check names the checkpoint by design
+    // (it reports the hooks, not these state files), so it is held to the
+    // stronger rule that the state files change nothing in it at all.
+    const hooksCheck = (checks: DoctorCheck[]): DoctorCheck | undefined => checks.find((c) => c.name === 'checkpoint-hooks');
+    expect(hooksCheck(without.checks)).toBeDefined();
+    expect(hooksCheck(withFiles.checks)).toEqual(hooksCheck(without.checks));
+    for (const check of withFiles.checks.filter((c) => c.name !== 'checkpoint-hooks')) {
       expect(`${check.detail} ${check.remediation ?? ''}`, check.name).not.toMatch(/checkpoint/i);
     }
     expect(withFiles.stderr).not.toMatch(/checkpoint/i);

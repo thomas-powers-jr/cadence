@@ -5245,6 +5245,44 @@ a fresh turn with the unchanged invalid doc stays silent (CMD-D).
   covers phase 336's `lastForcedAt`. Codex review 2: no high/medium; its low
   (years 0-99 through `Date.UTC`) fixed. Both saved beside the DRAFT.
 
+### Phase 369 — publish the checkpoint package (rec-20261210-004)
+
+**Objective.** Make `packages/checkpoint` the sixth published package
+(D-CI, dec-20261210-003) as `@thomas-powers-jr/cadence-checkpoint` (D-CK,
+dec-20261212-001) with the bin `cadence-checkpoint` (D-CM, dec-20261212-003),
+in the lockstep `fixed` group. Install stays opt-in. A `checkpoint-hooks`
+doctor check reports whether the Stop hook, SessionStart hook and statusline
+sensor are installed. Docs gain an install page that says what the threshold
+measures (D-CL, dec-20261212-002: `used_percentage` is a percentage of Claude
+Code's auto-compact window from 2.1.336; the null fallback reads low and is
+documented, not changed). Tier `complex` (it changes the release surface).
+Publishes nothing itself: the first publish is the next release.
+
+**As built.**
+- T1: the manifest drops `private`, takes core's version, ships `dist`, `bin`,
+  a README and a LICENSE, renames the bin, and joins the `fixed` group, so
+  `discoverPublicPackages` finds six packages. Tests that pinned the old
+  facts (331-01/AC-10, the phase 329 fixed-group list, two usage-line
+  assertions) were rewritten to the new truth.
+- T2: `CHECKPOINT_MANAGED_BY` and `CHECKPOINT_STATUSLINE_COMMAND_RE` move into
+  core (`doctor/checkpoint-hooks.ts`); checkpoint imports them. A test guards
+  that core never imports checkpoint.
+- T3: `checkpoint-hooks` reads project `settings.json`, `settings.local.json`
+  and `~/.claude/settings.json` (a part counts if present in any); all three
+  or none is `ok` (none says opt-in), one or two is a `warning`. `DoctorEnv`
+  gains an optional `homeDir` for tests. After review: a leading UTF-8 BOM is
+  stripped before parsing (the installers keep one), and the user file is
+  read from `CLAUDE_CONFIG_DIR` when that is set. An older checkpoint test
+  (331-01/AC-7) that forbade any doctor mention of `checkpoint` now holds the
+  new check to "unchanged by the state files" instead.
+- T4: `docs/checkpoint-install.md` (routed under Guides), CLAUDE.md and the
+  release-cut skill count six published packages, DESIGN.md records that
+  default-on is not yet.
+- A literal DRAFT review before dispatch found eleven gaps, including three
+  existing tests the change would break; the DRAFT was fixed and re-approved.
+- Risk carried to the release: the first publish of a new package name needs
+  an `NPM_TOKEN` allowed to create packages; a dry run cannot show that.
+
 ### Phase 237 — Invariant promotion from recurring findings *(sketch — contingent)*
 
 **Gate to entry.** Phase 236 settled and has produced enough routed findings for

@@ -1481,6 +1481,12 @@ changeset (example/test-only change, no published-package surface).*
   armed prints one stderr line and is recorded by settle as a
   `checkpoint-stop` `session-reset` gate bypass (rec-20261210-003,
   rec-20261203-001).
+- **Phase 369** — publish the checkpoint package: `packages/checkpoint`
+  becomes the sixth lockstep package, `@thomas-powers-jr/cadence-checkpoint`
+  with the `cadence-checkpoint` bin, install still opt-in; a
+  `checkpoint-hooks` doctor check reports whether its Stop hook, SessionStart
+  hook and statusline sensor are installed, and an install page explains what
+  the threshold measures (rec-20261210-004).
 
 
 

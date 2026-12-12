@@ -1,0 +1,68 @@
+{
+  "draftId": "369-01",
+  "tasks": {
+    "T1": {
+      "status": "DONE",
+      "notes": "package publishable: no private, 1.78.0, files dist+bin, bin cadence-checkpoint, README+LICENSE, fixed group six; 331-01/AC-10 and phase329 tests rewritten; install/sensor usage asserts updated (as-built). Review APPROVE (README wording fixed after). Main thread: checkpoint 461 pass, typecheck/lint clean; core release-integrity+phase329 21 pass.",
+      "touchedFiles": [
+        ".changeset/config.json",
+        ".claude/skills/release-cut/SKILL.md",
+        "CLAUDE.md",
+        "DESIGN.md",
+        "packages/checkpoint/bin/checkpoint.cjs",
+        "packages/checkpoint/package.json",
+        "packages/checkpoint/src/cli.ts",
+        "packages/checkpoint/tests/core-export.test.ts",
+        "packages/checkpoint/tests/install.test.ts",
+        "packages/checkpoint/tests/sensor.test.ts",
+        "packages/core/tests/docs/phase329-changesets-3x.test.ts",
+        "packages/core/tests/docs/release-verify-budget.test.ts",
+        "packages/core/tests/scripts/release-integrity.test.ts",
+        "website/scripts/routes.mjs",
+        ".changeset/369-checkpoint-publish.md",
+        "docs/checkpoint-install.md",
+        "packages/checkpoint/LICENSE",
+        "packages/checkpoint/README.md",
+        "packages/checkpoint/tests/core-shared-markers.test.ts",
+        "packages/checkpoint/tests/package-manifest.test.ts",
+        "packages/core/tests/docs/checkpoint-published-docs.test.ts",
+        "packages/core/tests/docs/core-never-imports-checkpoint.test.ts"
+      ],
+      "updatedAt": "2026-12-12T00:49:54.285Z",
+      "hooksObserved": true
+    },
+    "T4": {
+      "status": "DONE",
+      "notes": "install page docs/checkpoint-install.md (routed under Guides), CLAUDE.md five->six/six->seven + table row, release-cut skill six packages, DESIGN.md opt-in/default-on-not-yet, release-verify-budget pins, minor changeset core+checkpoint. Review APPROVE; minor accuracy fixes applied after (threshold flags on re-install, 2-space JSON rewrite, statusLine removal, used_percentage 0 unknown, host-toolkit dep). Main thread: core tests/docs 96 files 545 pass; AC tests 9 pass after fixes.",
+      "touchedFiles": [
+        "packages/checkpoint/src/install-hooks.ts",
+        "packages/checkpoint/src/install.ts",
+        "packages/core/src/index.ts",
+        "packages/core/src/doctor/checkpoint-hooks.ts"
+      ],
+      "updatedAt": "2026-12-12T00:51:31.146Z",
+      "hooksObserved": true
+    },
+    "T2": {
+      "status": "DONE",
+      "notes": "CHECKPOINT_MANAGED_BY + CHECKPOINT_STATUSLINE_COMMAND_RE moved to core doctor/checkpoint-hooks.ts (regex byte-identical), exported from index; checkpoint imports and re-exports. AC-8 source-text guard + AC-9 core-never-imports-checkpoint scan, both with detector self-checks. Review APPROVE; M1 fixed after (regex-literal detector widened to arrow bodies/line starts, self-check added). Main thread: checkpoint 467 pass; AC-9 3 pass; AC-8 6 pass after fix.",
+      "touchedFiles": [
+        "packages/core/tests/doctor/checkpoint-hooks.test.ts"
+      ],
+      "updatedAt": "2026-12-12T00:54:56.275Z",
+      "hooksObserved": true
+    },
+    "T3": {
+      "status": "DONE",
+      "notes": "checkpoint-hooks doctor check: pure classify (any of 3 files, BOM-tolerant) + render (3/3 ok installed, 0/3 ok opt-in, 1-2 warning naming missing, remediation both install cmds, no fixId) + best-effort shell; DoctorEnv.homeDir; user file honours CLAUDE_CONFIG_DIR; appended last in runDoctor; commands.md row + manual list; sweep test 331-01/AC-7 adjusted (as-built). Review APPROVE; M1-M4 applied. Main thread: full turbo lint/typecheck/test/build 27/28 green, core 6146 pass, sole failure was the M2 test mid-edit (now 10/10 pass).",
+      "touchedFiles": [
+        "docs/reference/commands.md",
+        "packages/checkpoint/tests/state-files-tool-sweep.test.ts",
+        "packages/core/src/doctor/model.ts",
+        "packages/core/src/doctor/run.ts"
+      ],
+      "updatedAt": "2026-12-12T01:07:52.968Z",
+      "hooksObserved": true
+    }
+  }
+}
