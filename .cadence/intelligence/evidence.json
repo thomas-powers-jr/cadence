@@ -3621,6 +3621,13 @@
       "kind": "note",
       "summary": "CI run 48724770869, job 149779529577 (test macos-latest 22) on PR #655, 2026-12-11; same test green on runs 48714946606, 48713382423, 48712464170, 48707900081, 48699561554, 48696580199",
       "createdAt": "2026-12-11T23:32:26.794Z"
+    },
+    {
+      "id": "ev-20261212-001",
+      "recommendationId": "rec-20261211-001",
+      "kind": "note",
+      "summary": "Root cause found 2026-12-11 (PR #657): both hook shims (packages/host-claude-code/src/cli.ts:160, packages/host-codex/src/cli.ts:155) write the payload to child.stdin with no 'error' listener. When core exits before reading stdin, the write fails (EPIPE on POSIX, EOF on win32), the unhandled 'error' event crashes the shim, and it exits 1. The 367 shim tests' stub core never reads stdin, so on slow macOS runners the small payload sometimes loses the race. Reproduced locally: 2 MB payload crashes 40/40 (codex) and 20/20 (claude-code). Seen on CI: host-codex (#655), host-claude-code (#657 run 1), host-codex (#657 re-run 1); passed on re-run 2. Real-world effect: a core that exits early makes the hook crash with a stack trace instead of passing core's exit code through. Fix belongs in the shims (handle child.stdin errors), not the tests.",
+      "createdAt": "2026-12-12T03:05:41.483Z"
     }
   ]
 }

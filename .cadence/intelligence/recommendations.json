@@ -3644,35 +3644,6 @@
       "decisionIds": [],
       "createdAt": "2026-12-03T18:34:48.374Z",
       "updatedAt": "2026-12-03T18:34:48.374Z"
-    },
-    {
-      "id": "rec-20261211-001",
-      "title": "Root-cause the macOS flake in host-codex shim-core-cli.test.ts (--core-cli precedence)",
-      "summary": "The phase 367 test '367-01: Codex shim --core-cli > --core-cli wins over --cadence (same precedence as the Claude Code shim)' failed once on macOS/Node 22 (AssertionError: expected 1 to be +0, the shim exited 1) on PR #655, a docs-only change. It passed on macOS in the six prior CI runs, including main at 553a7b26 with identical code. Find why the spawned shim can exit 1 on macOS (spawn race, temp-dir timing, missing build artifact) and fix the root cause; do not add a per-test timeout or retry. If it recurs before a fix, add it to the known-flake list in CLAUDE.md.",
-      "source": "manual",
-      "status": "candidate",
-      "readiness": "needs-evidence",
-      "priority": "medium",
-      "leverageScore": 5,
-      "riskScore": 5,
-      "confidence": 0.7,
-      "decayState": "fresh",
-      "affectedAreas": [
-        "host-codex",
-        "tests",
-        "ci"
-      ],
-      "affectedFiles": [
-        "packages/host-codex/tests/shim-core-cli.test.ts"
-      ],
-      "suggestedBackendAction": "cadence milestone propose",
-      "evidenceIds": [
-        "ev-20261211-002"
-      ],
-      "assumptionIds": [],
-      "decisionIds": [],
-      "createdAt": "2026-12-11T23:32:26.794Z",
-      "updatedAt": "2026-12-11T23:32:26.794Z"
     }
   ],
   "archived": [
@@ -13819,10 +13790,44 @@
         "dec-20261212-003"
       ],
       "convertedToPhaseId": "369-checkpoint-publish",
-      "createdAt": "2026-12-10T02:44:26.774Z",
-      "updatedAt": "2026-12-12T01:26:15.126Z",
       "shippedRef": "phase 369 (369-01 settled; feat/369-checkpoint-publish)",
       "archivedAt": "2026-12-12T01:26:15.126Z",
+      "archiveReason": "shipped",
+      "createdAt": "2026-12-10T02:44:26.774Z",
+      "updatedAt": "2026-12-12T01:26:15.126Z"
+    },
+    {
+      "id": "rec-20261211-001",
+      "title": "Root-cause the macOS flake in host-codex shim-core-cli.test.ts (--core-cli precedence)",
+      "summary": "The phase 367 test '367-01: Codex shim --core-cli > --core-cli wins over --cadence (same precedence as the Claude Code shim)' failed once on macOS/Node 22 (AssertionError: expected 1 to be +0, the shim exited 1) on PR #655, a docs-only change. It passed on macOS in the six prior CI runs, including main at 553a7b26 with identical code. Find why the spawned shim can exit 1 on macOS (spawn race, temp-dir timing, missing build artifact) and fix the root cause; do not add a per-test timeout or retry. If it recurs before a fix, add it to the known-flake list in CLAUDE.md.",
+      "source": "manual",
+      "status": "shipped",
+      "readiness": "ready-for-cadence-spec",
+      "priority": "medium",
+      "leverageScore": 5,
+      "riskScore": 5,
+      "confidence": 0.7,
+      "decayState": "fresh",
+      "affectedAreas": [
+        "host-codex",
+        "tests",
+        "ci"
+      ],
+      "affectedFiles": [
+        "packages/host-codex/tests/shim-core-cli.test.ts"
+      ],
+      "suggestedBackendAction": "cadence milestone propose",
+      "evidenceIds": [
+        "ev-20261211-002",
+        "ev-20261212-001"
+      ],
+      "assumptionIds": [],
+      "decisionIds": [],
+      "convertedToPhaseId": "370-shim-stdin-error",
+      "createdAt": "2026-12-11T23:32:26.794Z",
+      "updatedAt": "2026-12-12T03:23:50.960Z",
+      "shippedRef": "phase 370 (370-01 settled; fix/370-shim-stdin-error)",
+      "archivedAt": "2026-12-12T03:23:50.960Z",
       "archiveReason": "shipped"
     }
   ]
