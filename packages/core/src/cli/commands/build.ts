@@ -1,6 +1,7 @@
 import type { Command } from 'commander';
 import { buildTaskService } from '../../services/build-task.js';
-import { processIO } from '../../services/io.js';
+import { refuse } from '../../services/io.js';
+import { runServiceCommand } from '../json-output.js';
 
 // Phase 280 (280-01, T12) — dispatch-contract CLI surface. Kept as plain
 // literal-array membership checks (mirroring the `activate.ts`/`mcp.ts`/
@@ -49,6 +50,7 @@ export function registerBuildCommand(program: Command): void {
       '--model-class <modelClass>',
       'mechanical | standard | complex — the model-class tier the task was routed to (Phase 280 dispatch contract)',
     )
+    .option('--json', 'emit one JSON result envelope on stdout; human text goes to stderr')
     .action(
       async (
         taskId: string,
@@ -60,54 +62,61 @@ export function registerBuildCommand(program: Command): void {
           execution?: string;
           isolation?: string;
           modelClass?: string;
+          json?: boolean;
         },
       ) => {
-        const io = processIO();
-        if (
-          opts.execution !== undefined &&
-          !EXECUTION_VALUES.includes(opts.execution as ExecutionValue)
-        ) {
-          io.err(
-            `build task: invalid --execution "${opts.execution}". Allowed: ${EXECUTION_VALUES.join(' | ')}\n`,
+        // Phase 372: the three usage checks are `usage` refusals run through
+        // the same path as the service, so `--json` gets an envelope and the
+        // plain run keeps its stderr text and exit code 2.
+        await runServiceCommand(opts.json, 'build task', async (io) => {
+          if (
+            opts.execution !== undefined &&
+            !EXECUTION_VALUES.includes(opts.execution as ExecutionValue)
+          ) {
+            return refuse(
+              io,
+              2,
+              'usage',
+              `build task: invalid --execution "${opts.execution}". Allowed: ${EXECUTION_VALUES.join(' | ')}\n`,
+            );
+          }
+          if (
+            opts.isolation !== undefined &&
+            !ISOLATION_VALUES.includes(opts.isolation as IsolationValue)
+          ) {
+            return refuse(
+              io,
+              2,
+              'usage',
+              `build task: invalid --isolation "${opts.isolation}". Allowed: ${ISOLATION_VALUES.join(' | ')}\n`,
+            );
+          }
+          if (
+            opts.modelClass !== undefined &&
+            !MODEL_CLASS_VALUES.includes(opts.modelClass as ModelClassValue)
+          ) {
+            return refuse(
+              io,
+              2,
+              'usage',
+              `build task: invalid --model-class "${opts.modelClass}". Allowed: ${MODEL_CLASS_VALUES.join(' | ')}\n`,
+            );
+          }
+          return buildTaskService(
+            process.cwd(),
+            {
+              taskId,
+              status: opts.status,
+              notes: opts.notes,
+              ...(opts.allowPerTaskFailure !== undefined ? { allowPerTaskFailure: opts.allowPerTaskFailure } : {}),
+              ...(opts.allowBoundaryBreach !== undefined ? { allowBoundaryBreach: opts.allowBoundaryBreach } : {}),
+              ...(opts.execution !== undefined ? { execution: opts.execution as ExecutionValue } : {}),
+              ...(opts.isolation !== undefined ? { isolation: opts.isolation as IsolationValue } : {}),
+              ...(opts.modelClass !== undefined ? { modelClass: opts.modelClass as ModelClassValue } : {}),
+            },
+            io,
           );
-          process.exitCode = 2;
-          return;
-        }
-        if (
-          opts.isolation !== undefined &&
-          !ISOLATION_VALUES.includes(opts.isolation as IsolationValue)
-        ) {
-          io.err(
-            `build task: invalid --isolation "${opts.isolation}". Allowed: ${ISOLATION_VALUES.join(' | ')}\n`,
-          );
-          process.exitCode = 2;
-          return;
-        }
-        if (
-          opts.modelClass !== undefined &&
-          !MODEL_CLASS_VALUES.includes(opts.modelClass as ModelClassValue)
-        ) {
-          io.err(
-            `build task: invalid --model-class "${opts.modelClass}". Allowed: ${MODEL_CLASS_VALUES.join(' | ')}\n`,
-          );
-          process.exitCode = 2;
-          return;
-        }
-        const { exitCode } = await buildTaskService(
-          process.cwd(),
-          {
-            taskId,
-            status: opts.status,
-            notes: opts.notes,
-            ...(opts.allowPerTaskFailure !== undefined ? { allowPerTaskFailure: opts.allowPerTaskFailure } : {}),
-            ...(opts.allowBoundaryBreach !== undefined ? { allowBoundaryBreach: opts.allowBoundaryBreach } : {}),
-            ...(opts.execution !== undefined ? { execution: opts.execution as ExecutionValue } : {}),
-            ...(opts.isolation !== undefined ? { isolation: opts.isolation as IsolationValue } : {}),
-            ...(opts.modelClass !== undefined ? { modelClass: opts.modelClass as ModelClassValue } : {}),
-          },
-          io,
-        );
-        if (exitCode) process.exitCode = exitCode;
+        });
       },
     );
 }

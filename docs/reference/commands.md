@@ -307,6 +307,57 @@ Draft phase workflow
 position. See [docs/concepts.md — The loop](../concepts.md#the-loop) for the
 IDLE → DRAFT → BUILD → SETTLE model.
 
+#### JSON result envelope (`--json`)
+
+Nine commands that change loop state take `--json`: `draft new`,
+`draft set-objective`, `draft add-ac`, `draft add-task`, `draft check`,
+`draft approve`, `build task`, `settle run` and `spec approve`. With the
+flag, the command writes exactly one line to stdout, a JSON object:
+
+```json
+{"command":"draft approve","ok":false,"exitCode":1,"data":{"refusal":{"at":"draft-not-found","reason":"draft approve refused: /repo/.cadence/phases/09-demo/09-01-DRAFT.md not found."}},"refusal":{"at":"draft-not-found","reason":"draft approve refused: /repo/.cadence/phases/09-demo/09-01-DRAFT.md not found."}}
+```
+
+| Field | Meaning |
+|---|---|
+| `command` | The command name, for example `"draft approve"` |
+| `ok` | `true` when `exitCode` is 0 |
+| `exitCode` | The exit code the command sets, the same as without `--json` |
+| `data` | The command's result object (for example `{ "id", "loopPosition" }` from `draft approve`, `{ "path", "id", "converted" }` from `draft new`, the dry-run report from `settle run --dry-run`), or `null` when it has none |
+| `refusal` | `null` when `exitCode` is 0; otherwise `{ "at", "reason" }` |
+
+Under `--json`, text the command would print on stdout (its human output,
+an approve or interactive-verdict prompt) goes to stderr instead, and stderr
+keeps its usual text. Without `--json` the commands print exactly what they
+printed before.
+
+`refusal.at` is a stable identifier for where the command refused; branch
+on it. `refusal.reason` is human text: the refusal's own message where the
+command has one, and otherwise everything written to stderr during the run,
+notices included. The draft gates `coherence`, `approve` and `plan-review`,
+`build task`'s `per-task-verify` gate, and a settle gate refusal whose gate
+gave no reason print their reasons to stderr, so their `reason` comes from
+stderr. A non-zero exit that carries no refusal of its own reports `at:
+"unclassified"`. The `at` values:
+
+| Command | `at` values |
+|---|---|
+| `draft new` | `unknown-template`, `loop-position`, `recommendation-not-found`, `recommendation-status`, `draft-exists`, `phase-collision`, `recommendation-convert`, `error` |
+| `draft set-objective`, `draft add-ac`, `draft add-task` | `draft-not-found`, `draft-status`, `error` |
+| `draft check` | `coherence`, `error` |
+| `draft approve` | `draft-not-found`, `coherence`, `auto-complex-soft-cap`, `approve`, `plan-review`, `error` |
+| `build task` | `usage`, `task-status`, `unknown-task`, `per-task-verify`, `boundary`, `loop-position`, `error` |
+| `spec approve` | `loop-position`, `spec-not-found`, `spec-review`, `ui-spec-review`, `error` |
+| `settle run` | `usage`, `loop-position`, `phase-collision`, `auto-complex-soft-cap`, `ac-derivation`, `pack-resolution`, `skill-audit`, `evidence-floor`, `error`, or the name of the refusing gate (`gates` when none is named) |
+
+`settle run --dry-run --json` puts the dry-run report in `data`, and a dry
+run that would refuse reports `ok: false`, exit code 1 and the dry run's
+own refusal. Commander's own argument errors (an unknown option, a missing
+required option) print Commander's text and no envelope. Over MCP the same
+`refusal` object is in the tool result's `structuredContent`; MCP has no
+stderr fallback, so a gate refusal there carries `at` and no `reason` (the
+gate's text is in the tool result's `content`).
+
 #### draft new
 
 ```
@@ -331,6 +382,7 @@ Scaffold a new DRAFT.md under .cadence/phases/<phase>/
 | `--template <name>` | — | First-task template: `bugfix \| feature \| refactor`. Generates editable Objective, AC, Task, and Boundary sections from the title |
 | `--from-rec <recId>` | — | Praxis recommendation id. On success, the rec is auto-converted to this phase via the Slice 34.1 transition helper. Symmetric semantics with `cadence spec new --from-rec`. Composes with the existing SPEC-seeded draft body: an approved SPEC plus `--from-rec` produces a SPEC-seeded DRAFT.md AND records the rec→phase link in one operator action. |
 | `--allow-phase-collision` | — | Bypass the worktree phase-collision guard; the local same-dir/file refusal still applies |
+| `--json` | — | Emit one JSON result envelope on stdout; human text goes to stderr. See [JSON result envelope](#json-result-envelope---json) |
 | `-h, --help` | — | Display help for command |
 
 **Behavior** — creates `.cadence/phases/<phase>/<id>-DRAFT.md`. With no approved
@@ -355,6 +407,13 @@ Coherence-check a DRAFT.md against state.json + PROJECT.md
 | Argument | Description |
 |---|---|
 | `<path>` | Relative or absolute path to the `DRAFT.md` file to check |
+
+**Options**
+
+| Option | Description |
+|---|---|
+| `--json` | Emit one JSON result envelope on stdout; human text goes to stderr. See [JSON result envelope](#json-result-envelope---json) |
+| `-h, --help` | Display help for command |
 
 **Behavior** — validates the DRAFT.md for internal consistency (required
 sections present, AC IDs well-formed, tier field valid) and checks it against
@@ -439,6 +498,7 @@ Approve a draft and enter BUILD phase
 | `--allow-auto-complex` | Override DESIGN.md §4 M2 soft cap: approve an `auto × complex` draft anyway |
 | `--no-approve` | Bypass the manual approve gate (Phase 24.1) per invocation. In a non-TTY the gate **auto-passes** by default (since v1.29), so this flag is only needed to skip the gate entirely or alongside `CADENCE_REQUIRE_TTY=1` |
 | `--allow-plan-review-failure` | Proceed past a failing plan-review gate (Phase 25.1) instead of refusing approve; findings are still printed |
+| `--json` | Emit one JSON result envelope on stdout; human text goes to stderr. See [JSON result envelope](#json-result-envelope---json) |
 | `-h, --help` | Display help for command |
 
 **Behavior** — validates the named DRAFT.md, runs any configured pre-approve
@@ -477,6 +537,7 @@ Replace a PENDING draft's ## Objective body (Phase 151)
 | Option | Description |
 |---|---|
 | `--text <t>` | New objective sentence (required) |
+| `--json` | Emit one JSON result envelope on stdout; human text goes to stderr. See [JSON result envelope](#json-result-envelope---json) |
 | `-h, --help` | Display help for command |
 
 **Behavior** — replaces the `## Objective` section body in-place with `--text`;
@@ -507,6 +568,7 @@ Append a sequential AC block to a PENDING draft (Phase 151)
 | `--when <w>` | When (action) (required) |
 | `--then <t>` | Then (outcome) (required) |
 | `--name <n>` | AC name (optional) |
+| `--json` | Emit one JSON result envelope on stdout; human text goes to stderr. See [JSON result envelope](#json-result-envelope---json) |
 | `-h, --help` | Display help for command |
 
 **Behavior** — appends a new `### AC-(k+1)` block to `## Acceptance Criteria`,
@@ -537,6 +599,7 @@ Append a sequential Task block to a PENDING draft (Phase 151)
 | `--action <a>` | What to do (required) |
 | `--verify <v>` | How to verify (required) |
 | `--done <ids>` | Comma-separated AC id(s) this task satisfies (required) |
+| `--json` | Emit one JSON result envelope on stdout; human text goes to stderr. See [JSON result envelope](#json-result-envelope---json) |
 | `-h, --help` | Display help for command |
 
 **Behavior** — appends a new `### T-(k+1)` block to `## Tasks`, where `k` is
@@ -594,6 +657,7 @@ gates table for the gate mechanics.
 |---|---|
 | `--allow-spec-review-failure` | Proceed past a failing/unconverged spec-review (any verdict) instead of refusing; findings still printed, `bypassed:true` recorded. |
 | `--allow-ui-spec-review-failure` | Proceed past a failing/unconverged `ui-spec-review` instead of refusing; findings still printed. Only relevant when a sibling `<id>-UI-SPEC.md` exists. |
+| `--json` | Emit one JSON result envelope on stdout; human text goes to stderr. See [JSON result envelope](#json-result-envelope---json) |
 
 The spec stage is **opt-in by use** — projects that never run `cadence spec
 new` are unaffected. There is no `spec discard` command; to abandon an active
@@ -753,6 +817,7 @@ Record outcome for task <id>
 | `--execution <execution>` | — | `inline \| dispatch` — how this task was actually carried out; absent means untracked, conceptually equivalent to inline (dispatch contract, phase 280) |
 | `--isolation <isolation>` | — | `worktree \| none` — whether the task ran under worktree isolation (dispatch contract, phase 280) |
 | `--model-class <modelClass>` | — | `mechanical \| standard \| complex` — the model-class tier the task was routed to (dispatch contract, phase 280) |
+| `--json` | — | Emit one JSON result envelope on stdout; human text goes to stderr. See [JSON result envelope](#json-result-envelope---json) |
 | `-h, --help` | — | Display help for command |
 
 **Behavior** — writes the outcome for the given task ID into `.cadence/state.json`.
@@ -1023,6 +1088,7 @@ Generate SUMMARY.md + JSON and return to IDLE
 | `--allow-skill-audit-miss` | Do not refuse when required skills were not invoked; emit a warn anomaly (`bypassed:true`), record the bypass in `SUMMARY.gateBypasses` and settle anyway (Phase 34.1; recorded since Phase 311). Only invocations at or after the active draft's open time count (Phase 362), read from `.cadence/local/skill-stamps/` when the check runs (Phase 363); the refusal line, the `--dry-run` refusal reason and this bypass reason follow each missing skill with its reason when it has one, e.g. `phase-build (last invoked <time>, before this slice opened at <open time>)` or `phase-build (no invocation time recorded)`. When any of the draft's tasks was recorded with `hooksObserved: false` (see [build task](#build-task)), the refusal line, the `--dry-run` refusal reason and this bypass reason add `; host hooks were not observed when task(s) <ids> were recorded, so a skill invoked in that session would not have been recorded` after the missing-skill list (Phase 349); the outcome is unchanged |
 | `--allow-unresolvable-pack` | Do not refuse when an enabled pack fails to resolve; record the bypass in `SUMMARY.gateBypasses` and settle anyway (Phase 291) |
 | `--dry-run` | Run settle's preconditions, gates and post-gate checks with the same gate set, providers and bypass flags, stopping before finalize, and print what settle would decide and why. Cadence writes and notifies nothing (the test command and review agents still run) and spends no convergence attempt. Never prompts. Exits `0` if settle would pass, `1` if it would refuse, `2` when combined with `--interactive` or `--ship-ref` (Phase 347). See **Dry run** below |
+| `--json` | Emit one JSON result envelope on stdout; human text goes to stderr. See [JSON result envelope](#json-result-envelope---json) |
 | `-h, --help` | Display help for command |
 
 **Behavior** — runs all configured settle-time gates (coverage, verifier,

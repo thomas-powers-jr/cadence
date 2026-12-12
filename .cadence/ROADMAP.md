@@ -5342,6 +5342,35 @@ rule and settles on the PC with Codex.
   without `--deep`, a gate-changing settle records the warning even at tier
   `complex`.
 
+### Phase 372 — `--json` output for the mutating loop commands, with structured refusal reasons (rec-20261030-001)
+
+**Objective.** Studio drives cadence-core as a subprocess and had to regex
+human text such as `Approved 342-01; loopPosition=BUILD`. Give the nine
+mutating loop commands (`draft new`, `draft set-objective`, `draft add-ac`,
+`draft add-task`, `draft check`, `draft approve`, `build task`, `settle run`,
+`spec approve`) a `--json` flag that prints one result envelope, and make each
+refusal say where it stopped. Tier `complex`: the phase touches
+`services/settle.ts`, so it settles on the PC with Codex.
+
+**As built.**
+- T1: `cli/json-output.ts` — the pure `buildJsonEnvelope` (`{ command, ok,
+  exitCode, data, refusal }`; `refusal` is `null` on exit 0, otherwise
+  `{ at, reason }`, with the reason falling back to the stderr written during
+  the run) and `runJsonCommand`, which routes stdout-bound text (including
+  direct `process.stdout.write` calls such as prompts) to stderr, captures
+  stderr, restores both writes in `finally` and prints the envelope.
+  `services/io.ts` gains `CommandRefusal` and `refuse()`.
+- T2/T3: every non-zero return in the seven services behind the nine
+  commands carries `data.refusal` with an `at` from a closed per-command list;
+  settle reuses the `DryRunRefusal` it already built for `--dry-run`. Gate
+  refusals that print their own reason (`coherence`, `approve`, `plan-review`,
+  `per-task-verify`) carry `at` only, and the envelope reads the reason from
+  stderr. MCP tools gain `refusal` in `structuredContent`.
+- T4: `--json` on the nine commands; `build task`'s value checks and settle's
+  `--dry-run` usage check become `usage` refusals. Without `--json` each
+  command prints what it printed before.
+- T5: `docs/reference/commands.md` documents the flag and the envelope.
+
 ### Phase 237 — Invariant promotion from recurring findings *(sketch — contingent)*
 
 **Gate to entry.** Phase 236 settled and has produced enough routed findings for

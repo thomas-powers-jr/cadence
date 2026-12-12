@@ -1498,6 +1498,11 @@ changeset (example/test-only change, no published-package surface).*
   `gate-change-review` entry in `gateBypasses` when `code-review` or
   `deep-verify` was missing, skipped or served by mock; neither blocks
   (rec-20261203-002, dec-20261203-001).
+- **Phase 372** — `--json` on the nine mutating loop commands (`draft
+  new/set-objective/add-ac/add-task/check/approve`, `build task`, `settle
+  run`, `spec approve`): one `{ command, ok, exitCode, data, refusal }`
+  envelope line on stdout with human text on stderr, and every refusal
+  carries a stable `at` identifier and a reason (rec-20261030-001).
 
 
 

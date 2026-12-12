@@ -1,6 +1,7 @@
 import { InvalidArgumentError, type Command } from 'commander';
 import { settleService, type SettleArgs } from '../../services/settle.js';
-import { processIO } from '../../services/io.js';
+import { refuse } from '../../services/io.js';
+import { runServiceCommand } from '../json-output.js';
 import type { VerifierProvider } from '../../verify/verifier-factory.js';
 
 /** Commander arg-parser for `--verifier`: reject anything outside the four
@@ -150,14 +151,16 @@ export function registerSettleCommand(program: Command): void {
       '--dry-run',
       "run settle's preconditions, gates and post-gate checks (same gate set, providers and bypass flags; never prompts; stops before finalize) and print what settle would decide and why; cadence writes and notifies nothing (the test command and review agents still run) and spends no convergence attempt; exit 0 if settle would pass, 1 if it would refuse, 2 when combined with --interactive or --ship-ref (Phase 347)",
     )
-    .action(async (opts: SettleArgs) => {
-      const usageError = dryRunCliUsageError(opts);
-      if (usageError !== null) {
-        processIO().err(usageError);
-        process.exitCode = 2;
-        return;
-      }
-      const { exitCode } = await settleService(process.cwd(), opts, processIO());
-      if (exitCode) process.exitCode = exitCode;
+    .option('--json', 'emit one JSON result envelope on stdout; human text goes to stderr')
+    .action(async (opts: SettleArgs & { json?: boolean }) => {
+      // `json` is a CLI-only flag: keep it out of the SettleArgs the service sees.
+      const { json, ...args } = opts;
+      // Phase 372: the --dry-run usage error is a `usage` refusal run through
+      // the same path as the service (envelope under --json, same text otherwise).
+      await runServiceCommand(json, 'settle run', async (io) => {
+        const usageError = dryRunCliUsageError(args);
+        if (usageError !== null) return refuse(io, 2, 'usage', usageError);
+        return settleService(process.cwd(), args, io);
+      });
     });
 }

@@ -17,7 +17,7 @@ import { emitSpecReviewUnconverged } from '../notify/spec-review.js';
 import { emitUiSpecReviewUnconverged } from '../notify/ui-spec-review.js';
 import { assertSafePhaseSlug, derivePhaseTaskId } from '../phases/id.js';
 import { formatCommandError } from './format-command-error.js';
-import type { CommandIO, CommandResult } from './io.js';
+import { refuse, type CommandIO, type CommandResult } from './io.js';
 
 /**
  * `cadence spec approve <phase> <num>` — run the convergent spec-review gate;
@@ -40,13 +40,16 @@ export async function specApproveService(
     const phase = assertSafePhaseSlug(args.phase);
     const id = derivePhaseTaskId(phase, args.num);
     if (state.loopPosition !== 'SPEC') {
-      io.err(`spec approve refused: loopPosition is ${state.loopPosition}, not SPEC.\n`);
-      return { exitCode: 1 };
+      return refuse(
+        io,
+        1,
+        'loop-position',
+        `spec approve refused: loopPosition is ${state.loopPosition}, not SPEC.\n`,
+      );
     }
     const specPath = join(repoRoot, '.cadence', 'phases', phase, `${id}-SPEC.md`);
     if (!existsSync(specPath)) {
-      io.err(`spec approve refused: ${specPath} not found.\n`);
-      return { exitCode: 1 };
+      return refuse(io, 1, 'spec-not-found', `spec approve refused: ${specPath} not found.\n`);
     }
     const rawSpec = await readFile(specPath, 'utf8');
     const spec = parseSpecMd(rawSpec);
@@ -124,12 +127,14 @@ export async function specApproveService(
         );
         // fall through to APPROVED + IDLE.
       } else if (nv.verdict === 'reloop') {
-        io.err(
+        return refuse(
+          io,
+          1,
+          'spec-review',
           `spec-review: attempt ${nv.attempt}/${maxAttempts} did not pass — ` +
             `fix the SPEC and re-run \`cadence spec approve\`, ` +
             `or pass --allow-spec-review-failure to proceed anyway.\n`,
         );
-        return { exitCode: 1 };
       } else {
         await emitSpecReviewUnconverged(selectNotifier(cfg), {
           specId: id,
@@ -139,12 +144,14 @@ export async function specApproveService(
           provider: res.provider,
           ...(res.model ? { model: res.model } : {}),
         });
-        io.err(
+        return refuse(
+          io,
+          1,
+          'spec-review',
           `spec approve refused: spec-review did NOT converge after ` +
             `${maxAttempts} attempts — a human decision is required. ` +
             `Re-scope the spec, or pass --allow-spec-review-failure to proceed anyway.\n`,
         );
-        return { exitCode: 1 };
       }
     }
 
@@ -227,12 +234,14 @@ export async function specApproveService(
               `${uiRes.findings.length} finding(s).\n`,
           );
         } else if (uiNv.verdict === 'reloop') {
-          io.err(
+          return refuse(
+            io,
+            1,
+            'ui-spec-review',
             `ui-spec-review: attempt ${uiNv.attempt}/${maxAttempts} did not pass — ` +
               `fix the UI-SPEC and re-run \`cadence spec approve\`, ` +
               `or pass --allow-ui-spec-review-failure to proceed anyway.\n`,
           );
-          return { exitCode: 1 };
         } else {
           await emitUiSpecReviewUnconverged(selectNotifier(cfg), {
             specId: id,
@@ -242,12 +251,14 @@ export async function specApproveService(
             provider: uiRes.provider,
             ...(uiRes.model ? { model: uiRes.model } : {}),
           });
-          io.err(
+          return refuse(
+            io,
+            1,
+            'ui-spec-review',
             `spec approve refused: ui-spec-review did NOT converge after ` +
               `${maxAttempts} attempts — a human decision is required. ` +
               `Re-scope the UI-SPEC, or pass --allow-ui-spec-review-failure to proceed anyway.\n`,
           );
-          return { exitCode: 1 };
         }
       }
 
@@ -262,7 +273,6 @@ export async function specApproveService(
     io.out(`Approved spec ${id}; loopPosition=IDLE\n`);
     return { exitCode: 0, data: { id, approved: true, converged: res.pass, bypassed } };
   } catch (err) {
-    io.err(`${formatCommandError('spec approve', err)}\n`);
-    return { exitCode: 1 };
+    return refuse(io, 1, 'error', `${formatCommandError('spec approve', err)}\n`);
   }
 }

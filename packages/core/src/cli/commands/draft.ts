@@ -6,8 +6,10 @@ import {
   draftAddAcService,
   draftAddTaskService,
 } from '../../services/draft-mutate.js';
-import { processIO } from '../../services/io.js';
 import { registerDraftNew } from './draft-new.js';
+import { runServiceCommand } from '../json-output.js';
+
+const JSON_OPTION_HELP = 'emit one JSON result envelope on stdout; human text goes to stderr';
 
 /** `--files a.ts,b.ts` / `--done AC-1,AC-2` → trimmed non-empty tokens. */
 function splitCsv(v: string): string[] {
@@ -28,9 +30,11 @@ export function registerDraftCommand(program: Command): void {
   cmd
     .command('check <path>')
     .description('Coherence-check a DRAFT.md against state.json + PROJECT.md')
-    .action(async (path: string) => {
-      const { exitCode } = await draftCheckService(process.cwd(), { path }, processIO());
-      if (exitCode) process.exitCode = exitCode;
+    .option('--json', JSON_OPTION_HELP)
+    .action(async (path: string, opts: { json?: boolean }) => {
+      await runServiceCommand(opts.json, 'draft check', (io) =>
+        draftCheckService(process.cwd(), { path }, io),
+      );
     });
 
   cmd
@@ -39,24 +43,26 @@ export function registerDraftCommand(program: Command): void {
     .option('--allow-auto-complex', 'override DESIGN.md §4 M2 soft cap: approve an auto × complex draft anyway')
     .option('--no-approve', "bypass the manual approve gate (Phase 24.1) per invocation; required for non-TTY runs when the 'approve' gate is in the effective set")
     .option('--allow-plan-review-failure', 'proceed past a failing plan-review gate (Phase 25.1) instead of refusing approve; findings are still printed')
+    .option('--json', JSON_OPTION_HELP)
     .action(
       async (
         phase: string,
         num: string,
-        opts: { allowAutoComplex?: boolean; approve?: boolean; allowPlanReviewFailure?: boolean },
+        opts: { allowAutoComplex?: boolean; approve?: boolean; allowPlanReviewFailure?: boolean; json?: boolean },
       ) => {
-        const { exitCode } = await draftApproveService(
-          process.cwd(),
-          {
-            phase,
-            num,
-            ...(opts.allowAutoComplex !== undefined ? { allowAutoComplex: opts.allowAutoComplex } : {}),
-            ...(opts.approve !== undefined ? { approve: opts.approve } : {}),
-            ...(opts.allowPlanReviewFailure !== undefined ? { allowPlanReviewFailure: opts.allowPlanReviewFailure } : {}),
-          },
-          processIO(),
+        await runServiceCommand(opts.json, 'draft approve', (io) =>
+          draftApproveService(
+            process.cwd(),
+            {
+              phase,
+              num,
+              ...(opts.allowAutoComplex !== undefined ? { allowAutoComplex: opts.allowAutoComplex } : {}),
+              ...(opts.approve !== undefined ? { approve: opts.approve } : {}),
+              ...(opts.allowPlanReviewFailure !== undefined ? { allowPlanReviewFailure: opts.allowPlanReviewFailure } : {}),
+            },
+            io,
+          ),
         );
-        if (exitCode) process.exitCode = exitCode;
       },
     );
 
@@ -64,13 +70,11 @@ export function registerDraftCommand(program: Command): void {
     .command('set-objective <phase> <num>')
     .description("Replace a PENDING draft's ## Objective body (Phase 151)")
     .requiredOption('--text <t>', 'New objective sentence')
-    .action(async (phase: string, num: string, opts: { text: string }) => {
-      const { exitCode } = await draftSetObjectiveService(
-        process.cwd(),
-        { phase, num, text: opts.text },
-        processIO(),
+    .option('--json', JSON_OPTION_HELP)
+    .action(async (phase: string, num: string, opts: { text: string; json?: boolean }) => {
+      await runServiceCommand(opts.json, 'draft set-objective', (io) =>
+        draftSetObjectiveService(process.cwd(), { phase, num, text: opts.text }, io),
       );
-      if (exitCode) process.exitCode = exitCode;
     });
 
   cmd
@@ -80,25 +84,27 @@ export function registerDraftCommand(program: Command): void {
     .requiredOption('--when <w>', 'When (action)')
     .requiredOption('--then <t>', 'Then (outcome)')
     .option('--name <n>', 'AC name (optional)')
+    .option('--json', JSON_OPTION_HELP)
     .action(
       async (
         phase: string,
         num: string,
-        opts: { given: string; when: string; then: string; name?: string },
+        opts: { given: string; when: string; then: string; name?: string; json?: boolean },
       ) => {
-        const { exitCode } = await draftAddAcService(
-          process.cwd(),
-          {
-            phase,
-            num,
-            given: opts.given,
-            when: opts.when,
-            then: opts.then,
-            ...(opts.name !== undefined ? { name: opts.name } : {}),
-          },
-          processIO(),
+        await runServiceCommand(opts.json, 'draft add-ac', (io) =>
+          draftAddAcService(
+            process.cwd(),
+            {
+              phase,
+              num,
+              given: opts.given,
+              when: opts.when,
+              then: opts.then,
+              ...(opts.name !== undefined ? { name: opts.name } : {}),
+            },
+            io,
+          ),
         );
-        if (exitCode) process.exitCode = exitCode;
       },
     );
 
@@ -109,25 +115,27 @@ export function registerDraftCommand(program: Command): void {
     .requiredOption('--action <a>', 'What to do')
     .requiredOption('--verify <v>', 'How to verify')
     .requiredOption('--done <ids>', 'Comma-separated AC id(s) this task satisfies')
+    .option('--json', JSON_OPTION_HELP)
     .action(
       async (
         phase: string,
         num: string,
-        opts: { files: string; action: string; verify: string; done: string },
+        opts: { files: string; action: string; verify: string; done: string; json?: boolean },
       ) => {
-        const { exitCode } = await draftAddTaskService(
-          process.cwd(),
-          {
-            phase,
-            num,
-            files: splitCsv(opts.files),
-            action: opts.action,
-            verify: opts.verify,
-            done: splitCsv(opts.done),
-          },
-          processIO(),
+        await runServiceCommand(opts.json, 'draft add-task', (io) =>
+          draftAddTaskService(
+            process.cwd(),
+            {
+              phase,
+              num,
+              files: splitCsv(opts.files),
+              action: opts.action,
+              verify: opts.verify,
+              done: splitCsv(opts.done),
+            },
+            io,
+          ),
         );
-        if (exitCode) process.exitCode = exitCode;
       },
     );
 }

@@ -16,7 +16,12 @@ import { runApproveGate } from '../gates/approve.js';
 import { runPlanReviewGate } from '../gates/plan-review.js';
 import { assertSafePhaseSlug, derivePhaseTaskId } from '../phases/id.js';
 import { formatCommandError } from './format-command-error.js';
-import type { CommandIO, CommandResult } from './io.js';
+import {
+  refuse,
+  type CommandIO,
+  type CommandRefusal,
+  type CommandResult,
+} from './io.js';
 
 /**
  * Emit the `auto-complex-override` anomaly when `--allow-auto-complex`
@@ -57,8 +62,7 @@ export async function draftApproveService(
     const id = derivePhaseTaskId(phase, args.num);
     const path = join(repoRoot, '.cadence', 'phases', phase, `${id}-DRAFT.md`);
     if (!existsSync(path)) {
-      io.err(`draft approve refused: ${path} not found.\n`);
-      return { exitCode: 1 };
+      return refuse(io, 1, 'draft-not-found', `draft approve refused: ${path} not found.\n`);
     }
     const draftRaw = await readFile(path, 'utf8');
     const draft = parseDraftMd(draftRaw);
@@ -96,16 +100,20 @@ export async function draftApproveService(
       },
     });
 
-    // Coherence blockers refuse before any state mutation (exit 2).
+    // Coherence blockers refuse before any state mutation (exit 2). The
+    // coherence, approve and plan-review gates print their own reasons, so
+    // their refusals carry `at` only (phase 372).
     if ((await runCoherenceGate(ctx)).outcome === 'refuse') {
-      return { exitCode: 2 };
+      return { exitCode: 2, data: { refusal: { at: 'coherence' } satisfies CommandRefusal } };
     }
     // DESIGN.md §4 M2 — soft cap on auto × complex (Phase 21.1).
     if (gateSet.softCap && !args.allowAutoComplex) {
-      io.err(
+      return refuse(
+        io,
+        1,
+        'auto-complex-soft-cap',
         'draft approve refused: auto × complex is soft-capped (DESIGN.md §4 M2). Pass --allow-auto-complex to override, or bump the draft\'s profile to standard/strict.\n',
       );
-      return { exitCode: 1 };
     }
     if (gateSet.softCap && args.allowAutoComplex) {
       io.err('draft approve: --allow-auto-complex set; proceeding past soft cap (auto × complex).\n');
@@ -113,10 +121,10 @@ export async function draftApproveService(
     }
     // Manual approve gate (Phase 24.1) then plan-review gate (25.1 / 35.1).
     if ((await runApproveGate(ctx)).outcome === 'refuse') {
-      return { exitCode: 1 };
+      return { exitCode: 1, data: { refusal: { at: 'approve' } satisfies CommandRefusal } };
     }
     if ((await runPlanReviewGate(ctx)).outcome === 'refuse') {
-      return { exitCode: 1 };
+      return { exitCode: 1, data: { refusal: { at: 'plan-review' } satisfies CommandRefusal } };
     }
     // Coherence-warn emission at approve time (before the BUILD transition).
     await emitCoherenceWarns(ctx, 'coherence.approve');
@@ -134,7 +142,6 @@ export async function draftApproveService(
     io.out(`Approved ${id}; loopPosition=BUILD\n`);
     return { exitCode: 0, data: { id, loopPosition: 'BUILD' } };
   } catch (err) {
-    io.err(`${formatCommandError('draft approve', err)}\n`);
-    return { exitCode: 1 };
+    return refuse(io, 1, 'error', `${formatCommandError('draft approve', err)}\n`);
   }
 }

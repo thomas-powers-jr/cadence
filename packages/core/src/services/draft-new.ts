@@ -19,7 +19,12 @@ import { assertNoPhaseCollision } from '../phases/guard.js';
 import { assertSafePhaseSlug, derivePhaseSlug, derivePhaseTaskId } from '../phases/id.js';
 import { resolveNextFreePhase } from '../phases/next-free.js';
 import { formatCommandError } from './format-command-error.js';
-import type { CommandIO, CommandResult } from './io.js';
+import {
+  refuse,
+  type CommandIO,
+  type CommandRefusal,
+  type CommandResult,
+} from './io.js';
 import type { UiSpec } from '@thomas-powers-jr/cadence-types';
 
 /**
@@ -44,11 +49,13 @@ export async function draftNewService(
   const tier = args.tier ?? 'standard';
   try {
     if (args.template !== undefined && !isDraftTemplateName(args.template)) {
-      io.err(
+      return refuse(
+        io,
+        1,
+        'unknown-template',
         `draft new refused: unknown template "${args.template}". ` +
           `Supported templates: ${supportedDraftTemplates()}\n`,
       );
-      return { exitCode: 1 };
     }
     const backend = new SimpleStateBackend(repoRoot);
     const state = await backend.readState();
@@ -57,8 +64,12 @@ export async function draftNewService(
         state.loopPosition === 'SPEC'
           ? `Approve or discard the active spec (${state.activeSpec ?? '?'}) first (cadence spec approve …).`
           : `Settle or discard the active draft (${state.activeDraft ?? '?'}) first.`;
-      io.err(`draft new refused: loopPosition is ${state.loopPosition}, not IDLE. ${hint}\n`);
-      return { exitCode: 1 };
+      return refuse(
+        io,
+        1,
+        'loop-position',
+        `draft new refused: loopPosition is ${state.loopPosition}, not IDLE. ${hint}\n`,
+      );
     }
     // Slice 34.3 — pre-flight the rec BEFORE any fs writes so we never
     // scaffold a phase for a missing or unconvertible rec.
@@ -66,12 +77,20 @@ export async function draftNewService(
       const recLedger = await readRecommendationLedger(repoRoot);
       const rec = recLedger.recommendations.find((r) => r.id === args.fromRec);
       if (!rec) {
-        io.err(`draft new refused: recommendation ${args.fromRec} not found\n`);
-        return { exitCode: 1 };
+        return refuse(
+          io,
+          1,
+          'recommendation-not-found',
+          `draft new refused: recommendation ${args.fromRec} not found\n`,
+        );
       }
       if (rec.status !== 'candidate' && rec.status !== 'accepted') {
-        io.err(`draft new refused: cannot convert recommendation in status ${rec.status}\n`);
-        return { exitCode: 1 };
+        return refuse(
+          io,
+          1,
+          'recommendation-status',
+          `draft new refused: cannot convert recommendation in status ${rec.status}\n`,
+        );
       }
     }
     const phaseArg = args.phase ?? derivePhaseSlug((await resolveNextFreePhase(repoRoot)) ?? 1, title);
@@ -81,8 +100,7 @@ export async function draftNewService(
     const id = derivePhaseTaskId(phase, numArg);
     const path = join(dir, `${id}-DRAFT.md`);
     if (existsSync(path)) {
-      io.err(`DRAFT already exists: ${path}\n`);
-      return { exitCode: 2 };
+      return refuse(io, 2, 'draft-exists', `DRAFT already exists: ${path}\n`);
     }
     // Phase 83: worktree-collision guard (see spec-new.ts). Additive to the
     // local `existsSync` refusal; `--allow-phase-collision` bypasses only this.
@@ -97,8 +115,7 @@ export async function draftNewService(
         ...(args.allowPhaseCollision !== undefined ? { allow: args.allowPhaseCollision } : {}),
       });
       if (!verdict.ok) {
-        io.err(verdict.message);
-        return { exitCode: 1 };
+        return refuse(io, 1, 'phase-collision', verdict.message);
       }
     }
     await mkdir(dir, { recursive: true });
@@ -160,17 +177,17 @@ export async function draftNewService(
     if (args.fromRec !== undefined) {
       const convertRes = await runRecommendationTransition(repoRoot, args.fromRec, 'convert', phase);
       if (!convertRes.ok) {
-        io.err(
+        const message =
           `draft new: scaffold succeeded but convert failed: ${convertRes.error}. ` +
-            `Run \`cadence recommendation convert ${args.fromRec} --to-phase ${phase}\` to retry.\n`,
-        );
-        return { exitCode: 1, data: { path, id, converted: false } };
+          `Run \`cadence recommendation convert ${args.fromRec} --to-phase ${phase}\` to retry.\n`;
+        io.err(message);
+        const refusal: CommandRefusal = { at: 'recommendation-convert', reason: message.trim() };
+        return { exitCode: 1, data: { path, id, converted: false, refusal } };
       }
       io.out(`recommendation ${args.fromRec} → converted (to ${phase})\n`);
     }
     return { exitCode: 0, data: { path, id, converted: args.fromRec !== undefined } };
   } catch (err) {
-    io.err(`${formatCommandError('draft new', err)}\n`);
-    return { exitCode: 1 };
+    return refuse(io, 1, 'error', `${formatCommandError('draft new', err)}\n`);
   }
 }
