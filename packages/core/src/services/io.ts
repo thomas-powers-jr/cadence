@@ -31,6 +31,27 @@ export interface CommandResult {
   data?: unknown;
 }
 
+/**
+ * A service's structured refusal (phase 372), carried as `data.refusal`.
+ * - `at` is a stable identifier of the refusal site (closed list per command).
+ * - `reason` is human text; omitted where a gate printed its own reason to
+ *   stderr, in which case the `--json` envelope reads it from stderr.
+ */
+export interface CommandRefusal {
+  at: string;
+  reason?: string;
+}
+
+/**
+ * Refuse with a message: write `message` to `io.err` and return a result whose
+ * `data.refusal` carries `at` and the trimmed message as `reason`.
+ */
+export function refuse(io: CommandIO, exitCode: number, at: string, message: string): CommandResult {
+  io.err(message);
+  const refusal: CommandRefusal = { at, reason: message.trim() };
+  return { exitCode, data: { refusal } };
+}
+
 /** `CommandIO` bound to the real process streams — used by the CLI actions. */
 export function processIO(): CommandIO {
   return {

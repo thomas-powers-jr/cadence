@@ -31,7 +31,12 @@ import {
   isHookLive,
   joinHostConfigPaths,
 } from '../hooks/hook-liveness.js';
-import type { CommandIO, CommandResult } from './io.js';
+import {
+  refuse,
+  type CommandIO,
+  type CommandRefusal,
+  type CommandResult,
+} from './io.js';
 
 /** One PROGRESS.json row, read back defensively (best-effort, never throws). */
 interface ProgressRow {
@@ -149,10 +154,12 @@ export async function buildTaskService(
       statusParse.data === 'PENDING' ||
       statusParse.data === 'IN_PROGRESS'
     ) {
-      io.err(
+      return refuse(
+        io,
+        2,
+        'task-status',
         `Invalid task status: ${statusRaw}. Allowed: DONE | DONE_WITH_CONCERNS | NEEDS_CONTEXT | BLOCKED\n`,
       );
-      return { exitCode: 2 };
     }
     const status = statusParse.data as RecordableStatus;
 
@@ -171,12 +178,14 @@ export async function buildTaskService(
         draft = parseDraftMd(await readFile(draftPath, 'utf8'));
         const validIds = draft.tasks.map((t) => t.id);
         if (!validIds.includes(args.taskId)) {
-          io.err(
+          return refuse(
+            io,
+            2,
+            'unknown-task',
             `build task: unknown task id "${args.taskId}". ` +
               `Valid ids in ${state.activeDraft}-DRAFT.md: ${validIds.join(', ') || '(none)'}. ` +
               `Nothing recorded.\n`,
           );
-          return { exitCode: 2 };
         }
       }
     }
@@ -238,7 +247,8 @@ export async function buildTaskService(
       });
       const res = await runPerTaskVerifyGate(ctx);
       if (res.outcome === 'refuse') {
-        return { exitCode: 1 };
+        // The gate printed its own reason (phase 372: `at` only).
+        return { exitCode: 1, data: { refusal: { at: 'per-task-verify' } satisfies CommandRefusal } };
       }
       perTaskRecord = res.summaryPatch?.perTaskRecord;
     }
@@ -367,12 +377,15 @@ export async function buildTaskService(
                   `${owner ? ` (nearest owning task: ${owner})` : ''}\n`,
               );
             }
-            io.err(
+            // Phase 372: the summary line is the refusal's reason.
+            return refuse(
+              io,
+              1,
+              'boundary',
               'build task: refused — boundaryEnforcement resolved to block and ' +
                 `${boundaryEvents.length} file(s) outside the declared boundary were found. ` +
                 'Pass --allow-boundary-breach to record anyway.\n',
             );
-            return { exitCode: 1 };
           }
 
           const notifier = selectNotifier(cfg);
@@ -449,10 +462,15 @@ export async function buildTaskService(
     io.out(`Recorded ${args.taskId}: ${status}\n`);
     return { exitCode: 0, data: { taskId: args.taskId, status } };
   } catch (err) {
-    io.err(`${formatCommandError('build task', err)}\n`);
+    const refused = refuse(
+      io,
+      1,
+      err instanceof LoopViolationError ? 'loop-position' : 'error',
+      `${formatCommandError('build task', err)}\n`,
+    );
     if (err instanceof LoopViolationError) {
       await emitLoopViolation(repoRoot, err, anomalySource);
     }
-    return { exitCode: 1 };
+    return refused;
   }
 }

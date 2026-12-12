@@ -93,7 +93,7 @@ import { emitCodeReviewHigh, emitCodeReviewUnconverged } from '../notify/code-re
 import { emitSkillAuditMiss } from '../notify/skill-audit.js';
 import { selectSecurityAuditVerifier } from '../verify/security-audit-factory.js';
 import { formatCommandError } from './format-command-error.js';
-import type { CommandIO, CommandResult } from './io.js';
+import type { CommandIO, CommandRefusal, CommandResult } from './io.js';
 import { isInteractiveRequested } from '../gates/interactive.js';
 import { renderSettleDryRunReport, type DryRunRefusal } from './settle-dry-run-report.js';
 
@@ -2318,7 +2318,7 @@ export async function settleService(
     const usageError = dryRunUsageError(opts);
     if (usageError !== null) {
       io.err(usageError);
-      return { exitCode: 2 };
+      return { exitCode: 2, data: { refusal: { at: 'usage', reason: usageError.trim() } } };
     }
   }
   const dryRun: DryRunSession | null =
@@ -2326,7 +2326,9 @@ export async function settleService(
   try {
     const preconditionResult = await loadSettlePreconditions(cwd, io, dryRun?.recorder);
     if (!preconditionResult.ok) {
-      return dryRun ? finishDryRun(dryRun, { refusal: preconditionResult.refusal }) : preconditionResult.result;
+      return dryRun
+        ? finishDryRun(dryRun, { refusal: preconditionResult.refusal })
+        : withRefusal(preconditionResult.result, preconditionResult.refusal);
     }
     const { backend, state, activePhase, draftPath, draft, draftRaw, progress } = preconditionResult.data;
     if (dryRun) dryRun.draftId = state.activeDraft;
@@ -2371,7 +2373,9 @@ export async function settleService(
 
     const collisionRefusal = await checkPhaseCollisionBackstop(cwd, activePhase, cadenceConfig, opts, io);
     if (collisionRefusal) {
-      return dryRun ? finishDryRun(dryRun, { refusal: collisionRefusal.refusal }) : collisionRefusal.result;
+      return dryRun
+        ? finishDryRun(dryRun, { refusal: collisionRefusal.refusal })
+        : withRefusal(collisionRefusal.result, collisionRefusal.refusal);
     }
 
     // Phase 292 (Slice 3, T2): ONE pack resolution per settle run, hoisted
@@ -2392,7 +2396,9 @@ export async function settleService(
 
     const gateSetResult = resolveSettleGateSet(cwd, state, cadenceConfig, draft, resolvedPacks, opts, io);
     if (!gateSetResult.ok) {
-      return dryRun ? finishDryRun(dryRun, { refusal: gateSetResult.refusal }) : gateSetResult.result;
+      return dryRun
+        ? finishDryRun(dryRun, { refusal: gateSetResult.refusal })
+        : withRefusal(gateSetResult.result, gateSetResult.refusal);
     }
     const { gateSet, verifierOverride, foreignBinaryMismatch } = gateSetResult;
 
@@ -2480,22 +2486,27 @@ export async function settleService(
       }
     }
     if (refused) {
-      if (dryRun) {
-        const last = gates[gates.length - 1];
-        return finishDryRun(dryRun, { refusal: { at: last?.gate ?? 'gates', reason: last?.reason ?? '' } });
-      }
-      return await writeRefusedSettleSummary(
-        cwd, activePhase, state, draft, progress, gates,
-        acc.codeReview, acc.securityAudit, cadenceConfig, foreignBinaryMismatch, now, io,
+      const last = gates[gates.length - 1];
+      const gateRefusal: DryRunRefusal = { at: last?.gate ?? 'gates', reason: last?.reason ?? '' };
+      if (dryRun) return finishDryRun(dryRun, { refusal: gateRefusal });
+      return withRefusal(
+        await writeRefusedSettleSummary(
+          cwd, activePhase, state, draft, progress, gates,
+          acc.codeReview, acc.securityAudit, cadenceConfig, foreignBinaryMismatch, now, io,
+        ),
+        gateRefusal,
       );
     }
 
     const acDerivation = deriveSettleAcResults(acc, draft, progress, explicit, explicitIds, gateSet, opts, io);
     if (!acDerivation.ok) {
       if (dryRun) return finishDryRun(dryRun, { refusal: acDerivation.refusal });
-      return await writeRefusedSettleSummary(
-        cwd, activePhase, state, draft, progress, gates,
-        acc.codeReview, acc.securityAudit, cadenceConfig, foreignBinaryMismatch, now, io,
+      return withRefusal(
+        await writeRefusedSettleSummary(
+          cwd, activePhase, state, draft, progress, gates,
+          acc.codeReview, acc.securityAudit, cadenceConfig, foreignBinaryMismatch, now, io,
+        ),
+        acDerivation.refusal,
       );
     }
     const {
@@ -2533,10 +2544,13 @@ export async function settleService(
     );
     if (!anomalyResult.ok) {
       if (dryRun) return finishDryRun(dryRun, { refusal: anomalyResult.refusal });
-      return await writeRefusedSettleSummary(
-        cwd, activePhase, state, draft, progress, gates,
-        acc.codeReview, acc.securityAudit, cadenceConfig, foreignBinaryMismatch, now, io,
-        anomalyResult.skillStamps,
+      return withRefusal(
+        await writeRefusedSettleSummary(
+          cwd, activePhase, state, draft, progress, gates,
+          acc.codeReview, acc.securityAudit, cadenceConfig, foreignBinaryMismatch, now, io,
+          anomalyResult.skillStamps,
+        ),
+        anomalyResult.refusal,
       );
     }
     // Phase 332 (332-01, T3, D-CA dec-20261016-004): code-review/security-
@@ -2569,10 +2583,13 @@ export async function settleService(
     );
     if (!evidenceResult.ok) {
       if (dryRun) return finishDryRun(dryRun, { refusal: evidenceResult.refusal });
-      return await writeRefusedSettleSummary(
-        cwd, activePhase, state, draft, progress, gates,
-        acc.codeReview, acc.securityAudit, cadenceConfig, foreignBinaryMismatch, now, io,
-        anomalyResult.skillStamps,
+      return withRefusal(
+        await writeRefusedSettleSummary(
+          cwd, activePhase, state, draft, progress, gates,
+          acc.codeReview, acc.securityAudit, cadenceConfig, foreignBinaryMismatch, now, io,
+          anomalyResult.skillStamps,
+        ),
+        evidenceResult.refusal,
       );
     }
     const { acResultsWithEvidence, evidenceFloorBypassesUsed, offLadderExcludedIds } = evidenceResult.data;
@@ -2618,9 +2635,20 @@ export async function settleService(
         await emitLoopViolation(cwd, err, 'settle.run');
       }
     }
-    if (dryRun) return finishDryRun(dryRun, { refusal: { at: 'error', reason: formatted } });
-    return { exitCode: 1 };
+    const errorRefusal: DryRunRefusal = { at: 'error', reason: formatted };
+    if (dryRun) return finishDryRun(dryRun, { refusal: errorRefusal });
+    return withRefusal({ exitCode: 1 }, errorRefusal);
   }
+}
+
+/**
+ * Phase 372 (372-01, T3): attach settle's own refusal to a non-dry-run
+ * refusal result as `data.refusal`, keeping any data the result already has.
+ */
+function withRefusal(result: CommandResult, refusal: CommandRefusal): CommandResult {
+  const existing =
+    typeof result.data === 'object' && result.data !== null ? (result.data as Record<string, unknown>) : {};
+  return { ...result, data: { ...existing, refusal } };
 }
 
 /**

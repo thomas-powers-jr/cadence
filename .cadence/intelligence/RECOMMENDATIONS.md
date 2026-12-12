@@ -1534,21 +1534,6 @@ Phase 340 hashes the DRAFT text settle's preconditions read (settle.ts loadSettl
 
 Phase 340 reworded the CLI --allow-stale-draft help (cli/commands/settle.ts) and docs/reference/commands.md to name the draft-read gate's content check, but packages/core/src/mcp/tools.ts (~line 335) still describes allowStaleDraft as 'Skip the DRAFT-read mtime gate'. It was outside 340's task files. One-line fix: align it with the CLI wording.
 
-## rec-20261030-001 — --json output for the mutating loop commands (draft new/set-*/add-*/check/approve, build task, settle run, spec approve)
-
-- status: candidate
-- ready: ready-for-cadence-spec
-- priority: high
-- leverage: 5/10
-- risk: 5/10
-- confidence: 70%
-- decay: fresh
-- areas: studio-upstream, cli, json-output
-- evidence: cadence-studio docs/roadmap/2026-10-26-poc-roadmap.md §3 item 1; rec-20260701-004 converted to 134-progress-json covered progress only
-- next: cadence milestone propose
-
-Studio drives cadence-core as a subprocess and today has to regex human text such as 'Approved 342-01; loopPosition=BUILD'. None of draft new, draft set-objective/add-ac/add-task, draft check, draft approve, build task, settle run or spec approve takes --json (checked on 1.73.0). Ask: a --json mode on each, at minimum { ok, gate, reason, paths }. rec-20260701-004 (Agent-grade JSON across the loop) named this same loop-critical set but was converted to phase 134, which shipped progress --json only; this rec carries the unbuilt remainder.
-
 ## rec-20261030-002 — Documented exit-code contract separating gate-refused from transport/spawn failure from usage error
 
 - status: candidate

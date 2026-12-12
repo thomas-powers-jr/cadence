@@ -1,0 +1,350 @@
+{
+  "schemaVersion": 2,
+  "draftId": "372-01",
+  "completedAt": "2026-12-12T20:01:31.273Z",
+  "acResults": [
+    {
+      "id": "AC-1",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-2",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-3",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-4",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-5",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-6",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-7",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-8",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-9",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-10",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-11",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-12",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-13",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-14",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-15",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-16",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-17",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-18",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-19",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-20",
+      "pass": true,
+      "evidence": "ai-verified"
+    }
+  ],
+  "gates": [
+    {
+      "gate": "draft-read",
+      "status": "ran"
+    },
+    {
+      "gate": "structural-verifier",
+      "status": "ran"
+    },
+    {
+      "gate": "boundary-scan",
+      "status": "ran"
+    },
+    {
+      "gate": "task-verify-required",
+      "status": "ran"
+    },
+    {
+      "gate": "build-test-must-pass",
+      "status": "ran"
+    },
+    {
+      "gate": "test-coverage",
+      "status": "ran"
+    },
+    {
+      "gate": "interactive-verdict",
+      "status": "skipped",
+      "skipReason": "not requested (no --deep / --interactive, not in gate set)"
+    },
+    {
+      "gate": "deep-verify",
+      "status": "ran",
+      "observedProvider": "host-cli",
+      "hostCliIsolation": [
+        "--ignore-user-config"
+      ]
+    },
+    {
+      "gate": "code-review",
+      "status": "ran",
+      "provider": "host-cli",
+      "providerSelection": "configured",
+      "hostCliIsolation": [
+        "--ignore-user-config"
+      ]
+    },
+    {
+      "gate": "security-audit",
+      "status": "skipped",
+      "skipReason": "not in the active tier × profile gate set"
+    }
+  ],
+  "taskResults": [
+    {
+      "id": "T1",
+      "status": "DONE",
+      "notes": "envelope builder + runJsonCommand; 7 tests; reviewed clean, 3 minors applied",
+      "execution": "dispatch",
+      "isolation": "worktree"
+    },
+    {
+      "id": "T2",
+      "status": "DONE",
+      "notes": "data.refusal at every non-zero return in 6 services; 7 tests; reviewed clean",
+      "execution": "dispatch",
+      "isolation": "worktree"
+    },
+    {
+      "id": "T3",
+      "status": "DONE",
+      "notes": "settle non-dry-run refusals carry data.refusal via withRefusal; 2 tests; 230 settle tests green; reviewed clean",
+      "execution": "dispatch",
+      "isolation": "worktree"
+    },
+    {
+      "id": "T4",
+      "status": "DONE",
+      "notes": "--json on nine commands via runServiceCommand; usage refusals; 6 e2e tests; whole-branch review ready-to-merge",
+      "execution": "dispatch",
+      "isolation": "worktree"
+    },
+    {
+      "id": "T5",
+      "status": "DONE",
+      "notes": "commands.md --json rows + envelope section; docs test; changeset core minor",
+      "execution": "inline",
+      "isolation": "worktree"
+    }
+  ],
+  "decisions": [],
+  "deferred": [],
+  "skillAudit": {
+    "required": [
+      "phase-build"
+    ],
+    "invoked": [
+      "phase-build"
+    ],
+    "provenance": [
+      {
+        "skill": "phase-build",
+        "source": "pack:cadence/core-skills"
+      }
+    ]
+  },
+  "coverageScheme": "phase-qualified",
+  "coverageMode": "assertion",
+  "deepVerify": {
+    "AC-1": {
+      "pass": true,
+      "reason": "buildJsonEnvelope preserves data and uses the supplied refusal reason; json-output.test.ts:7 asserts the exact envelope.",
+      "provider": "host-cli"
+    },
+    "AC-2": {
+      "pass": true,
+      "reason": "Missing or blank reasons use trimmed stderr; absent data becomes null with unclassified refusal. json-output.test.ts:22 tests all three cases.",
+      "provider": "host-cli"
+    },
+    "AC-3": {
+      "pass": true,
+      "reason": "Exit zero produces ok:true and refusal:null while preserving data. json-output.test.ts:43 checks both specified results.",
+      "provider": "host-cli"
+    },
+    "AC-4": {
+      "pass": true,
+      "reason": "runJsonCommand redirects stdout, captures original stderr, restores writes and returns the code without setting process.exitCode. The linked test checks every promised effect.",
+      "provider": "host-cli"
+    },
+    "AC-5": {
+      "pass": true,
+      "reason": "The finally block restores both writes and lets the error propagate. json-output.test.ts:131 asserts rejection with the original error and restored stubs.",
+      "provider": "host-cli"
+    },
+    "AC-6": {
+      "pass": true,
+      "reason": "draftApproveService returns refuse(1, draft-not-found) for a missing path. json-refusals.test.ts:92 checks the code, site and not-found reason.",
+      "provider": "host-cli"
+    },
+    "AC-7": {
+      "pass": true,
+      "reason": "draftNewService returns loop-position with the not IDLE message outside IDLE. json-refusals.test.ts:103 exercises BUILD and checks all required fields.",
+      "provider": "host-cli"
+    },
+    "AC-8": {
+      "pass": true,
+      "reason": "The unknown-task branch returns exit 2 with the requested task ID in its reason. json-refusals.test.ts:113 exercises T9 against a T1-only draft.",
+      "provider": "host-cli"
+    },
+    "AC-9": {
+      "pass": true,
+      "reason": "buildTaskService maps LoopViolationError to an exit-1 loop-position refusal. json-refusals.test.ts:124 exercises T1/DONE in IDLE.",
+      "provider": "host-cli"
+    },
+    "AC-10": {
+      "pass": true,
+      "reason": "draftCheckService retains issues and constructs a coherence reason from blocking issue codes. json-refusals.test.ts:132 checks the forbidden-file case and all required fields.",
+      "provider": "host-cli"
+    },
+    "AC-11": {
+      "pass": true,
+      "reason": "specApproveService explicitly refuses outside SPEC with exit 1 and not SPEC text. json-refusals.test.ts:146 checks this in IDLE.",
+      "provider": "host-cli"
+    },
+    "AC-12": {
+      "pass": true,
+      "reason": "settleService attaches the precondition refusal and returns usage for incompatible dry-run flags. settle-json-refusal.test.ts:118 tests both specified calls.",
+      "provider": "host-cli"
+    },
+    "AC-13": {
+      "pass": true,
+      "reason": "The service now returns data.refusal for a missing draft. mcp-json-refusal.test.ts:64 seeds trust and checks isError, structuredContent.refusal and the text through MCP.",
+      "provider": "host-cli"
+    },
+    "AC-14": {
+      "pass": true,
+      "reason": "All three CLI actions use runServiceCommand with --json. json-mutating-commands.test.ts:86 exercises the sequence and checks single JSON lines, success, paths and BUILD data.",
+      "provider": "host-cli"
+    },
+    "AC-15": {
+      "pass": true,
+      "reason": "Approve returns exit 2 with coherence, and the envelope supplies its reason from captured stderr. json-mutating-commands.test.ts:116 checks PROJECT_FORBIDDEN end to end.",
+      "provider": "host-cli"
+    },
+    "AC-16": {
+      "pass": true,
+      "reason": "Execution validation runs inside the wrapper and returns a usage refusal. json-mutating-commands.test.ts:138 checks the JSON result and exact unchanged plain output.",
+      "provider": "host-cli"
+    },
+    "AC-17": {
+      "pass": true,
+      "reason": "Settle CLI usage validation returns refuse(2, usage) inside runServiceCommand. json-mutating-commands.test.ts:156 checks the JSON line and incompatible-flags reason.",
+      "provider": "host-cli"
+    },
+    "AC-18": {
+      "pass": true,
+      "reason": "Both CLI actions use the JSON wrapper and their services return loop-position refusals. json-mutating-commands.test.ts:167 checks both IDLE calls and exit codes.",
+      "provider": "host-cli"
+    },
+    "AC-19": {
+      "pass": true,
+      "reason": "Without --json, runServiceCommand uses processIO and approve retains its success text. json-mutating-commands.test.ts:184 asserts exact stdout and exit zero.",
+      "provider": "host-cli"
+    },
+    "AC-20": {
+      "pass": true,
+      "reason": "The documentation adds --json to all specified sections and names all five envelope fields. commands-json-flag.test.ts:19 checks each section and the spec approve table.",
+      "provider": "host-cli"
+    }
+  },
+  "deepVerifyMeta": {
+    "diffProvided": true,
+    "diffBytes": 101392,
+    "truncated": false,
+    "filesCount": 22,
+    "provider": "host-cli"
+  },
+  "codeReview": {},
+  "stateAtSettle": {
+    "loopPositionBeforeSettle": "BUILD",
+    "revision": 217,
+    "sessionSubagentSpawns": 108
+  },
+  "assurance": {
+    "verifierRollup": [
+      {
+        "provider": "host-cli",
+        "gateCount": 1
+      }
+    ],
+    "evidenceTally": {
+      "ai-verified": 20,
+      "executed": 0,
+      "assertion": 0,
+      "mention": 0,
+      "unverified": 0
+    },
+    "overall": "strong"
+  },
+  "contentHash": {
+    "algorithm": "sha256",
+    "value": "5eb911827b7c9d1654710c82e53e90d6a01b799b3380a12418dcc6e5ddd401f3"
+  }
+}

@@ -10,7 +10,12 @@ import { resolvePacks, type ResolvedPack } from '../packs/resolve.js';
 import { buildDraftContext } from '../gates/draft-context.js';
 import { emitCoherenceWarns, printAllCoherenceIssues } from '../gates/coherence.js';
 import { formatCommandError } from './format-command-error.js';
-import type { CommandIO, CommandResult } from './io.js';
+import {
+  refuse,
+  type CommandIO,
+  type CommandRefusal,
+  type CommandResult,
+} from './io.js';
 import type { CadenceConfig } from '@thomas-powers-jr/cadence-types';
 
 /**
@@ -77,9 +82,17 @@ export async function draftCheckService(
       });
       await emitCoherenceWarns(ctx, 'coherence.check');
     }
-    return { exitCode: blocked ? 2 : 0, data: { ok: !blocked, issues } };
+    if (!blocked) return { exitCode: 0, data: { ok: true, issues } };
+    // Phase 372: the block issues' `code: message` texts are the reason.
+    const refusal: CommandRefusal = {
+      at: 'coherence',
+      reason: issues
+        .filter((i) => i.severity === 'block')
+        .map((i) => `${i.code}: ${i.message}`)
+        .join('; '),
+    };
+    return { exitCode: 2, data: { ok: false, issues, refusal } };
   } catch (err) {
-    io.err(`${formatCommandError('draft check', err)}\n`);
-    return { exitCode: 1 };
+    return refuse(io, 1, 'error', `${formatCommandError('draft check', err)}\n`);
   }
 }

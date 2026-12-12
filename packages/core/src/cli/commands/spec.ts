@@ -4,6 +4,7 @@ import { parseSpecMd } from '../../parse/spec-parser.js';
 import { specNewService } from '../../services/spec-new.js';
 import { specApproveService } from '../../services/spec-approve.js';
 import { processIO } from '../../services/io.js';
+import { runServiceCommand } from '../json-output.js';
 
 /**
  * Phase 36.1 — the pre-DRAFT SPEC stage. `spec new` (IDLE→SPEC) scaffolds a
@@ -75,23 +76,25 @@ export function registerSpecCommand(program: Command): void {
       '--allow-ui-spec-review-failure',
       'proceed past a failing/unconverged ui-spec-review instead of refusing; findings still printed (rec-20260711-004)',
     )
+    .option('--json', 'emit one JSON result envelope on stdout; human text goes to stderr')
     .action(
       async (
         phase: string,
         num: string,
-        opts: { allowSpecReviewFailure?: boolean; allowUiSpecReviewFailure?: boolean },
+        opts: { allowSpecReviewFailure?: boolean; allowUiSpecReviewFailure?: boolean; json?: boolean },
       ) => {
-        const { exitCode } = await specApproveService(
-          process.cwd(),
-          {
-            phase,
-            num,
-            ...(opts.allowSpecReviewFailure !== undefined ? { allowSpecReviewFailure: opts.allowSpecReviewFailure } : {}),
-            ...(opts.allowUiSpecReviewFailure !== undefined ? { allowUiSpecReviewFailure: opts.allowUiSpecReviewFailure } : {}),
-          },
-          processIO(),
+        await runServiceCommand(opts.json, 'spec approve', (io) =>
+          specApproveService(
+            process.cwd(),
+            {
+              phase,
+              num,
+              ...(opts.allowSpecReviewFailure !== undefined ? { allowSpecReviewFailure: opts.allowSpecReviewFailure } : {}),
+              ...(opts.allowUiSpecReviewFailure !== undefined ? { allowUiSpecReviewFailure: opts.allowUiSpecReviewFailure } : {}),
+            },
+            io,
+          ),
         );
-        if (exitCode) process.exitCode = exitCode;
       },
     );
 }

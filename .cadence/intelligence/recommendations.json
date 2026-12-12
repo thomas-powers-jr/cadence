@@ -2754,34 +2754,6 @@
       "updatedAt": "2026-10-29T22:53:22.699Z"
     },
     {
-      "id": "rec-20261030-001",
-      "title": "--json output for the mutating loop commands (draft new/set-*/add-*/check/approve, build task, settle run, spec approve)",
-      "summary": "Studio drives cadence-core as a subprocess and today has to regex human text such as 'Approved 342-01; loopPosition=BUILD'. None of draft new, draft set-objective/add-ac/add-task, draft check, draft approve, build task, settle run or spec approve takes --json (checked on 1.73.0). Ask: a --json mode on each, at minimum { ok, gate, reason, paths }. rec-20260701-004 (Agent-grade JSON across the loop) named this same loop-critical set but was converted to phase 134, which shipped progress --json only; this rec carries the unbuilt remainder.",
-      "source": "manual",
-      "status": "candidate",
-      "readiness": "ready-for-cadence-spec",
-      "priority": "high",
-      "leverageScore": 5,
-      "riskScore": 5,
-      "confidence": 0.7,
-      "decayState": "fresh",
-      "affectedAreas": [
-        "studio-upstream",
-        "cli",
-        "json-output"
-      ],
-      "affectedFiles": [],
-      "suggestedBackendAction": "cadence milestone propose",
-      "evidenceIds": [
-        "ev-20261030-001"
-      ],
-      "assumptionIds": [],
-      "decisionIds": [],
-      "scoutId": "scout-20261030-studio-intake",
-      "createdAt": "2026-10-30T19:28:23.436Z",
-      "updatedAt": "2026-10-30T19:28:23.436Z"
-    },
-    {
       "id": "rec-20261030-002",
       "title": "Documented exit-code contract separating gate-refused from transport/spawn failure from usage error",
       "summary": "An automated consumer (Studio's Runner, any CI) cannot tell from the exit code whether settle refused on a gate, the host-cli subprocess failed to launch, or the invocation was malformed; all are non-zero. Ask: a documented, tested exit-code contract with distinct codes for those three classes. Needs a decision on the code values, which commands are covered, and whether this is a breaking change under the semver policy. Adjacent: rec-20260712-009 (gate lifecycle-state taxonomy in SUMMARY) is the persisted-record analogue, not the process contract.",
@@ -13832,10 +13804,42 @@
         "dec-20261212-007"
       ],
       "convertedToPhaseId": "371-gate-change-warning",
-      "createdAt": "2026-12-03T18:05:03.442Z",
-      "updatedAt": "2026-12-12T16:41:08.236Z",
       "shippedRef": "phase 371 (371-01 settled; feat/371-gate-change-warning)",
       "archivedAt": "2026-12-12T16:41:08.236Z",
+      "archiveReason": "shipped",
+      "createdAt": "2026-12-03T18:05:03.442Z",
+      "updatedAt": "2026-12-12T16:41:08.236Z"
+    },
+    {
+      "id": "rec-20261030-001",
+      "title": "--json output for the mutating loop commands (draft new/set-*/add-*/check/approve, build task, settle run, spec approve)",
+      "summary": "Studio drives cadence-core as a subprocess and today has to regex human text such as 'Approved 342-01; loopPosition=BUILD'. None of draft new, draft set-objective/add-ac/add-task, draft check, draft approve, build task, settle run or spec approve takes --json (checked on 1.73.0). Ask: a --json mode on each, at minimum { ok, gate, reason, paths }. rec-20260701-004 (Agent-grade JSON across the loop) named this same loop-critical set but was converted to phase 134, which shipped progress --json only; this rec carries the unbuilt remainder.",
+      "source": "manual",
+      "status": "shipped",
+      "readiness": "ready-for-cadence-spec",
+      "priority": "high",
+      "leverageScore": 5,
+      "riskScore": 5,
+      "confidence": 0.7,
+      "decayState": "fresh",
+      "affectedAreas": [
+        "studio-upstream",
+        "cli",
+        "json-output"
+      ],
+      "affectedFiles": [],
+      "suggestedBackendAction": "cadence milestone propose",
+      "evidenceIds": [
+        "ev-20261030-001"
+      ],
+      "assumptionIds": [],
+      "decisionIds": [],
+      "convertedToPhaseId": "372-json-mutating",
+      "scoutId": "scout-20261030-studio-intake",
+      "createdAt": "2026-10-30T19:28:23.436Z",
+      "updatedAt": "2026-12-12T20:01:44.344Z",
+      "shippedRef": "phase 372 (372-01), --json on the mutating loop commands",
+      "archivedAt": "2026-12-12T20:01:44.344Z",
       "archiveReason": "shipped"
     }
   ]

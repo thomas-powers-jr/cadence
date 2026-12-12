@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { frontmatterStatus } from '../parse/draft-scaffold.js';
 import { setObjective, addAcceptanceCriterion, addTask } from '../parse/draft-mutate.js';
 import { assertSafePhaseSlug, derivePhaseTaskId } from '../phases/id.js';
-import type { CommandIO, CommandResult } from './io.js';
+import { refuse, type CommandIO, type CommandResult } from './io.js';
 
 /**
  * `cadence draft set-objective / add-ac / add-task` — additive DRAFT.md
@@ -19,29 +19,38 @@ interface LoadedDraft {
   path: string;
 }
 
+/**
+ * Load the PENDING DRAFT, or return the refusal result (phase 372: a missing
+ * file refuses at `draft-not-found`, a non-PENDING one at `draft-status`).
+ */
 async function loadPendingDraft(
   repoRoot: string,
   phase: string,
   num: string,
   io: CommandIO,
   cmdName: string,
-): Promise<LoadedDraft | undefined> {
+): Promise<{ loaded: LoadedDraft } | { refused: CommandResult }> {
   const safePhase = assertSafePhaseSlug(phase);
   const id = derivePhaseTaskId(safePhase, num);
   const path = join(repoRoot, '.cadence', 'phases', safePhase, `${id}-DRAFT.md`);
   if (!existsSync(path)) {
-    io.err(`draft ${cmdName} refused: ${path} not found.\n`);
-    return undefined;
+    return {
+      refused: refuse(io, 1, 'draft-not-found', `draft ${cmdName} refused: ${path} not found.\n`),
+    };
   }
   const raw = await readFile(path, 'utf8');
   const status = frontmatterStatus(raw);
   if (status !== 'PENDING') {
-    io.err(
-      `draft ${cmdName} refused: draft status is ${status ?? 'unknown'}, not PENDING.\n`,
-    );
-    return undefined;
+    return {
+      refused: refuse(
+        io,
+        1,
+        'draft-status',
+        `draft ${cmdName} refused: draft status is ${status ?? 'unknown'}, not PENDING.\n`,
+      ),
+    };
   }
-  return { raw, path };
+  return { loaded: { raw, path } };
 }
 
 export async function draftSetObjectiveService(
@@ -50,15 +59,20 @@ export async function draftSetObjectiveService(
   io: CommandIO,
 ): Promise<CommandResult> {
   try {
-    const loaded = await loadPendingDraft(repoRoot, args.phase, args.num, io, 'set-objective');
-    if (!loaded) return { exitCode: 1 };
+    const res = await loadPendingDraft(repoRoot, args.phase, args.num, io, 'set-objective');
+    if ('refused' in res) return res.refused;
+    const { loaded } = res;
     const updated = setObjective(loaded.raw, args.text);
     await writeFile(loaded.path, updated);
     io.out(`Updated ${loaded.path}\n`);
     return { exitCode: 0, data: { path: loaded.path } };
   } catch (err) {
-    io.err(`draft set-objective failed: ${err instanceof Error ? err.message : String(err)}\n`);
-    return { exitCode: 1 };
+    return refuse(
+      io,
+      1,
+      'error',
+      `draft set-objective failed: ${err instanceof Error ? err.message : String(err)}\n`,
+    );
   }
 }
 
@@ -68,8 +82,9 @@ export async function draftAddAcService(
   io: CommandIO,
 ): Promise<CommandResult> {
   try {
-    const loaded = await loadPendingDraft(repoRoot, args.phase, args.num, io, 'add-ac');
-    if (!loaded) return { exitCode: 1 };
+    const res = await loadPendingDraft(repoRoot, args.phase, args.num, io, 'add-ac');
+    if ('refused' in res) return res.refused;
+    const { loaded } = res;
     const updated = addAcceptanceCriterion(loaded.raw, {
       given: args.given,
       when: args.when,
@@ -80,8 +95,12 @@ export async function draftAddAcService(
     io.out(`Updated ${loaded.path}\n`);
     return { exitCode: 0, data: { path: loaded.path } };
   } catch (err) {
-    io.err(`draft add-ac failed: ${err instanceof Error ? err.message : String(err)}\n`);
-    return { exitCode: 1 };
+    return refuse(
+      io,
+      1,
+      'error',
+      `draft add-ac failed: ${err instanceof Error ? err.message : String(err)}\n`,
+    );
   }
 }
 
@@ -98,8 +117,9 @@ export async function draftAddTaskService(
   io: CommandIO,
 ): Promise<CommandResult> {
   try {
-    const loaded = await loadPendingDraft(repoRoot, args.phase, args.num, io, 'add-task');
-    if (!loaded) return { exitCode: 1 };
+    const res = await loadPendingDraft(repoRoot, args.phase, args.num, io, 'add-task');
+    if ('refused' in res) return res.refused;
+    const { loaded } = res;
     const updated = addTask(loaded.raw, {
       files: args.files,
       action: args.action,
@@ -110,7 +130,11 @@ export async function draftAddTaskService(
     io.out(`Updated ${loaded.path}\n`);
     return { exitCode: 0, data: { path: loaded.path } };
   } catch (err) {
-    io.err(`draft add-task failed: ${err instanceof Error ? err.message : String(err)}\n`);
-    return { exitCode: 1 };
+    return refuse(
+      io,
+      1,
+      'error',
+      `draft add-task failed: ${err instanceof Error ? err.message : String(err)}\n`,
+    );
   }
 }
