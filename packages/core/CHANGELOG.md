@@ -1,5 +1,17 @@
 # @thomas-powers-jr/cadence-core
 
+## 1.80.0
+
+### Minor Changes
+
+- 254a060: Gate-changing phases now get two warnings (phase 371). A new config list, `verification.gateChangingPaths` (glob patterns, default `[]`, which turns both warnings off), names the paths whose changes alter what a gate does. `cadence draft check` reports a warn-severity `GATE_CHANGE_TIER` coherence issue when a task's `files:` match a pattern and the draft's tier is `quick-fix` or `standard`. `cadence settle run` emits a `gate-change-unreviewed` anomaly and records a `{ gate: 'gate-change-review', flag: 'unreviewed', severity: 'warn' }` entry in `SUMMARY.gateBypasses`, printed on the `settle bypass [warn]` stderr line, when such a phase settles with `code-review` or `deep-verify` missing, skipped or served by the mock provider (or, for `code-review`, a fallback, an empty diff or no recorded provider; for `deep-verify`, no recorded provider or a verifier failure bypassed via `--allow-verifier-failure`). Neither warning blocks or changes an exit code, and the warn bypass does not cap `assurance.overall`.
+- 49e35ce: `--json` on the mutating loop commands (phase 372, rec-20261030-001): `draft new`, `draft set-objective`, `draft add-ac`, `draft add-task`, `draft check`, `draft approve`, `build task`, `settle run` and `spec approve` take `--json` and write one JSON envelope line on stdout, `{ command, ok, exitCode, data, refusal }`, with human text moved to stderr. A refusal carries `{ at, reason }`, where `at` is a stable identifier from a closed list per command. The services behind these commands now return that refusal as `data.refusal`, so the MCP tools gain `refusal` in `structuredContent`. Without `--json` the commands print what they printed before.
+
+### Patch Changes
+
+- Updated dependencies [254a060]
+  - @thomas-powers-jr/cadence-types@1.80.0
+
 ## 1.79.0
 
 ### Minor Changes
