@@ -3671,10 +3671,42 @@
       "evidenceIds": [],
       "assumptionIds": [],
       "decisionIds": [
-        "dec-20261210-003"
+        "dec-20261210-003",
+        "dec-20261212-001",
+        "dec-20261212-002",
+        "dec-20261212-003"
       ],
       "createdAt": "2026-12-10T02:44:26.774Z",
       "updatedAt": "2026-12-10T02:44:26.774Z"
+    },
+    {
+      "id": "rec-20261211-001",
+      "title": "Root-cause the macOS flake in host-codex shim-core-cli.test.ts (--core-cli precedence)",
+      "summary": "The phase 367 test '367-01: Codex shim --core-cli > --core-cli wins over --cadence (same precedence as the Claude Code shim)' failed once on macOS/Node 22 (AssertionError: expected 1 to be +0, the shim exited 1) on PR #655, a docs-only change. It passed on macOS in the six prior CI runs, including main at 553a7b26 with identical code. Find why the spawned shim can exit 1 on macOS (spawn race, temp-dir timing, missing build artifact) and fix the root cause; do not add a per-test timeout or retry. If it recurs before a fix, add it to the known-flake list in CLAUDE.md.",
+      "source": "manual",
+      "status": "candidate",
+      "readiness": "needs-evidence",
+      "priority": "medium",
+      "leverageScore": 5,
+      "riskScore": 5,
+      "confidence": 0.7,
+      "decayState": "fresh",
+      "affectedAreas": [
+        "host-codex",
+        "tests",
+        "ci"
+      ],
+      "affectedFiles": [
+        "packages/host-codex/tests/shim-core-cli.test.ts"
+      ],
+      "suggestedBackendAction": "cadence milestone propose",
+      "evidenceIds": [
+        "ev-20261211-002"
+      ],
+      "assumptionIds": [],
+      "decisionIds": [],
+      "createdAt": "2026-12-11T23:32:26.794Z",
+      "updatedAt": "2026-12-11T23:32:26.794Z"
     }
   ],
   "archived": [
@@ -13783,11 +13815,11 @@
       ],
       "assumptionIds": [],
       "decisionIds": [],
-      "createdAt": "2026-12-03T15:45:13.622Z",
-      "updatedAt": "2026-12-11T03:42:44.717Z",
       "shippedRef": "phase 368 (368-01), feat/368-checkpoint-silent-passes",
       "archivedAt": "2026-12-11T03:42:44.717Z",
-      "archiveReason": "shipped"
+      "archiveReason": "shipped",
+      "createdAt": "2026-12-03T15:45:13.622Z",
+      "updatedAt": "2026-12-11T03:42:44.717Z"
     }
   ]
 }

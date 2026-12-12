@@ -1581,6 +1581,27 @@ Checkpoint closing handoff section 3.4 (operator recommendation, 2026-11-21). Op
 
 Checkpoint closing handoff section 3.5 (operator recommendation, 2026-11-21). The parent design (docs/handoffs/HANDOFF-checkpoint-handoff-before-reset.md) planned Phase 6 as an opt-in last mile: a tmux idle_prompt reset for interactive use, and a headless outer loop (Agent SDK or claude -p) that ends a session on settle and starts a fresh one seeded with resume output. Decision: record it as out of scope for this package, not deferred. Ground (operator's, not re-verified in this repo): Studio's orchestrator already starts every phase clean from disk, which is the headless loop the design described. The checkpoint package stays the Stop gate, SessionStart reset and statusline sensor.
 
+### dec-20261212-001 — D-CK: publish the checkpoint package as @thomas-powers-jr/cadence-checkpoint
+
+- recommendation: rec-20261210-004
+- decided: 2026-12-12T00:03:02.853Z
+
+Operator chose the suggested name on 2026-12-11. npm view returned E404 for @thomas-powers-jr/cadence-checkpoint the same day, so the name is unclaimed, and the @thomas-powers-jr scope is publishable only by the owner's account. Matches the cadence-<role> naming of the five published packages.
+
+### dec-20261212-002 — D-CL: used_percentage is 0-100 of the auto-compact window; no 100x error; the null fallback reads low and is documented, not changed, in 369
+
+- recommendation: rec-20261210-004
+- decided: 2026-12-12T00:12:33.173Z
+
+Claude Code statusline docs (code.claude.com/docs/en/statusline, read 2026-12-11): 'In a local session, used_percentage is total_input_tokens as a percentage of your auto-compact window, or of context_window_size when auto-compact is off ... Before v2.1.336, used_percentage was a percentage of context_window_size.' total_input_tokens is current context (input + cache creation + cache read from the latest response), not cumulative. The 2026-12-10 live reading (Claude Code 2.1.337) fits exactly: 59344 / 500000 = 11.9% -> recorded 12; the 5.9% in NOTES.md divided by the 1M window. So the threshold means percent of the way to auto-compaction, which is what the checkpoint guards. The effectivePercentage fallback (used only when used_percentage is null, early in a session) divides by context_window_size and so reads low when auto-compact is on; the payload carries no auto-compact window size, so it cannot be corrected exactly. 369 documents both meanings on the install page; no behaviour change. No fresh live sample: the VS Code extension session did not run the statusLine command during a 5-minute capture.
+
+### dec-20261212-003 — D-CM: the published checkpoint bin is cadence-checkpoint, not checkpoint
+
+- recommendation: rec-20261210-004
+- decided: 2026-12-12T00:15:35.463Z
+
+Operator choice 2026-12-11. A bare 'checkpoint' bin on a global PATH can collide with other tools, and renaming a bin after publish breaks installs. Installed hooks and the statusline wrapper run the bin file by absolute path (node '<pkg>/bin/checkpoint.cjs'), so renaming the package.json bin key does not change what installers write. Also confirmed with the operator 2026-12-11: the used_percentage null fallback is documented, not changed, in 369 (dec-20261212-002).
+
 ## Superseded
 
 ### dec-20260730-002 — Finding identity uses an anchor-derived content hash; no fingerprint primitive is extracted from Deja
