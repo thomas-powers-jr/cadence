@@ -147,8 +147,8 @@ export function synthesizeConsumedChangeset(
   return { frontmatter, body: bodies.join('\n\n'), matchCount: frontmatter.length };
 }
 
-/** The five published package directories under `packages/`. */
-const PUBLISHED_PACKAGE_DIRS = ['core', 'types', 'host-claude-code', 'host-codex', 'host-toolkit'] as const;
+/** The six published package directories under `packages/`. */
+const PUBLISHED_PACKAGE_DIRS = ['core', 'types', 'host-claude-code', 'host-codex', 'host-toolkit', 'checkpoint'] as const;
 
 export interface ChangesetView {
   /** One `"<packageName>": <changeType>` line per package, as the file's frontmatter has them. */
