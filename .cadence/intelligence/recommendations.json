@@ -3472,39 +3472,6 @@
       "updatedAt": "2026-12-01T18:15:28.787Z"
     },
     {
-      "id": "rec-20261203-002",
-      "title": "Enforce the settle-location rule: warn when a gate-touching DRAFT declares a tier below complex, or settles without a real reviewer",
-      "summary": "dec (2026-12-03) makes it a rule that a phase whose DRAFT files: touch packages/core/src/gates/, checks/, verify/ or settle (services/settle*.ts) declares tier complex (standard profile then adds code-review and deep-verify) and settles on the PC with Codex (host-cli). It is operator-review only today, which is how phases 349-362 shipped with no recorded review. Ask: cadence draft check emits a warning (like UNBOUNDED_AC_THEN, never a block) when such a DRAFT declares quick-fix or standard; and settle prints a loud notice, recorded in the SUMMARY, when such a phase settles with code-review or deep-verify skipped or served by mock. The path list should be config, defaulting to those four.",
-      "source": "manual",
-      "status": "candidate",
-      "readiness": "ready-for-cadence-spec",
-      "priority": "medium",
-      "leverageScore": 5,
-      "riskScore": 5,
-      "confidence": 0.7,
-      "decayState": "fresh",
-      "affectedAreas": [
-        "gates",
-        "coherence",
-        "settle"
-      ],
-      "affectedFiles": [
-        "packages/core/src/coherence/check.ts",
-        "packages/core/src/services/settle.ts"
-      ],
-      "suggestedBackendAction": "cadence milestone propose",
-      "evidenceIds": [
-        "ev-20261203-002",
-        "ev-20261211-001"
-      ],
-      "assumptionIds": [],
-      "decisionIds": [
-        "dec-20261203-001"
-      ],
-      "createdAt": "2026-12-03T18:05:03.442Z",
-      "updatedAt": "2026-12-11T03:16:40.900Z"
-    },
-    {
       "id": "rec-20261203-006",
       "title": "boundary-scan merge-base uses the ambiguous name origin/<ref>; a local branch of that name shadows the remote ref",
       "summary": "Codex finding 351-1, reproduced: resolveMergeBase (packages/core/src/git/boundary-diff.ts:82) runs git merge-base origin/<integrationRef> HEAD. Git resolves refs/heads/origin/main before refs/remotes/origin/main, so with a local branch named origin/main at HEAD git warns 'refname is ambiguous', the merge-base is HEAD itself, the committed-file scan is empty and the gate passes. Codex rated it blocking; it needs a local branch literally named origin/<ref>, so medium. Fix: use refs/remotes/origin/<integrationRef>, as the function's own rev-parse --verify already does, and pin it with a test.",
@@ -13824,10 +13791,51 @@
       "assumptionIds": [],
       "decisionIds": [],
       "convertedToPhaseId": "370-shim-stdin-error",
-      "createdAt": "2026-12-11T23:32:26.794Z",
-      "updatedAt": "2026-12-12T03:23:50.960Z",
       "shippedRef": "phase 370 (370-01 settled; fix/370-shim-stdin-error)",
       "archivedAt": "2026-12-12T03:23:50.960Z",
+      "archiveReason": "shipped",
+      "createdAt": "2026-12-11T23:32:26.794Z",
+      "updatedAt": "2026-12-12T03:23:50.960Z"
+    },
+    {
+      "id": "rec-20261203-002",
+      "title": "Enforce the settle-location rule: warn when a gate-touching DRAFT declares a tier below complex, or settles without a real reviewer",
+      "summary": "dec (2026-12-03) makes it a rule that a phase whose DRAFT files: touch packages/core/src/gates/, checks/, verify/ or settle (services/settle*.ts) declares tier complex (standard profile then adds code-review and deep-verify) and settles on the PC with Codex (host-cli). It is operator-review only today, which is how phases 349-362 shipped with no recorded review. Ask: cadence draft check emits a warning (like UNBOUNDED_AC_THEN, never a block) when such a DRAFT declares quick-fix or standard; and settle prints a loud notice, recorded in the SUMMARY, when such a phase settles with code-review or deep-verify skipped or served by mock. The path list should be config, defaulting to those four.",
+      "source": "manual",
+      "status": "shipped",
+      "readiness": "ready-for-cadence-spec",
+      "priority": "medium",
+      "leverageScore": 5,
+      "riskScore": 5,
+      "confidence": 0.7,
+      "decayState": "fresh",
+      "affectedAreas": [
+        "gates",
+        "coherence",
+        "settle"
+      ],
+      "affectedFiles": [
+        "packages/core/src/coherence/check.ts",
+        "packages/core/src/services/settle.ts"
+      ],
+      "suggestedBackendAction": "cadence milestone propose",
+      "evidenceIds": [
+        "ev-20261203-002",
+        "ev-20261211-001"
+      ],
+      "assumptionIds": [],
+      "decisionIds": [
+        "dec-20261203-001",
+        "dec-20261212-004",
+        "dec-20261212-005",
+        "dec-20261212-006",
+        "dec-20261212-007"
+      ],
+      "convertedToPhaseId": "371-gate-change-warning",
+      "createdAt": "2026-12-03T18:05:03.442Z",
+      "updatedAt": "2026-12-12T16:41:08.236Z",
+      "shippedRef": "phase 371 (371-01 settled; feat/371-gate-change-warning)",
+      "archivedAt": "2026-12-12T16:41:08.236Z",
       "archiveReason": "shipped"
     }
   ]

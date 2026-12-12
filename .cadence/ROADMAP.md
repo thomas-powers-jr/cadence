@@ -5308,6 +5308,40 @@ packages' `shim-core-cli.test.ts`, which failed three times on 2026-12-11
 - Not covered: the Claude Code PreCompact one-stderr-line promise can gain a
   second line on a rare non-pipe write error.
 
+### Phase 371 — warn when a gate-changing phase is declared below complex or settles without a real review (rec-20261203-002)
+
+**Objective.** dec-20261203-001 makes it a rule that a phase whose DRAFT
+`files:` touch gate code declares `tier: complex` and settles where a real
+review agent can run. Nothing checked it, which is how phases 349–362 settled
+with no recorded AI review. Add the warnings, neither of which blocks. Tier
+`complex`: the phase touches `services/settle.ts`, so it falls under its own
+rule and settles on the PC with Codex.
+
+**As built.**
+- T1: `verification.gateChangingPaths` (glob patterns, default `[]`, so the
+  check is off unless a project opts in), set in the field default, the
+  object-level literal and `defaultConfig`. This repo's config lists
+  `packages/core/src/gates/**`, `checks/**`, `verify/**`,
+  `services/settle*.ts` and `packages/checkpoint/src/**`. The demo and
+  tutorial `SANDBOX_CONFIG` literals gained `gateChangingPaths: []`
+  (dec-20261212-004).
+- T2: `matchGateChangingFiles` in a new `coherence/gate-change.ts`;
+  `coherenceCheck` takes an optional fourth argument and adds a warn-severity
+  `GATE_CHANGE_TIER` issue when a `quick-fix` or `standard` draft's task
+  files match. `draft check` reads config best-effort before the check, so an
+  unparsable config.json still lets a clean draft pass.
+- T3: `gateChangeReviewGaps` reads the settle's `code-review` and
+  `deep-verify` entries in `gates[]`; a missing, skipped, mock, fallback or
+  empty-diff review, a review with no recorded provider, or a deep-verify
+  verifier failure bypassed via `--allow-verifier-failure` is a gap
+  (dec-20261212-005, dec-20261212-006). Settle emits a warn-severity
+  `gate-change-unreviewed` anomaly, recorded as a
+  `{ gate: 'gate-change-review', flag: 'unreviewed', severity: 'warn' }`
+  entry in `SUMMARY.gateBypasses`; warn severity, so no assurance cap.
+- Profile-blind by design: under the `auto` profile, or `strict × complex`
+  without `--deep`, a gate-changing settle records the warning even at tier
+  `complex`.
+
 ### Phase 237 — Invariant promotion from recurring findings *(sketch — contingent)*
 
 **Gate to entry.** Phase 236 settled and has produced enough routed findings for

@@ -289,6 +289,16 @@ describe('AnomalyTypeZ (phase 368)', () => {
     expect(AnomalyTypeZ.parse('checkpoint-reset-while-armed')).toBe('checkpoint-reset-while-armed');
     const options = AnomalyTypeZ.options;
     expect(options.indexOf('checkpoint-reset-while-armed')).toBe(options.indexOf('boundary-scan-bypassed') + 1);
-    expect(options[options.length - 1]).toBe('checkpoint-reset-while-armed');
+    // Phase 371 appended gate-change-unreviewed after it; it was last until then.
+    expect(options.indexOf('gate-change-unreviewed')).toBe(options.indexOf('checkpoint-reset-while-armed') + 1);
+  });
+});
+
+describe('AnomalyTypeZ (phase 371)', () => {
+  it('accepts gate-change-unreviewed (phase 371), appended last after checkpoint-reset-while-armed', () => {
+    expect(AnomalyTypeZ.parse('gate-change-unreviewed')).toBe('gate-change-unreviewed');
+    const options = AnomalyTypeZ.options;
+    expect(options.indexOf('gate-change-unreviewed')).toBe(options.indexOf('checkpoint-reset-while-armed') + 1);
+    expect(options[options.length - 1]).toBe('gate-change-unreviewed');
   });
 });

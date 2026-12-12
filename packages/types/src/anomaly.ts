@@ -43,6 +43,13 @@ import { z } from 'zod';
  * is at or after the active draft's `openDrafts[].since`; always
  * `severity: 'error'`, mapped to a `checkpoint-stop` `session-reset` gate
  * bypass).
+ *
+ * Phase 371-01 adds `gate-change-unreviewed` (emitted by settle's
+ * `collectAnomalies` when the draft's task `files:` match
+ * `verification.gateChangingPaths` and `code-review` or `deep-verify` was
+ * missing, skipped or served by mock, a fallback or an empty diff; always
+ * `severity: 'warn'`, mapped to a `gate-change-review` `unreviewed` gate
+ * bypass).
  */
 export const AnomalyTypeZ = z.enum([
   'ac-blocked',
@@ -67,6 +74,7 @@ export const AnomalyTypeZ = z.enum([
   'build-test-bypassed',
   'boundary-scan-bypassed',
   'checkpoint-reset-while-armed',
+  'gate-change-unreviewed',
 ]);
 export type AnomalyType = z.infer<typeof AnomalyTypeZ>;
 

@@ -11,6 +11,7 @@ import { buildDraftContext } from '../gates/draft-context.js';
 import { emitCoherenceWarns, printAllCoherenceIssues } from '../gates/coherence.js';
 import { formatCommandError } from './format-command-error.js';
 import type { CommandIO, CommandResult } from './io.js';
+import type { CadenceConfig } from '@thomas-powers-jr/cadence-types';
 
 /**
  * `cadence draft check <path>` — coherence-check a DRAFT.md against state +
@@ -28,7 +29,19 @@ export async function draftCheckService(
     const state = await new SimpleStateBackend(repoRoot).readState();
     const projectMdPath = join(repoRoot, '.cadence', 'PROJECT.md');
     const projectMd = existsSync(projectMdPath) ? await readFile(projectMdPath, 'utf8') : '';
-    const issues = coherenceCheck(draft, state, projectMd).issues;
+    // Phase 371 (371-01) — best-effort config read for the GATE_CHANGE_TIER
+    // pattern list. An unreadable or invalid config.json gives an empty list
+    // so a clean draft still checks OK; the warn branch below keeps its own
+    // loadConfig (and its existing failure path) when this read failed.
+    let earlyCfg: CadenceConfig | null = null;
+    try {
+      earlyCfg = await loadConfig(repoRoot);
+    } catch {
+      earlyCfg = null;
+    }
+    const issues = coherenceCheck(draft, state, projectMd, {
+      gateChangingPaths: earlyCfg?.verification.gateChangingPaths ?? [],
+    }).issues;
     if (issues.length === 0) {
       io.out('coherence: OK\n');
       return { exitCode: 0, data: { ok: true, issues: [] } };
@@ -37,7 +50,7 @@ export async function draftCheckService(
     // Phase 23.2 — coherence-warn emission (gated on anomaly-notify). Block
     // issues already printed loudly above; warns still emit even when blocked.
     if (issues.some((i) => i.severity === 'warn')) {
-      const cfg = await loadConfig(repoRoot);
+      const cfg = earlyCfg ?? (await loadConfig(repoRoot));
       // Phase 292 (Slice 3, T2) — REAL pack resolution. This gate set is only
       // read for `anomaly-notify` membership (`emitCoherenceWarns` below), but
       // that is exactly a gate a pack can contribute: `anomaly-notify` is

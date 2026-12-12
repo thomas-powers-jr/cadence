@@ -70,7 +70,14 @@
     "coverageMode": "assertion",
     "coverageScheme": "phase-qualified",
     "testCommand": "pnpm test",
-    "coverageProfiles": []
+    "coverageProfiles": [],
+    "gateChangingPaths": [
+      "packages/core/src/gates/**",
+      "packages/core/src/checks/**",
+      "packages/core/src/verify/**",
+      "packages/core/src/services/settle*.ts",
+      "packages/checkpoint/src/**"
+    ]
   },
   "verifier": {
     "provider": "host-cli",

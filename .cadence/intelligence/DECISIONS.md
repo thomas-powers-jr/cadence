@@ -1602,6 +1602,34 @@ Claude Code statusline docs (code.claude.com/docs/en/statusline, read 2026-12-11
 
 Operator choice 2026-12-11. A bare 'checkpoint' bin on a global PATH can collide with other tools, and renaming a bin after publish breaks installs. Installed hooks and the statusline wrapper run the bin file by absolute path (node '<pkg>/bin/checkpoint.cjs'), so renaming the package.json bin key does not change what installers write. Also confirmed with the operator 2026-12-11: the used_percentage null fallback is documented, not changed, in 369 (dec-20261212-002).
 
+### dec-20261212-004 — 371-01 amended in BUILD: T1 declares the demo and tutorial fixtures
+
+- recommendation: rec-20261203-002
+- decided: 2026-12-12T16:03:00.232Z
+
+Adding verification.gateChangingPaths with a field default makes it required in the parsed CadenceConfig type. packages/core/src/demo/fixtures.ts and packages/core/src/tutorial/fixtures.ts type SANDBOX_CONFIG as CadenceConfig and spell out a full verification literal, so core typecheck failed (TS2741) until each gained gateChangingPaths: []. The T1 implementer stopped at its files: boundary and reported it. Both files were added to T1's files: with an As-built note; the empty list keeps the sandboxes' behaviour. The alternative, making the field .optional(), was rejected: it drops the field-level default the coverageScheme precedent asks for. The DRAFT is re-approved after the edit.
+
+### dec-20261212-005 — 371-01 amended in BUILD: a code-review entry that ran with no provider counts as a review gap
+
+- recommendation: rec-20261203-002
+- decided: 2026-12-12T16:20:47.745Z
+
+The T3 implementer added one rule beyond the DRAFT's literal gap list: gateChangeReviewGaps treats a code-review gates[] entry with status ran and no provider as a gap. deriveAssuranceRecord already refuses to count an undefined provider as a real reviewer, so the warning and the assurance grade agree. No AC asserts it; it is recorded as an As-built note on T3, and the DRAFT is re-approved.
+
+### dec-20261212-006 — 371-01 amended in BUILD: a deep-verify verifier failure bypassed via --allow-verifier-failure counts as a review gap
+
+- recommendation: rec-20261203-002
+- decided: 2026-12-12T16:28:54.853Z
+
+The independent T3 review found that under --allow-verifier-failure deep-verify records status ran with the configured provider as observedProvider, so gateChangeReviewGaps saw a real review where none ran. A separate error-severity verifier-failure bypass already records the event, but the gate-change warning should not pass it. gateChangeReviewGaps gains an optional deepVerifyFailed flag that settle sets from the deep-verify verifierFailure flag (only deep-verify sets it). The review also noted the stuck-fallback tagging makes the warning stricter than hasRealVerifier; accepted as warn-only and recorded. Both are As-built notes on T3; the DRAFT is re-approved.
+
+### dec-20261212-007 — 371-01 amended after the whole-branch review: T2 declares gates/draft-types.ts; AC-3, AC-5 and AC-11 recorded as regression guards
+
+- recommendation: rec-20261203-002
+- decided: 2026-12-12T16:33:01.135Z
+
+The whole-branch review found the JSDoc of DraftContext.coherence in packages/core/src/gates/draft-types.ts still described the three-argument coherenceCheck call; the comment was updated and the file added to T2's files:. The literal AC pass noted that AC-3, AC-5 and AC-11 assert an absence, so their tests could not be red before the change as the T2/T3 stop lines say; each is kept as a regression guard against a named wrong implementation and recorded in As-built notes. The DRAFT is re-approved.
+
 ## Superseded
 
 ### dec-20260730-002 — Finding identity uses an anchor-derived content hash; no fingerprint primitive is extracted from Deja

@@ -52,7 +52,10 @@ export function buildDraftContext(args: {
     id,
     opts,
     interactivity: resolveInteractivity(process.env, Boolean(process.stdin.isTTY)),
-    coherence: () => (coherenceMemo ??= coherenceCheck(draft, state, projectMd)),
+    coherence: () =>
+      (coherenceMemo ??= coherenceCheck(draft, state, projectMd, {
+        gateChangingPaths: config?.verification?.gateChangingPaths ?? [],
+      })),
     verifiers: {
       planReview: {
         verify: (input) =>

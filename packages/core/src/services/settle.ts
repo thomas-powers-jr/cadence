@@ -86,6 +86,7 @@ import { createSettleDiffProvider } from './settle-diff.js';
 import { selectNotifier } from '../notify/factory.js';
 import type { Notifier } from '../notify/notifier.js';
 import { collectAnomalies } from '../notify/collect.js';
+import { gateChangeReviewGaps, matchGateChangingFiles } from '../coherence/gate-change.js';
 import { emitLoopViolation } from '../notify/loop-violation.js';
 import { selectCodeReviewVerifier } from '../verify/code-review-factory.js';
 import { emitCodeReviewHigh, emitCodeReviewUnconverged } from '../notify/code-review.js';
@@ -305,6 +306,26 @@ function anomalyToGateBypass(event: AnomalyEvent): GateBypass | null {
       gate: 'checkpoint-stop',
       flag: 'session-reset',
       reason: event.message,
+      severity: event.severity,
+    };
+  }
+  if (event.type === 'gate-change-unreviewed') {
+    // Phase 371 (dec-20261203-001): not a CLI flag — a gate-changing draft
+    // settled without a real code-review or deep-verify, recorded under its
+    // pseudo-gate name. Warn severity, so no assurance cap. The files and the
+    // gaps come from the event's context (collectAnomalies sets both); the
+    // reason stays one line, as the stderr bypass line prints it verbatim.
+    const { files, gaps } = event.context;
+    const isStrings = (v: unknown): v is string[] =>
+      Array.isArray(v) && v.every((x): x is string => typeof x === 'string');
+    const reason =
+      isStrings(files) && isStrings(gaps)
+        ? `gate-changing files ${files.join(', ')} settled without a real review: ${gaps.join('; ')}`
+        : event.message;
+    return {
+      gate: 'gate-change-review',
+      flag: 'unreviewed',
+      reason: reason.replace(/\s*[\r\n]+\s*/g, ' '),
       severity: event.severity,
     };
   }
@@ -1526,6 +1547,10 @@ async function runAnomalyAndSkillAuditChecks(
   verifierFailure: SettleAccumulator['flags']['verifierFailure'],
   buildTestBypass: SettleAccumulator['flags']['buildTestBypass'],
   boundaryScanBypass: SettleAccumulator['flags']['boundaryScanBypass'],
+  /** Phase 371 (371-01, T3): this settle's `gates[]` provenance (with the
+   *  prepended `per-task-verify` entries), read for the gate-change review
+   *  gaps. */
+  gates: readonly GateProvenance[],
   io: CommandIO,
   /** Phase 347 (347-01, T2): a dry run's recording notifier; absent → the
    *  configured transport, selected exactly as before. */
@@ -1568,6 +1593,22 @@ async function runAnomalyAndSkillAuditChecks(
   }
   const checkpointResetWhileArmed =
     resetOutcome.kind === 'forced' ? { lastResetArmedAt: resetOutcome.lastForcedAt } : undefined;
+  // Phase 371 (371-01, T3; dec-20261203-001): the draft's task files that
+  // match `verification.gateChangingPaths` (default [] = off) and this
+  // settle's code-review/deep-verify review gaps. Computed here, handed to
+  // the pure `collectAnomalies`, which emits only when both are non-empty.
+  const gateChangingFiles = matchGateChangingFiles(
+    draft.tasks.flatMap((t) => t.files),
+    cadenceConfig?.verification?.gateChangingPaths ?? [],
+  );
+  const reviewGaps =
+    gateChangingFiles.length > 0
+      ? gateChangeReviewGaps(gates, { deepVerifyFailed: verifierFailure !== undefined }).map((g) => g.detail)
+      : [];
+  const gateChangeUnreviewed =
+    gateChangingFiles.length > 0 && reviewGaps.length > 0
+      ? { files: gateChangingFiles, gaps: reviewGaps }
+      : undefined;
   const anomalies = collectAnomalies({
     draft,
     progress,
@@ -1585,6 +1626,7 @@ async function runAnomalyAndSkillAuditChecks(
     ...(verifierFailure ? { verifierFailure } : {}),
     ...(checkpointForceRelease ? { checkpointForceRelease } : {}),
     ...(checkpointResetWhileArmed ? { checkpointResetWhileArmed } : {}),
+    ...(gateChangeUnreviewed ? { gateChangeUnreviewed } : {}),
     // Phase 346 (346-01): the build-test-must-pass gate's bypass facts, read
     // off the merged gate flags (no other gate sets `buildTestBypass`).
     ...(buildTestBypass ? { buildTestBypass } : {}),
@@ -2485,6 +2527,7 @@ export async function settleService(
       verifierFailure,
       acc.flags.buildTestBypass,
       acc.flags.boundaryScanBypass,
+      gates,
       io,
       dryRun ? dryRunNotifier(dryRun.recorder) : undefined,
     );

@@ -92,7 +92,8 @@ export interface DraftGateContext {
    *  makes the manual approve gate auto-pass loudly instead of refusing on a
    *  non-TTY. Absent → treated as attempt-prompt (back-compat). */
   readonly interactivity?: Interactivity;
-  /** Memoized `coherenceCheck(draft, state, projectMd)`; computed at most once
+  /** Memoized `coherenceCheck(draft, state, projectMd, { gateChangingPaths })`
+   *  (config's `verification.gateChangingPaths`, `[]` when config is null); computed at most once
    *  per command so the blocker-refuse and warn-emit steps share one result. */
   coherence(): CoherenceResult;
   readonly verifiers: DraftVerifierPorts;

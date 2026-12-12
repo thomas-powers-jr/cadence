@@ -291,12 +291,31 @@ export const CadenceConfigZ = z.object({
        * registry.ts`), never silently accepted or ignored.
        */
       coverageProfiles: z.array(CoverageProfileConfigZ).default([]),
+      /**
+       * Glob patterns naming the repo's gate-changing code (phase 371;
+       * dec-20261203-001, rec-20261203-002). Matched against each DRAFT
+       * task's `files:` entries with `util/glob.ts` semantics: `**` spans
+       * any number of path segments, `*` stays within one segment. A match
+       * enables two warnings, neither of which blocks: the
+       * `GATE_CHANGE_TIER` `cadence draft check` warning when the draft's
+       * tier is `quick-fix` or `standard`, and the settle-time
+       * `gate-change-review` warn bypass when `code-review` or
+       * `deep-verify` was skipped or served by mock. `[]` (the default)
+       * turns both warnings off. Like `coverageScheme`, the `[]` default is
+       * carried in all three places — this field default, the object-level
+       * `.default({...})` literal below, and `defaultConfig` — because
+       * core's `loadConfig` merges config.json over `defaultConfig`, and in
+       * Zod 4 the object-level literal is not re-parsed through field
+       * defaults.
+       */
+      gateChangingPaths: z.array(z.string()).default([]),
     })
     .default({
       testGlobs: ['packages/**/*.test.ts', 'packages/**/*.test.tsx'],
       coverageMode: 'mention',
       coverageScheme: 'bare',
       coverageProfiles: [],
+      gateChangingPaths: [],
     }),
   verifier: z
     .object({
@@ -624,6 +643,12 @@ export const defaultConfig: CadenceConfig = {
     /** Phase 167 T7: no custom profiles by default — every fresh init and
      *  every pre-existing config predating this field gets the empty list. */
     coverageProfiles: [],
+    /** Phase 371: no gate-changing paths by default, so neither the
+     *  `GATE_CHANGE_TIER` draft-check warning nor the settle-time
+     *  `gate-change-review` warn bypass fires unless a project opts in.
+     *  This entry is what gives every pre-existing config `[]`, since
+     *  `loadConfig` merges config.json over this object. */
+    gateChangingPaths: [],
   },
   verifier: { provider: 'mock' as const, diffCapBytes: 262144 },
   perTaskVerifier: { provider: 'mock' as const },

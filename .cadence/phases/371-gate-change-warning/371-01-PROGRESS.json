@@ -1,0 +1,58 @@
+{
+  "draftId": "371-01",
+  "tasks": {
+    "T1": {
+      "status": "DONE",
+      "notes": "",
+      "touchedFiles": [
+        "docs/reference/config.md",
+        "packages/core/src/demo/fixtures.ts",
+        "packages/core/src/tutorial/fixtures.ts",
+        "packages/types/src/config.ts",
+        "packages/types/tests/config-gate-changing-paths.test.ts"
+      ],
+      "updatedAt": "2026-12-12T16:04:05.867Z",
+      "hooksObserved": true
+    },
+    "T2": {
+      "status": "DONE",
+      "notes": "AC-1, AC-2, AC-4 red before and green after. AC-3 (warning absent) and AC-5 (clean draft under unparsable config) are regression guards that passed before the change by construction; AC-6's core loadConfig test passed once T1 landed. Independent review: ready, minor findings only; AC-4 control and AC-5 empty-stderr assertion added. Stale 3-arg comment at gates/draft-types.ts:95 left (outside files:).",
+      "touchedFiles": [
+        "docs/reference/commands.md",
+        "packages/core/src/coherence/check.ts",
+        "packages/core/src/gates/draft-context.ts",
+        "packages/core/src/services/draft-check.ts",
+        "packages/core/src/coherence/gate-change.ts",
+        "packages/core/tests/coherence/check-gate-change-tier.test.ts",
+        "packages/core/tests/coherence/gate-change.test.ts",
+        "packages/core/tests/services/draft-check-gate-change.test.ts"
+      ],
+      "updatedAt": "2026-12-12T16:12:57.560Z",
+      "execution": "dispatch",
+      "isolation": "none",
+      "modelClass": "complex",
+      "hooksObserved": true
+    },
+    "T3": {
+      "status": "DONE",
+      "notes": "AC-7..AC-10 red before, green after; AC-11 (no entry) is a regression guard that passed before by construction. Independent review: fix round done (deep-verify --allow-verifier-failure now a gap, misleading AC tokens removed from two titles, comments and docs widened; dec recorded, DRAFT re-approved). Full turbo pipeline 28/28 green before the fix round; affected suites, types suite, typecheck and lint re-run green after.",
+      "touchedFiles": [
+        "CLAUDE.md",
+        "docs/concepts.md",
+        "packages/core/src/notify/collect.ts",
+        "packages/core/src/services/settle.ts",
+        "packages/types/src/anomaly.ts",
+        "packages/types/tests/anomaly-boundary-scan-bypassed.test.ts",
+        "packages/types/tests/anomaly.test.ts",
+        ".changeset/371-gate-change-warning.md",
+        "packages/core/tests/coherence/gate-change-review-gaps.test.ts",
+        "packages/core/tests/services/settle-gate-change-review.test.ts"
+      ],
+      "updatedAt": "2026-12-12T16:30:09.421Z",
+      "execution": "dispatch",
+      "isolation": "none",
+      "modelClass": "complex",
+      "hooksObserved": true
+    }
+  }
+}
