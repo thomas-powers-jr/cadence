@@ -1,0 +1,256 @@
+{
+  "schemaVersion": 2,
+  "draftId": "369-01",
+  "completedAt": "2026-12-12T01:25:51.792Z",
+  "acResults": [
+    {
+      "id": "AC-1",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-2",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-3",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-4",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-5",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-6",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-7",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-8",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-9",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-10",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-11",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-12",
+      "pass": true,
+      "evidence": "ai-verified"
+    }
+  ],
+  "gates": [
+    {
+      "gate": "draft-read",
+      "status": "ran"
+    },
+    {
+      "gate": "structural-verifier",
+      "status": "ran"
+    },
+    {
+      "gate": "boundary-scan",
+      "status": "skipped",
+      "skipReason": "boundaryEnforcement is not \"block\""
+    },
+    {
+      "gate": "task-verify-required",
+      "status": "ran"
+    },
+    {
+      "gate": "build-test-must-pass",
+      "status": "ran"
+    },
+    {
+      "gate": "test-coverage",
+      "status": "ran"
+    },
+    {
+      "gate": "interactive-verdict",
+      "status": "skipped",
+      "skipReason": "not requested (no --deep / --interactive, not in gate set)"
+    },
+    {
+      "gate": "deep-verify",
+      "status": "ran",
+      "observedProvider": "host-cli",
+      "hostCliIsolation": [
+        "--ignore-user-config"
+      ]
+    },
+    {
+      "gate": "code-review",
+      "status": "ran",
+      "provider": "host-cli",
+      "providerSelection": "configured",
+      "hostCliIsolation": [
+        "--ignore-user-config"
+      ]
+    },
+    {
+      "gate": "security-audit",
+      "status": "skipped",
+      "skipReason": "not in the active tier × profile gate set"
+    }
+  ],
+  "taskResults": [
+    {
+      "id": "T1",
+      "status": "DONE",
+      "notes": "package publishable: no private, 1.78.0, files dist+bin, bin cadence-checkpoint, README+LICENSE, fixed group six; 331-01/AC-10 and phase329 tests rewritten; install/sensor usage asserts updated (as-built). Review APPROVE (README wording fixed after). Main thread: checkpoint 461 pass, typecheck/lint clean; core release-integrity+phase329 21 pass."
+    },
+    {
+      "id": "T2",
+      "status": "DONE",
+      "notes": "CHECKPOINT_MANAGED_BY + CHECKPOINT_STATUSLINE_COMMAND_RE moved to core doctor/checkpoint-hooks.ts (regex byte-identical), exported from index; checkpoint imports and re-exports. AC-8 source-text guard + AC-9 core-never-imports-checkpoint scan, both with detector self-checks. Review APPROVE; M1 fixed after (regex-literal detector widened to arrow bodies/line starts, self-check added). Main thread: checkpoint 467 pass; AC-9 3 pass; AC-8 6 pass after fix."
+    },
+    {
+      "id": "T3",
+      "status": "DONE",
+      "notes": "checkpoint-hooks doctor check: pure classify (any of 3 files, BOM-tolerant) + render (3/3 ok installed, 0/3 ok opt-in, 1-2 warning naming missing, remediation both install cmds, no fixId) + best-effort shell; DoctorEnv.homeDir; user file honours CLAUDE_CONFIG_DIR; appended last in runDoctor; commands.md row + manual list; sweep test 331-01/AC-7 adjusted (as-built). Review APPROVE; M1-M4 applied. Main thread: full turbo lint/typecheck/test/build 27/28 green, core 6146 pass, sole failure was the M2 test mid-edit (now 10/10 pass)."
+    },
+    {
+      "id": "T4",
+      "status": "DONE",
+      "notes": "install page docs/checkpoint-install.md (routed under Guides), CLAUDE.md five->six/six->seven + table row, release-cut skill six packages, DESIGN.md opt-in/default-on-not-yet, release-verify-budget pins, minor changeset core+checkpoint. Review APPROVE; minor accuracy fixes applied after (threshold flags on re-install, 2-space JSON rewrite, statusLine removal, used_percentage 0 unknown, host-toolkit dep). Main thread: core tests/docs 96 files 545 pass; AC tests 9 pass after fixes."
+    }
+  ],
+  "decisions": [],
+  "deferred": [],
+  "skillAudit": {
+    "required": [
+      "phase-build"
+    ],
+    "invoked": [
+      "phase-build"
+    ],
+    "provenance": [
+      {
+        "skill": "phase-build",
+        "source": "pack:cadence/core-skills"
+      }
+    ]
+  },
+  "coverageScheme": "phase-qualified",
+  "coverageMode": "assertion",
+  "deepVerify": {
+    "AC-1": {
+      "pass": true,
+      "reason": "Manifest limits packed files to dist/bin and excludes build info; README/LICENSE are added. package-manifest.test.ts runs npm pack and checks every required inclusion and exclusion.",
+      "provider": "host-cli"
+    },
+    "AC-2": {
+      "pass": true,
+      "reason": "Manifest removes private and sets the required metadata and binary. package-manifest.test.ts checks every field, including version, repository URL and license equality with core.",
+      "provider": "host-cli"
+    },
+    "AC-3": {
+      "pass": true,
+      "reason": "Checkpoint becomes public and joins fixed[0]. release-integrity.test.ts invokes real-repo discovery and asserts exactly the six required names and the matching sorted fixed group.",
+      "provider": "host-cli"
+    },
+    "AC-4": {
+      "pass": true,
+      "reason": "runDoctor invokes the new check, which recognizes both managed hooks and the wrapper. The linked full-install test exercises the specified settings and asserts severity and all detail strings.",
+      "provider": "host-cli"
+    },
+    "AC-5": {
+      "pass": true,
+      "reason": "No checkpoint parts renders ok with 'not installed' and 'opt-in'. The linked test exercises cadence-only and absent-settings projects with empty homes and verifies rollup remains ok.",
+      "provider": "host-cli"
+    },
+    "AC-6": {
+      "pass": true,
+      "reason": "Partial installation renders warning, missing-part labels, both installer commands and null fixId. The linked runDoctor test exercises the Stop-only checkpoint installation and asserts each result.",
+      "provider": "host-cli"
+    },
+    "AC-7": {
+      "pass": true,
+      "reason": "The check merges parts across project settings, local settings and injected home settings. The linked test uses the specified split installation and asserts ok plus all required labels.",
+      "provider": "host-cli"
+    },
+    "AC-8": {
+      "pass": true,
+      "reason": "Core exports both shared identifiers; installers import them and retain the marker re-export. core-shared-markers.test.ts verifies values, matching, entry recognition and absence of local definitions.",
+      "provider": "host-cli"
+    },
+    "AC-9": {
+      "pass": true,
+      "reason": "The changes preserve checkpoint-to-core dependency direction. core-never-imports-checkpoint.test.ts scans core TypeScript imports and all three dependency fields, with detector self-checks.",
+      "provider": "host-cli"
+    },
+    "AC-10": {
+      "pass": true,
+      "reason": "CLAUDE.md updates the counts and adds the checkpoint table row; release-cut adds its npm view command. The linked doc test asserts all required text and all six commands.",
+      "provider": "host-cli"
+    },
+    "AC-11": {
+      "pass": true,
+      "reason": "The new install page contains all required commands and terms, and routes.mjs registers it. The linked doc test checks every named string and the route source.",
+      "provider": "host-cli"
+    },
+    "AC-12": {
+      "pass": true,
+      "reason": "DESIGN.md adds one paragraph containing cadence-checkpoint, opt-in, default-on and a few weeks. The linked test checks these terms occur together in exactly one passage.",
+      "provider": "host-cli"
+    }
+  },
+  "deepVerifyMeta": {
+    "diffProvided": true,
+    "diffBytes": 78775,
+    "truncated": false,
+    "filesCount": 31,
+    "provider": "host-cli"
+  },
+  "codeReview": {},
+  "stateAtSettle": {
+    "loopPositionBeforeSettle": "BUILD",
+    "revision": 43,
+    "sessionSubagentSpawns": 14
+  },
+  "assurance": {
+    "verifierRollup": [
+      {
+        "provider": "host-cli",
+        "gateCount": 1
+      }
+    ],
+    "evidenceTally": {
+      "ai-verified": 12,
+      "executed": 0,
+      "assertion": 0,
+      "mention": 0,
+      "unverified": 0
+    },
+    "overall": "strong"
+  },
+  "contentHash": {
+    "algorithm": "sha256",
+    "value": "f60225f36ccb94ebe4f84d5ce5584ebb46822b587f116ffadadec0f5e0eff5c1"
+  }
+}

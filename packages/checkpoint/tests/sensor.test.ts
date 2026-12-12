@@ -1057,11 +1057,11 @@ describe('checkpoint statusline (built wrapper, no shell)', () => {
     expect(readReading(project)['used_percentage']).toBe(42);
   });
 
-  it('keeps `checkpoint validate` usage intact', () => {
+  it('keeps `cadence-checkpoint validate` usage intact', () => {
     const r = spawnSync(process.execPath, [BIN], { windowsHide: true });
     expect(r.status).toBe(2);
-    expect(r.stderr.toString('utf8')).toContain('Usage: checkpoint validate <path>');
-    expect(r.stderr.toString('utf8')).toContain('checkpoint statusline');
+    expect(r.stderr.toString('utf8')).toContain('Usage: cadence-checkpoint validate <path>');
+    expect(r.stderr.toString('utf8')).toContain('cadence-checkpoint statusline');
   });
 });
 

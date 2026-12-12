@@ -22,7 +22,7 @@ are an AI agent working inside the tool built to distrust AI agents — every
 rule in this manual follows from that thesis, and most of the failure modes
 listed at the bottom are some flavor of violating it.
 
-**Current version: `1.78.0`** across all five published packages (lockstep).
+**Current version: `1.78.0`** across all six published packages (lockstep).
 Do not reconstruct release history from memory or from this file — it lives
 in `packages/*/CHANGELOG.md`, [GitHub Releases](https://github.com/thomas-powers-jr/cadence/releases),
 `git log`, and `.cadence/phases/*/`. When a release bumps
@@ -78,7 +78,7 @@ the lockfile, not the launcher's warning.
 
 ## Architecture
 
-Six packages, one engine, three surface categories (CLI · host adapters ·
+Seven packages, one engine, three surface categories (CLI · host adapters ·
 MCP). Source of truth is `pnpm-workspace.yaml` + each package's
 `package.json`.
 
@@ -89,9 +89,10 @@ MCP). Source of truth is `pnpm-workspace.yaml` + each package's
 | `@thomas-powers-jr/cadence-host-claude-code` | Claude Code adapter (reference `HostAdapter`). Installs lifecycle hooks + slash commands; shims host events to the core dispatcher. |
 | `@thomas-powers-jr/cadence-host-codex` | OpenAI Codex CLI adapter, second `HostAdapter` contract consumer. |
 | `@thomas-powers-jr/cadence-host-toolkit` | Shared toolkit for the two host adapters (phase 222): the hook-routing algorithm's shape, the slash-command catalog, install.ts's managed-marker merge logic, and locate-self.ts. Depended on by both adapters as `workspace:*`; never imported by core. |
+| `@thomas-powers-jr/cadence-checkpoint` | Opt-in handoff-before-reset checkpoint (`cadence-checkpoint` binary): a Claude Code Stop hook, a SessionStart hook and a statusline sensor. Depends on core and host-toolkit; core never imports it. |
 | `@thomas-powers-jr/cadence-testkit` | `private`, dev-only. Mock host + ephemeral-repo fixtures + assertions used by every package's tests. Never published. |
 
-Five packages publish to npm; `testkit` is intentionally private.
+Six packages publish to npm; `testkit` is intentionally private.
 `host-toolkit` had its first npm publish in the `1.51.1` release. Releases are
 cut with
 [changesets](https://github.com/changesets/changesets) and the manual
@@ -564,7 +565,7 @@ the rule that prevents it — with the enforcement layer where one exists.
   only consumes them.
 - **The Release Re-Run.** `gh run rerun --failed` on the `Release` workflow
   after a red or ambiguous run, before checking what already went out. →
-  First verify reality independently — `npm view` all five packages,
+  First verify reality independently — `npm view` all six packages,
   `git ls-remote --tags`, `gh release view` — and only act on what is
   actually missing. A re-run after a full publish, once the registry cache
   has expired, skips publishing. After a partial publish, wait out the

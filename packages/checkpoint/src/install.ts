@@ -4,7 +4,7 @@ import { homedir } from 'node:os';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
-import { atomicWriteText } from '@thomas-powers-jr/cadence-core';
+import { atomicWriteText, CHECKPOINT_STATUSLINE_COMMAND_RE } from '@thomas-powers-jr/cadence-core';
 
 /**
  * `checkpoint statusline-install --settings <path>` (phase 331, AC-8): points
@@ -85,9 +85,6 @@ const METACHARACTERS: readonly string[] = ['|', ';', '&', '<', '>', '`', '$(', '
 const WIN32_SHIMS: ReadonlySet<string> = new Set(['npx', 'npm', 'pnpm', 'pnpx', 'yarn', 'bunx']);
 const WIN32_SHELL_ONLY_EXTENSIONS = /\.(cmd|bat|ps1|sh)$/i;
 
-/** Matches a command already pointing at a checkpoint statusline wrapper, from any checkout. */
-const ALREADY_WRAPPED = /checkpoint(?:\.cjs)?['"]?\s+statusline(?:\s|$)/;
-
 const SCRIPT_REMEDY =
   'move the command into a script and set statusLine.command to run that script ' +
   '(e.g. bash ~/.claude/statusline.sh), then re-run statusline-install';
@@ -149,7 +146,8 @@ function valueTokenOffsets(text: string, literal: string): number[] {
 /** Refusal reason for an existing command that cannot be wrapped, or null. */
 function unwrappableReason(command: string, opts: PlanOptions): string | null {
   if (command.trim().length === 0) return 'statusLine.command is empty';
-  if (ALREADY_WRAPPED.test(command)) {
+  // Phase 369: the pattern lives in core so the doctor check and this refusal match the same commands.
+  if (CHECKPOINT_STATUSLINE_COMMAND_RE.test(command)) {
     return 'statusLine.command already runs the checkpoint statusline wrapper; not wrapping it twice';
   }
   const found = METACHARACTERS.filter((m) => command.includes(m));

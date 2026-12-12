@@ -624,8 +624,8 @@ describe('checkpoint statusline-install (built bin)', () => {
 
     const usage = runCli(['statusline-install'], tmp);
     expect(usage.status).toBe(2);
-    expect(usage.stderr).toContain('checkpoint statusline-install --settings <path>');
-    expect(usage.stderr).toContain('Usage: checkpoint validate <path>');
+    expect(usage.stderr).toContain('cadence-checkpoint statusline-install --settings <path>');
+    expect(usage.stderr).toContain('Usage: cadence-checkpoint validate <path>');
   });
 
   // I1 (review): a lossy UTF-8 decode would turn a stray 0xE9 into U+FFFD and

@@ -20,13 +20,19 @@ const pkg = JSON.parse(readFileSync(join(__dirname, '..', 'package.json'), 'utf8
 const REPO_ROOT = join(__dirname, '..', '..', '..');
 const CHANGESET_BIN = join(REPO_ROOT, 'node_modules', '@changesets', 'cli', 'bin.js');
 const PHASE_CHANGESET = 'checkpoint-sensor-core-atomic-write-export';
+// Phase 369 (D-CI, dec-20261210-003) changed the expectation: checkpoint
+// left `private` and joined core's lockstep group as its sixth member.
 const FIXED_GROUP = [
   '@thomas-powers-jr/cadence-core',
   '@thomas-powers-jr/cadence-types',
   '@thomas-powers-jr/cadence-host-claude-code',
   '@thomas-powers-jr/cadence-host-codex',
   '@thomas-powers-jr/cadence-host-toolkit',
+  '@thomas-powers-jr/cadence-checkpoint',
 ];
+const CORE_VERSION = (
+  JSON.parse(readFileSync(join(__dirname, '..', '..', 'core', 'package.json'), 'utf8')) as { version: string }
+).version;
 
 interface ReleasePlan {
   changesets: { id: string; releases: { name: string; type: string }[] }[];
@@ -45,11 +51,13 @@ describe('core atomicWriteText as a checkpoint runtime dependency', () => {
     }
   });
 
-  it('331-01/AC-10: core is a runtime dependency and checkpoint stays private at 0.0.0', () => {
+  // Phase 331 pinned checkpoint as private at 0.0.0; phase 369 publishes it,
+  // so the dependency half of this check stands and the rest is the new truth.
+  it('331-01/AC-10: core is a runtime dependency and checkpoint is public at core\'s version', () => {
     expect(pkg.dependencies?.['@thomas-powers-jr/cadence-core']).toBe('workspace:*');
     expect(pkg.devDependencies?.['@thomas-powers-jr/cadence-core']).toBeUndefined();
-    expect(pkg.private).toBe(true);
-    expect(pkg.version).toBe('0.0.0');
+    expect(pkg.private).toBeUndefined();
+    expect(pkg.version).toBe(CORE_VERSION);
   });
 
   // The release plan, computed by the real `changeset status --verbose
@@ -61,7 +69,10 @@ describe('core atomicWriteText as a checkpoint runtime dependency', () => {
   // repo's; the changesets are the repo's plus one synthetic core minor, so
   // the plan always bumps core's group. Without it, a release that consumes
   // every changeset leaves an empty plan and nothing below would be checked.
-  it('331-01/AC-10: changeset status --verbose --output bumps core\'s fixed group and leaves checkpoint unbumped and unpublished', async () => {
+  // Phase 369 changed the expectation: checkpoint used to be asserted
+  // unbumped and absent from every changeset; it is now a fixed-group member,
+  // so it moves with core and changesets may name it.
+  it('331-01/AC-10: changeset status --verbose --output bumps core\'s fixed group, checkpoint included', async () => {
     const fixture = await tempRepo();
     try {
       const root = fixture.root;
@@ -94,17 +105,8 @@ describe('core atomicWriteText as a checkpoint runtime dependency', () => {
       const plan = JSON.parse(readFileSync(join(root, 'release-plan.json'), 'utf8')) as ReleasePlan;
       const release = (name: string) => plan.releases.find((r) => r.name === name);
 
-      // checkpoint: never bumped, never published, whatever changesets exist.
-      const checkpoint = release('@thomas-powers-jr/cadence-checkpoint');
-      if (checkpoint !== undefined) {
-        expect(checkpoint.type).toBe('none');
-        expect(checkpoint.newVersion).toBe('0.0.0');
-      }
-      for (const changeset of plan.changesets) {
-        expect(changeset.releases.map((r) => r.name)).not.toContain('@thomas-powers-jr/cadence-checkpoint');
-      }
-
-      // Core's fixed group moves together: one type, one new version.
+      // Core's fixed group, checkpoint included, moves together: one type,
+      // one new version.
       const group = FIXED_GROUP.map((name) => release(name));
       const core = group[0];
       expect(core, 'core missing from the release plan').toBeDefined();

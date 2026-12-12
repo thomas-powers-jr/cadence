@@ -80,12 +80,15 @@ describe('braces audit exception retired', () => {
 describe('changesets config compatible with 3.x', () => {
   const config = JSON.parse(read('.changeset', 'config.json'));
 
-  it('has no prettier key, keeps the five-package fixed group with testkit ignored, and resolves its changelog generator (329-01/AC-3)', () => {
+  // Phase 369 (D-CI) changed the expectation: checkpoint joined the fixed
+  // group, so it holds six packages, not five.
+  it('has no prettier key, keeps the six-package fixed group with testkit ignored, and resolves its changelog generator (329-01/AC-3)', () => {
     expect(Object.keys(config)).not.toContain('prettier');
 
     expect(config.fixed).toHaveLength(1);
     expect([...config.fixed[0]].sort()).toEqual(
       [
+        '@thomas-powers-jr/cadence-checkpoint',
         '@thomas-powers-jr/cadence-core',
         '@thomas-powers-jr/cadence-host-claude-code',
         '@thomas-powers-jr/cadence-host-codex',
