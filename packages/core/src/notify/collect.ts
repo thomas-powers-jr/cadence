@@ -62,6 +62,17 @@ export interface CollectAnomaliesContext {
    */
   checkpointResetWhileArmed?: { lastResetArmedAt: string };
   /**
+   * Phase 371 (371-01, T3): the draft's task files that match
+   * `verification.gateChangingPaths` and the review gaps in this settle's
+   * `gates[]` (`gateChangeReviewGaps`). Both are decided in settle; one
+   * warn-severity `gate-change-unreviewed` event fires only when both lists
+   * are non-empty. Omit the key when either is empty.
+   */
+  gateChangeUnreviewed?: {
+    readonly files: readonly string[];
+    readonly gaps: readonly string[];
+  };
+  /**
    * Phase 346 (346-01): present iff the build-test-must-pass gate let a
    * failing test suite through (its `flags.buildTestBypass`) — `flag` is the
    * flag that fired, `command`/`exitCode` the failing run, `outputTail` its
@@ -235,6 +246,26 @@ export function collectAnomalies(
       severity: 'error',
       message: `a session reset while the checkpoint was armed during this draft (lastResetArmedAt ${lastResetArmedAt}), so no handoff passed the checkpoint gate`,
       context: { lastResetArmedAt },
+      ts: stamp(),
+    });
+  }
+
+  // gate-change-unreviewed — single warn event when a draft touching
+  // gate-changing paths settles without a real code-review or deep-verify
+  // (phase 371, dec-20261203-001). Mapped by settle to a
+  // `gate-change-review` / `unreviewed` gate bypass; warn, so no cap.
+  if (
+    ctx.gateChangeUnreviewed &&
+    ctx.gateChangeUnreviewed.files.length > 0 &&
+    ctx.gateChangeUnreviewed.gaps.length > 0
+  ) {
+    const files = [...ctx.gateChangeUnreviewed.files];
+    const gaps = [...ctx.gateChangeUnreviewed.gaps];
+    events.push({
+      type: 'gate-change-unreviewed',
+      severity: 'warn',
+      message: `gate-changing files (${files.join(', ')}) settled without a real review: ${gaps.join('; ')}`,
+      context: { files, gaps },
       ts: stamp(),
     });
   }

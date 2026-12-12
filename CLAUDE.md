@@ -440,8 +440,13 @@ the rule that prevents it — with the enforcement layer where one exists.
   before settle and says so in its handoff; docs-only, test-only and
   record-only phases may settle in the cloud. Precedent: phases 349–362
   (all of v1.77.0) settled in cloud sessions with no recorded review, four
-  of them gate changes (dec-20261203-001). *(Operator review only —
-  rec-20261203-002 proposes the warning.)*
+  of them gate changes (dec-20261203-001). *(Warned, not blocked:
+  `verification.gateChangingPaths`, set in this repo's config to these
+  paths plus `packages/checkpoint/src/`, makes `cadence draft check` warn
+  `GATE_CHANGE_TIER` below `tier: complex` and makes settle record a
+  `gate-change-review` warn bypass when `code-review` or `deep-verify` was
+  missing, skipped or mock; the full rule is in `docs/concepts.md`. Both
+  warn, neither blocks, so the operator still reviews.)*
 - **The Speculative Stamp.** Hardcoding a next version number or release
   date into docs mid-feature. → Version strings enter docs in the release
   phase via changesets. A whole-branch review has caught exactly this.

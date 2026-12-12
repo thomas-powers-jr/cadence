@@ -1,5 +1,6 @@
 import type { Draft, CadenceState } from '@thomas-powers-jr/cadence-types';
 import { heuristicTaskClass } from '../dispatch/policy.js';
+import { matchGateChangingFiles } from './gate-change.js';
 
 export interface CoherenceIssue {
   severity: 'warn' | 'block';
@@ -42,7 +43,20 @@ export function findUniversalAcWords(thenText: string): string[] {
 
 const DO_NOT_RE = /DO NOT\s+(?:edit|change|modify|touch)\s+`?([^\s`\n]+?)(?:`|\.(?:\s|$)|$)/gi;
 
-export function coherenceCheck(draft: Draft, state: CadenceState, projectMd: string): CoherenceResult {
+export interface CoherenceCheckOpts {
+  /**
+   * Glob patterns naming gate-changing code (`verification.gateChangingPaths`,
+   * phase 371). Empty (the default) turns the `GATE_CHANGE_TIER` warning off.
+   */
+  gateChangingPaths?: readonly string[];
+}
+
+export function coherenceCheck(
+  draft: Draft,
+  state: CadenceState,
+  projectMd: string,
+  opts: CoherenceCheckOpts = {},
+): CoherenceResult {
   const issues: CoherenceIssue[] = [];
   const touched = new Set(draft.tasks.flatMap((t) => t.files));
 
@@ -114,6 +128,24 @@ export function coherenceCheck(draft: Draft, state: CadenceState, projectMd: str
         severity: 'warn',
         code: 'UNBOUNDED_AC_THEN',
         message: `${ac.id}'s Then-text uses universal word(s) ${words.map((w) => `"${w}"`).join(', ')}; bound it with named example inputs and outputs, or move the boundary to a "Not covered:" line.`,
+      });
+    }
+  }
+
+  // 371-01 (dec-20261203-001): a quick-fix or standard tier draft whose task
+  // files match a configured gate-changing pattern gets one warn-severity
+  // GATE_CHANGE_TIER issue. A missing tier is parsed as 'standard' and warns
+  // too. Never escalates to block.
+  if (draft.tier === 'quick-fix' || draft.tier === 'standard') {
+    const matched = matchGateChangingFiles(
+      draft.tasks.flatMap((t) => t.files),
+      opts.gateChangingPaths ?? [],
+    );
+    if (matched.length > 0) {
+      issues.push({
+        severity: 'warn',
+        code: 'GATE_CHANGE_TIER',
+        message: `Draft touches gate-changing path(s) ${matched.join(', ')} (verification.gateChangingPaths) but declares tier: ${draft.tier}; declare tier: complex so the standard profile adds code-review and deep-verify, and settle where a real reviewer can run (dec-20261203-001).`,
       });
     }
   }

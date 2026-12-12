@@ -47,6 +47,7 @@ export const SANDBOX_CONFIG: CadenceConfig = {
     coverageScheme: 'bare',
     testCommand: 'node --test',
     coverageProfiles: [],
+    gateChangingPaths: [],
   },
   // Phase 214: solo's evidenceFloor default is 'assertion', but this sandbox
   // deliberately runs coverageMode: 'mention' (a real AC-1 reference, not the

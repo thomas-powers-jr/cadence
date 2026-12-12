@@ -241,7 +241,20 @@ below — and leaves `loopPosition`/`activeDraft` untouched so the exact same
   `openDrafts[].since`, it records a
   `{ gate: 'checkpoint-stop', flag: 'session-reset', severity: 'error' }`
   entry, under the same cap. A store holding both stamps records both
-  entries.
+  entries. Phase 371: when a draft's task `files:` match
+  `verification.gateChangingPaths` (default `[]`, which turns this off) and
+  the settle's `code-review` or `deep-verify` entry in `gates[]` is
+  missing, skipped, or served by the mock provider (for `code-review`,
+  also a `fallback` or `empty-diff` `providerSelection` or no recorded
+  provider; for `deep-verify`, also no recorded `observedProvider` or a
+  verifier failure bypassed via `--allow-verifier-failure`), `settle run`
+  emits a warn-severity `gate-change-unreviewed` anomaly and records a
+  `{ gate: 'gate-change-review', flag: 'unreviewed', severity: 'warn' }`
+  entry whose `reason` names the matched files and the gaps, printed on the
+  `settle bypass [warn]` stderr line. It is warn severity, so this cap does
+  not apply (no cap), and it never refuses the settle. The rule is
+  profile-blind: under the `auto` profile `code-review` never runs, so a
+  gate-changing settle there always records it.
 - Phase 287: closes a gap between phase 263 (gates learned to tag
   `providerSelection: 'empty-diff'` on a real-provider call whose diff was
   empty, so it structurally could not judge anything) and `hasRealVerifier`

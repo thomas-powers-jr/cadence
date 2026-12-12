@@ -1,0 +1,246 @@
+{
+  "schemaVersion": 2,
+  "draftId": "371-01",
+  "completedAt": "2026-12-12T16:41:08.216Z",
+  "acResults": [
+    {
+      "id": "AC-1",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-2",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-3",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-4",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-5",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-6",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-7",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-8",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-9",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-10",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-11",
+      "pass": true,
+      "evidence": "ai-verified"
+    }
+  ],
+  "gates": [
+    {
+      "gate": "draft-read",
+      "status": "ran"
+    },
+    {
+      "gate": "structural-verifier",
+      "status": "ran"
+    },
+    {
+      "gate": "boundary-scan",
+      "status": "ran"
+    },
+    {
+      "gate": "task-verify-required",
+      "status": "ran"
+    },
+    {
+      "gate": "build-test-must-pass",
+      "status": "ran"
+    },
+    {
+      "gate": "test-coverage",
+      "status": "ran"
+    },
+    {
+      "gate": "interactive-verdict",
+      "status": "skipped",
+      "skipReason": "not requested (no --deep / --interactive, not in gate set)"
+    },
+    {
+      "gate": "deep-verify",
+      "status": "ran",
+      "observedProvider": "host-cli",
+      "hostCliIsolation": [
+        "--ignore-user-config"
+      ]
+    },
+    {
+      "gate": "code-review",
+      "status": "ran",
+      "provider": "host-cli",
+      "providerSelection": "configured",
+      "hostCliIsolation": [
+        "--ignore-user-config"
+      ]
+    },
+    {
+      "gate": "security-audit",
+      "status": "skipped",
+      "skipReason": "not in the active tier × profile gate set"
+    }
+  ],
+  "taskResults": [
+    {
+      "id": "T1",
+      "status": "DONE",
+      "notes": ""
+    },
+    {
+      "id": "T2",
+      "status": "DONE",
+      "notes": "AC-1, AC-2, AC-4 red before and green after. AC-3 (warning absent) and AC-5 (clean draft under unparsable config) are regression guards that passed before the change by construction; AC-6's core loadConfig test passed once T1 landed. Independent review: ready, minor findings only; AC-4 control and AC-5 empty-stderr assertion added. Stale 3-arg comment at gates/draft-types.ts:95 left (outside files:).",
+      "execution": "dispatch",
+      "isolation": "none",
+      "modelClass": "complex"
+    },
+    {
+      "id": "T3",
+      "status": "DONE",
+      "notes": "AC-7..AC-10 red before, green after; AC-11 (no entry) is a regression guard that passed before by construction. Independent review: fix round done (deep-verify --allow-verifier-failure now a gap, misleading AC tokens removed from two titles, comments and docs widened; dec recorded, DRAFT re-approved). Full turbo pipeline 28/28 green before the fix round; affected suites, types suite, typecheck and lint re-run green after.",
+      "execution": "dispatch",
+      "isolation": "none",
+      "modelClass": "complex"
+    }
+  ],
+  "decisions": [],
+  "deferred": [],
+  "skillAudit": {
+    "required": [
+      "phase-build"
+    ],
+    "invoked": [
+      "phase-build"
+    ],
+    "provenance": [
+      {
+        "skill": "phase-build",
+        "source": "pack:cadence/core-skills"
+      }
+    ]
+  },
+  "coverageScheme": "phase-qualified",
+  "coverageMode": "assertion",
+  "deepVerify": {
+    "AC-1": {
+      "pass": true,
+      "reason": "matchGateChangingFiles preserves input order and filters by glob matchers; the AC-1 test asserts the exact four paths, including settlement.ts, and excludes coherence/check.ts.",
+      "provider": "host-cli"
+    },
+    "AC-2": {
+      "pass": true,
+      "reason": "coherenceCheck adds one warn issue for matching standard-tier files; the AC-2 test checks its count, code, severity, both message strings, and absence of blocks.",
+      "provider": "host-cli"
+    },
+    "AC-3": {
+      "pass": true,
+      "reason": "Complex tier bypasses the warning and empty patterns match nothing; both AC-3 tests assert no GATE_CHANGE_TIER issue.",
+      "provider": "host-cli"
+    },
+    "AC-4": {
+      "pass": true,
+      "reason": "draftCheckService loads configured patterns into coherenceCheck; the AC-4 integration test asserts exit 0 and stderr containing the warning code and matched path.",
+      "provider": "host-cli"
+    },
+    "AC-5": {
+      "pass": true,
+      "reason": "The early config read catches parse errors and uses empty patterns; the AC-5 test supplies malformed JSON and a clean complex draft, asserting exit 0 and coherence: OK.",
+      "provider": "host-cli"
+    },
+    "AC-6": {
+      "pass": true,
+      "reason": "gateChangingPaths defaults to [] in the schema and defaultConfig; the AC-6 service test calls loadConfig with a verification object lacking the key and asserts [].",
+      "provider": "host-cli"
+    },
+    "AC-7": {
+      "pass": true,
+      "reason": "gateChangeReviewGaps records skipped code-review and mock deep-verify gaps; the AC-7 test asserts two gaps with both gate names and the specified reason/provider.",
+      "provider": "host-cli"
+    },
+    "AC-8": {
+      "pass": true,
+      "reason": "Configured host-cli code-review and observed host-cli deep-verify trigger no gap conditions; the AC-8 test asserts an empty list for those entries.",
+      "provider": "host-cli"
+    },
+    "AC-9": {
+      "pass": true,
+      "reason": "The helper flags fallback, empty-diff, and missing gate records; both AC-9 tests assert the required gap counts, gate names, and selection strings.",
+      "provider": "host-cli"
+    },
+    "AC-10": {
+      "pass": true,
+      "reason": "Settle maps matched files and review gaps to a warn bypass; the AC-10 integration test reads SUMMARY.json and checks exit 0, bypass fields, reason strings, and stderr.",
+      "provider": "host-cli"
+    },
+    "AC-11": {
+      "pass": true,
+      "reason": "Unmatched task files prevent gate-change anomaly creation; the AC-11 integration test settles src/util/y.ts, asserts exit 0, and verifies no matching SUMMARY.json bypass.",
+      "provider": "host-cli"
+    }
+  },
+  "deepVerifyMeta": {
+    "diffProvided": true,
+    "diffBytes": 60952,
+    "truncated": false,
+    "filesCount": 25,
+    "provider": "host-cli"
+  },
+  "codeReview": {},
+  "stateAtSettle": {
+    "loopPositionBeforeSettle": "BUILD",
+    "revision": 92,
+    "sessionSubagentSpawns": 18
+  },
+  "assurance": {
+    "verifierRollup": [
+      {
+        "provider": "host-cli",
+        "gateCount": 1
+      }
+    ],
+    "evidenceTally": {
+      "ai-verified": 11,
+      "executed": 0,
+      "assertion": 0,
+      "mention": 0,
+      "unverified": 0
+    },
+    "overall": "strong"
+  },
+  "contentHash": {
+    "algorithm": "sha256",
+    "value": "eae30c08732336557e227891b4b6c8ba8b9674834d9b4f74e97ddc63ea8d7f9c"
+  }
+}

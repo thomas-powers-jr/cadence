@@ -53,6 +53,7 @@ export const SANDBOX_CONFIG: CadenceConfig = {
     coverageScheme: 'bare',
     testCommand: 'node --test',
     coverageProfiles: [],
+    gateChangingPaths: [],
   },
   // Phase 214 (tutorial precedent): the sandbox's evidenceFloor must match
   // what its own coverageMode can actually produce, or the evidence-floor

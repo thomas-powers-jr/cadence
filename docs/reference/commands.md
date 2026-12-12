@@ -395,6 +395,24 @@ one carries it, so a `Then ` in the heading or the Given text does not
 start the Then-text early. Known limit: trailing prose after the last AC
 in the section is folded into that AC's Then-text and is scanned too.
 
+**`GATE_CHANGE_TIER` (warning)** — flags a DRAFT that touches gate-changing
+code but is not declared `tier: complex` (dec-20261203-001). It fires when
+at least one task's `files:` entry matches a glob pattern in the config key
+`verification.gateChangingPaths` and the draft's tier is `quick-fix` or
+`standard` (a DRAFT with no `tier:` line parses as `standard` and warns
+too). One warning is printed per DRAFT, naming each matched file and the
+declared tier, for example:
+
+```
+[WARN] [WARN] GATE_CHANGE_TIER: Draft touches gate-changing path(s) src/gates/x.ts (verification.gateChangingPaths) but declares tier: standard; declare tier: complex so the standard profile adds code-review and deep-verify, and settle where a real reviewer can run (dec-20261203-001).
+```
+
+It is a warning only, never a block: `draft check` still exits 0 for it and
+`draft approve` still approves the DRAFT. `verification.gateChangingPaths`
+defaults to `[]`, which turns the warning off; a project opts in by listing
+its gate-changing paths. `draft check` reads the list best-effort: when
+`config.json` cannot be read, the list is empty and this check is skipped.
+
 **Exit codes** — a result with only warnings exits 0 and does not print
 `coherence: OK`. A result with at least one block exits 2 (warnings are
 still printed). A DRAFT that cannot be read or parsed exits 1.

@@ -1927,24 +1927,6 @@ cadence explain tiers says the coherence check verifies the declared tier agains
 
 docs/agents/domain.md (lines 9, 20, 31) describes a docs/adr/ layout; this repo keeps its decisions in DESIGN.md and the .cadence decision ledger. Phase 361 fixed AGENTS.md's pointer but left this generic guide out of scope.
 
-## rec-20261203-002 — Enforce the settle-location rule: warn when a gate-touching DRAFT declares a tier below complex, or settles without a real reviewer
-
-- status: candidate
-- ready: ready-for-cadence-spec
-- priority: medium
-- leverage: 5/10
-- risk: 5/10
-- confidence: 70%
-- decay: fresh
-- areas: gates, coherence, settle
-- files: packages/core/src/coherence/check.ts, packages/core/src/services/settle.ts
-- decisions: dec-20261203-001 (active)
-- evidence: 2 Dec 2026 state assessment: 349-362 settled mixed with ai-verified 0; 350/351/352/362 changed gates
-- evidence: Phase 368 (368-01) changed what the checkpoint Stop gate does (packages/checkpoint/src/stop-gate.ts, session-start.ts, state.ts) and settled at tier complex by hand, because the Cloud Settle rule's path list (gates/, checks/, verify/, services/settle*.ts) does not name packages/checkpoint/src/. The warning this rec proposes should include packages/checkpoint/src/ in its default paths.
-- next: cadence milestone propose
-
-dec (2026-12-03) makes it a rule that a phase whose DRAFT files: touch packages/core/src/gates/, checks/, verify/ or settle (services/settle*.ts) declares tier complex (standard profile then adds code-review and deep-verify) and settles on the PC with Codex (host-cli). It is operator-review only today, which is how phases 349-362 shipped with no recorded review. Ask: cadence draft check emits a warning (like UNBOUNDED_AC_THEN, never a block) when such a DRAFT declares quick-fix or standard; and settle prints a loud notice, recorded in the SUMMARY, when such a phase settles with code-review or deep-verify skipped or served by mock. The path list should be config, defaulting to those four.
-
 ## rec-20261203-006 — boundary-scan merge-base uses the ambiguous name origin/<ref>; a local branch of that name shadows the remote ref
 
 - status: candidate

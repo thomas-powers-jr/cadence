@@ -1491,6 +1491,13 @@ changeset (example/test-only change, no published-package surface).*
   a shared host-toolkit guard ignores the closed-pipe error, so the shim
   exits with core's own code instead of crashing with exit 1; the likely
   cause of the macOS-only `shim-core-cli.test.ts` flake (rec-20261211-001).
+- **Phase 371** — warn on unreviewed gate-changing phases: a new
+  `verification.gateChangingPaths` list (default `[]`, off) makes
+  `cadence draft check` warn `GATE_CHANGE_TIER` when a matching draft is
+  declared below tier `complex`, and makes settle record a warn-severity
+  `gate-change-review` entry in `gateBypasses` when `code-review` or
+  `deep-verify` was missing, skipped or served by mock; neither blocks
+  (rec-20261203-002, dec-20261203-001).
 
 
 
