@@ -2036,7 +2036,23 @@ Codex findings 350-1, 350-3 and 350-4, confirmed. (1) draft-check.ts loads confi
 - decay: fresh
 - areas: checkpoint, release, doctor
 - files: packages/checkpoint/package.json, .github/workflows/release.yml, docs/release.md
-- decisions: dec-20261210-003 (active)
+- decisions: dec-20261210-003 (active), dec-20261212-001 (active), dec-20261212-002 (active), dec-20261212-003 (active)
 - next: cadence milestone propose
 
 Today the only install of the checkpoint (handoff-before-reset) hooks is a manual 'checkpoint hooks-install' / 'statusline-install' from the private 0.0.0 package packages/checkpoint. Per D-CI: publish it as a sixth npm package in the lockstep release, keep the install opt-in (no default-on), and add a doctor check that reports whether the checkpoint Stop and SessionStart hooks and the statusline sensor are installed. Core must still never import it. Open items for the phase: the package has only a working name (package.json description says it is not yet publicly named), so a public name is needed; release workflow and docs/release.md cover five packages; README/docs need an install page. Known gaps from the 2026-12-10 live capture to weigh before or alongside publishing: rec-20261210-002 (no handoff pointer at session start), rec-20261210-003 (unchanged invalid doc never reaches the ceiling), rec-20261203-001 (armed -> idle reset is silent), and the unverified used_percentage unit question in ev on PR #647.
+
+## rec-20261211-001 — Root-cause the macOS flake in host-codex shim-core-cli.test.ts (--core-cli precedence)
+
+- status: candidate
+- ready: needs-evidence
+- priority: medium
+- leverage: 5/10
+- risk: 5/10
+- confidence: 70%
+- decay: fresh
+- areas: host-codex, tests, ci
+- files: packages/host-codex/tests/shim-core-cli.test.ts
+- evidence: CI run 48724770869, job 149779529577 (test macos-latest 22) on PR #655, 2026-12-11; same test green on runs 48714946606, 48713382423, 48712464170, 48707900081, 48699561554, 48696580199
+- next: cadence milestone propose
+
+The phase 367 test '367-01: Codex shim --core-cli > --core-cli wins over --cadence (same precedence as the Claude Code shim)' failed once on macOS/Node 22 (AssertionError: expected 1 to be +0, the shim exited 1) on PR #655, a docs-only change. It passed on macOS in the six prior CI runs, including main at 553a7b26 with identical code. Find why the spawned shim can exit 1 on macOS (spawn race, temp-dir timing, missing build artifact) and fix the root cause; do not add a per-test timeout or retry. If it recurs before a fix, add it to the known-flake list in CLAUDE.md.

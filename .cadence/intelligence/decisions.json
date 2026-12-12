@@ -2133,6 +2133,33 @@
       "status": "active",
       "decidedAt": "2026-12-10T02:44:37.154Z",
       "supersedes": []
+    },
+    {
+      "id": "dec-20261212-001",
+      "recommendationId": "rec-20261210-004",
+      "title": "D-CK: publish the checkpoint package as @thomas-powers-jr/cadence-checkpoint",
+      "rationale": "Operator chose the suggested name on 2026-12-11. npm view returned E404 for @thomas-powers-jr/cadence-checkpoint the same day, so the name is unclaimed, and the @thomas-powers-jr scope is publishable only by the owner's account. Matches the cadence-<role> naming of the five published packages.",
+      "status": "active",
+      "decidedAt": "2026-12-12T00:03:02.853Z",
+      "supersedes": []
+    },
+    {
+      "id": "dec-20261212-002",
+      "recommendationId": "rec-20261210-004",
+      "title": "D-CL: used_percentage is 0-100 of the auto-compact window; no 100x error; the null fallback reads low and is documented, not changed, in 369",
+      "rationale": "Claude Code statusline docs (code.claude.com/docs/en/statusline, read 2026-12-11): 'In a local session, used_percentage is total_input_tokens as a percentage of your auto-compact window, or of context_window_size when auto-compact is off ... Before v2.1.336, used_percentage was a percentage of context_window_size.' total_input_tokens is current context (input + cache creation + cache read from the latest response), not cumulative. The 2026-12-10 live reading (Claude Code 2.1.337) fits exactly: 59344 / 500000 = 11.9% -> recorded 12; the 5.9% in NOTES.md divided by the 1M window. So the threshold means percent of the way to auto-compaction, which is what the checkpoint guards. The effectivePercentage fallback (used only when used_percentage is null, early in a session) divides by context_window_size and so reads low when auto-compact is on; the payload carries no auto-compact window size, so it cannot be corrected exactly. 369 documents both meanings on the install page; no behaviour change. No fresh live sample: the VS Code extension session did not run the statusLine command during a 5-minute capture.",
+      "status": "active",
+      "decidedAt": "2026-12-12T00:12:33.173Z",
+      "supersedes": []
+    },
+    {
+      "id": "dec-20261212-003",
+      "recommendationId": "rec-20261210-004",
+      "title": "D-CM: the published checkpoint bin is cadence-checkpoint, not checkpoint",
+      "rationale": "Operator choice 2026-12-11. A bare 'checkpoint' bin on a global PATH can collide with other tools, and renaming a bin after publish breaks installs. Installed hooks and the statusline wrapper run the bin file by absolute path (node '<pkg>/bin/checkpoint.cjs'), so renaming the package.json bin key does not change what installers write. Also confirmed with the operator 2026-12-11: the used_percentage null fallback is documented, not changed, in 369 (dec-20261212-002).",
+      "status": "active",
+      "decidedAt": "2026-12-12T00:15:35.463Z",
+      "supersedes": []
     }
   ]
 }

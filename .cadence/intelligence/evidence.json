@@ -3614,6 +3614,13 @@
       "kind": "note",
       "summary": "Phase 368 (368-01) changed what the checkpoint Stop gate does (packages/checkpoint/src/stop-gate.ts, session-start.ts, state.ts) and settled at tier complex by hand, because the Cloud Settle rule's path list (gates/, checks/, verify/, services/settle*.ts) does not name packages/checkpoint/src/. The warning this rec proposes should include packages/checkpoint/src/ in its default paths.",
       "createdAt": "2026-12-11T03:16:40.900Z"
+    },
+    {
+      "id": "ev-20261211-002",
+      "recommendationId": "rec-20261211-001",
+      "kind": "note",
+      "summary": "CI run 48724770869, job 149779529577 (test macos-latest 22) on PR #655, 2026-12-11; same test green on runs 48714946606, 48713382423, 48712464170, 48707900081, 48699561554, 48696580199",
+      "createdAt": "2026-12-11T23:32:26.794Z"
     }
   ]
 }
