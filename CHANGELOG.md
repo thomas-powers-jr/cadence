@@ -4,6 +4,18 @@ All notable changes to this project are documented in this file. Format follows 
 
 ## [Unreleased]
 
+## [1.79.0] - 2026-12-11
+
+> Published to npm via the `Release` workflow (provenance), tag `v1.79.0`. Per-package bumps managed by changesets, lockstep across all six published packages. First publish of `@thomas-powers-jr/cadence-checkpoint`.
+
+### Added
+
+- **The checkpoint package publishes as `@thomas-powers-jr/cadence-checkpoint`,** with the `cadence-checkpoint` binary, in lockstep with the other packages. Install stays opt-in: nothing installs its Stop hook, SessionStart hook or statusline sensor for you. `cadence doctor` gains a `checkpoint-hooks` check that reports which of the three are installed, and `docs/checkpoint-install.md` explains how to install it and what the threshold measures. (Phase `369`, #657.)
+
+### Fixed
+
+- **Hook shims no longer crash when core exits before reading its stdin.** The payload write then fails with a closed pipe (`EPIPE`, or `EOF` on Windows); both shims now ignore that and exit with core's own exit code instead of an unhandled-error stack trace and exit 1. Any other stdin write error prints one `hook shim:` line on stderr. The shared helper is `guardChildStdin` in the new `@thomas-powers-jr/cadence-host-toolkit/child-stdin` subpath. (Phase `370`, #658.)
+
 ## [1.78.0] - 2026-12-10
 
 > Published to npm via the `Release` workflow (provenance), tag `v1.78.0`. Per-package bumps managed by changesets, lockstep across all five published packages.

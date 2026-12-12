@@ -58,7 +58,7 @@ jobs:
         if: ${{ inputs.dry_run == false }}
         run: |
           set -euo pipefail
-          # The three public packages are versioned in lockstep; core is the
+          # The public packages are versioned in lockstep; core is the
           # canonical source of the release version.
           version="v$(node -p "require('./packages/core/package.json').version")"
           if git ls-remote --tags origin "refs/tags/${version}" | grep -q "${version}"; then

@@ -275,7 +275,7 @@ describe('synthesizeConsumedChangeset', () => {
 });
 
 describe('readChangesetOrConsumed (v1.77.0 cut)', () => {
-  const PKGS = ['core', 'types', 'host-claude-code', 'host-codex', 'host-toolkit'];
+  const PKGS = ['core', 'types', 'host-claude-code', 'host-codex', 'host-toolkit', 'checkpoint'];
 
   function fixtureRoot(changesetText: string | null, coreChangelog: string): string {
     const root = mkdtempSync(join(tmpdir(), 'cs-view-'));
