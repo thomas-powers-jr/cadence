@@ -29,7 +29,7 @@ function namesImportedFromCore(source: string): string[] {
 function hasStatuslineRegexLiteral(source: string): boolean {
   // A regex literal follows a line start, `=`, `(`, `,`, `:`, `[`, `!`, `&`,
   // `|`, `?`, `>` (an arrow body), `;`, `{`, `}` or `return`.
-  return /(?:^|[=(,:[!&|?>;{}]|\breturn)\s*\/(?![/*])(?:\\.|[^/\n])*statusline(?:\\.|[^/\n])*\/[dgimsuyv]*/m.test(source);
+  return /(?:^|[=(,:[!&|?>;{}]|\breturn)\s*\/(?![/*])(?:\\.|[^/\n\\])*statusline(?:\\.|[^/\n\\])*\/[dgimsuyv]*/m.test(source);
 }
 
 describe('369-01 shared checkpoint markers live in core', () => {
