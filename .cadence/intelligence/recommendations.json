@@ -3583,6 +3583,36 @@
       "decisionIds": [],
       "createdAt": "2026-12-03T18:34:48.374Z",
       "updatedAt": "2026-12-03T18:34:48.374Z"
+    },
+    {
+      "id": "rec-20261212-001",
+      "title": "Skill-audit stamp missing after a Skill invocation inside an EnterWorktree session",
+      "summary": "Phase 372 settle refused twice at skill-audit: the first Skill(phase-build) invocation in the 372 worktree session left no stamp anywhere (no .cadence/local/skill-stamps in the worktree, none new in the primary checkout). A second invocation a few minutes later wrote a correct stamp (slice key matched) and settle passed. Cause unknown: candidates are a PostToolUse Skill hook that did not fire on that invocation, or a hook run whose cwd was not the worktree. Diagnose before the next worktree phase; settle --dry-run already surfaces the miss.",
+      "source": "manual",
+      "status": "candidate",
+      "readiness": "needs-evidence",
+      "priority": "medium",
+      "leverageScore": 5,
+      "riskScore": 5,
+      "confidence": 0.7,
+      "decayState": "fresh",
+      "affectedAreas": [
+        "hooks",
+        "skill-audit",
+        "worktrees"
+      ],
+      "affectedFiles": [
+        "packages/core/src/hooks/handlers.ts",
+        "packages/core/src/state/skill-stamps.ts"
+      ],
+      "suggestedBackendAction": "cadence milestone propose",
+      "evidenceIds": [
+        "ev-20261212-002"
+      ],
+      "assumptionIds": [],
+      "decisionIds": [],
+      "createdAt": "2026-12-12T20:37:51.356Z",
+      "updatedAt": "2026-12-12T20:37:51.356Z"
     }
   ],
   "archived": [
@@ -13835,12 +13865,12 @@
       "assumptionIds": [],
       "decisionIds": [],
       "convertedToPhaseId": "372-json-mutating",
-      "scoutId": "scout-20261030-studio-intake",
-      "createdAt": "2026-10-30T19:28:23.436Z",
-      "updatedAt": "2026-12-12T20:01:44.344Z",
       "shippedRef": "phase 372 (372-01), --json on the mutating loop commands",
+      "scoutId": "scout-20261030-studio-intake",
       "archivedAt": "2026-12-12T20:01:44.344Z",
-      "archiveReason": "shipped"
+      "archiveReason": "shipped",
+      "createdAt": "2026-10-30T19:28:23.436Z",
+      "updatedAt": "2026-12-12T20:01:44.344Z"
     }
   ]
 }
