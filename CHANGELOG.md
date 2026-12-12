@@ -4,6 +4,15 @@ All notable changes to this project are documented in this file. Format follows 
 
 ## [Unreleased]
 
+## [1.80.0] - 2026-12-12
+
+> Published to npm via the `Release` workflow (provenance), tag `v1.80.0`. Per-package bumps managed by changesets, lockstep across all six published packages.
+
+### Added
+
+- **`--json` on the mutating loop commands.** `draft new`, `draft set-objective`, `draft add-ac`, `draft add-task`, `draft check`, `draft approve`, `build task`, `settle run` and `spec approve` take `--json` and print one line on stdout, `{ command, ok, exitCode, data, refusal }`; human text and prompts go to stderr. A refusal carries `{ at, reason }`, where `at` is a stable identifier from a closed list per command (`docs/reference/commands.md`, "JSON result envelope"). The services behind these commands return the same refusal as `data.refusal`, so the MCP tools gain `refusal` in `structuredContent`. Without `--json` each command prints what it printed before. (Phase `372`, rec-20261030-001, #663.)
+- **Warnings for gate-changing phases.** A new config list, `verification.gateChangingPaths` (glob patterns, default `[]`, which turns the warnings off), names the paths whose changes alter what a gate does. `cadence draft check` warns `GATE_CHANGE_TIER` when a task's `files:` match and the draft's tier is `quick-fix` or `standard`; `cadence settle run` records a warn-severity `{ gate: 'gate-change-review', flag: 'unreviewed' }` entry in `SUMMARY.gateBypasses` when such a phase settles with `code-review` or `deep-verify` missing, skipped or served by the mock. Neither blocks, and the warn entry does not cap `assurance.overall`. (Phase `371`, rec-20261203-002, #661.)
+
 ## [1.79.0] - 2026-12-11
 
 > Published to npm via the `Release` workflow (provenance), tag `v1.79.0`. Per-package bumps managed by changesets, lockstep across all six published packages. First publish of `@thomas-powers-jr/cadence-checkpoint`.

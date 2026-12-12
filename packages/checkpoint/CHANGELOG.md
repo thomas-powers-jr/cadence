@@ -1,5 +1,14 @@
 # @thomas-powers-jr/cadence-checkpoint
 
+## 1.80.0
+
+### Patch Changes
+
+- Updated dependencies [254a060]
+- Updated dependencies [49e35ce]
+  - @thomas-powers-jr/cadence-core@1.80.0
+  - @thomas-powers-jr/cadence-host-toolkit@1.80.0
+
 ## 1.79.0
 
 ### Minor Changes
