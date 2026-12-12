@@ -73,13 +73,6 @@ test covering them.
 
 ## 5 — Publish (operator-triggered, never automatic)
 
-- **First publish of a new package name** (once, for the first release that
-  includes `@thomas-powers-jr/cadence-checkpoint`, phase 369): before
-  triggering, confirm on npmjs.com that the `NPM_TOKEN` secret can create
-  new packages under `@thomas-powers-jr`. A granular token limited to the
-  existing packages publishes those and then fails on the new one, a partial
-  release; a dry run cannot show this. Delete this bullet once checkpoint is
-  on npm.
 - After the release PR merges, ask for the explicit go-ahead, then trigger
   the manual `Release` workflow
   (`gh workflow run Release` / `.github/workflows/release.yml`).
