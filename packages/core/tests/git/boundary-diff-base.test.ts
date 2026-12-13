@@ -26,12 +26,18 @@ function scriptedRunner(script: Record<string, string | string[]>): {
   return { git, calls };
 }
 
-const UPSTREAM_MB = 'merge-base origin/main HEAD';
+const UPSTREAM_MB = 'merge-base refs/remotes/origin/main HEAD';
 const UPSTREAM_REF = 'rev-parse --verify --quiet refs/remotes/origin/main';
 const SHALLOW = 'rev-parse --is-shallow-repository';
 const LOCAL_MB = 'merge-base main HEAD';
 
 describe('resolveMergeBase', () => {
+  it('373-01/AC-5: asks git for the fully named remote ref refs/remotes/origin/main', async () => {
+    const { git, calls } = scriptedRunner({ 'merge-base refs/remotes/origin/main HEAD': ['aaa\n'] });
+    expect(await resolveMergeBase('/repo', 'main', git)).toStrictEqual({ base: 'aaa', source: 'upstream' });
+    expect(calls[0]).toBe('merge-base refs/remotes/origin/main HEAD');
+  });
+
   it('351-01/AC-1 (a): the upstream merge-base answers on the first call', async () => {
     const { git, calls } = scriptedRunner({ [UPSTREAM_MB]: ['aaa\n'] });
     expect(await resolveMergeBase('/repo', 'main', git)).toStrictEqual({ base: 'aaa', source: 'upstream' });

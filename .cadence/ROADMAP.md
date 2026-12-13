@@ -5371,6 +5371,27 @@ refusal say where it stopped. Tier `complex`: the phase touches
   command prints what it printed before.
 - T5: `docs/reference/commands.md` documents the flag and the envelope.
 
+### Phase 373 — name the remote-tracking ref in full where Cadence reads `origin/<integrationRef>` (rec-20261203-006)
+
+**Objective.** Git resolves the short name `origin/main` through
+`refs/tags/` and `refs/heads/` before `refs/remotes/`, so a local branch
+literally named `origin/main` stood in for the remote. At `HEAD`, it made the
+boundary-scan merge-base `HEAD` itself, so the committed-file scan came back
+empty and the gate passed (Codex finding 351-1). Tier `complex`: the change
+moves the base of the boundary-scan gate and of the diff the review agents
+read.
+
+**As built.**
+- `resolveMergeBase` (`git/boundary-diff.ts`, the boundary-scan and
+  `build task` boundary base), `resolveMergeBaseSync` (`git/diff.ts`, the
+  review-diff base) and `gatherOccupancy` (`phases/occupancy.ts`, upstream
+  phase claims) pass `refs/remotes/origin/<integrationRef>` to git. Printed
+  text and the occupancy `location` still read `origin/<integrationRef>`; the
+  local fallbacks are unchanged.
+- Real-git tests build the trap (a local `origin/main` branch) and failed on
+  the old code. `intelligence/scan.ts`'s hardcoded `origin/main...HEAD` is
+  left for a separate fix.
+
 ### Phase 237 — Invariant promotion from recurring findings *(sketch — contingent)*
 
 **Gate to entry.** Phase 236 settled and has produced enough routed findings for

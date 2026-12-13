@@ -1503,6 +1503,10 @@ changeset (example/test-only change, no published-package surface).*
   run`, `spec approve`): one `{ command, ok, exitCode, data, refusal }`
   envelope line on stdout with human text on stderr, and every refusal
   carries a stable `at` identifier and a reason (rec-20261030-001).
+- **Phase 373** — a local branch named `origin/<integrationRef>` no longer
+  stands in for the remote-tracking ref: the boundary-scan base, the
+  review-diff base and the upstream phase-occupancy read pass
+  `refs/remotes/origin/<integrationRef>` to git (rec-20261203-006).
 
 
 

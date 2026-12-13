@@ -1912,22 +1912,6 @@ cadence explain tiers says the coherence check verifies the declared tier agains
 
 docs/agents/domain.md (lines 9, 20, 31) describes a docs/adr/ layout; this repo keeps its decisions in DESIGN.md and the .cadence decision ledger. Phase 361 fixed AGENTS.md's pointer but left this generic guide out of scope.
 
-## rec-20261203-006 — boundary-scan merge-base uses the ambiguous name origin/<ref>; a local branch of that name shadows the remote ref
-
-- status: candidate
-- ready: ready-for-cadence-spec
-- priority: medium
-- leverage: 5/10
-- risk: 5/10
-- confidence: 70%
-- decay: fresh
-- areas: boundary-scan, git
-- files: packages/core/src/git/boundary-diff.ts
-- evidence: Codex cross-model review of v1.77.0, 2026-12-03 (docs/handoffs/codex-review-1.77.0/)
-- next: cadence milestone propose
-
-Codex finding 351-1, reproduced: resolveMergeBase (packages/core/src/git/boundary-diff.ts:82) runs git merge-base origin/<integrationRef> HEAD. Git resolves refs/heads/origin/main before refs/remotes/origin/main, so with a local branch named origin/main at HEAD git warns 'refname is ambiguous', the merge-base is HEAD itself, the committed-file scan is empty and the gate passes. Codex rated it blocking; it needs a local branch literally named origin/<ref>, so medium. Fix: use refs/remotes/origin/<integrationRef>, as the function's own rev-parse --verify already does, and pin it with a test.
-
 ## rec-20261203-007 — boundary-scan reads git's quoted paths literally: non-ASCII filenames never match the DRAFT and are recorded escaped
 
 - status: candidate
