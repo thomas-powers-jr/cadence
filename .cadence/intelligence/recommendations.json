@@ -3526,37 +3526,6 @@
       "decisionIds": [],
       "createdAt": "2026-12-03T18:34:48.374Z",
       "updatedAt": "2026-12-03T18:34:48.374Z"
-    },
-    {
-      "id": "rec-20261212-001",
-      "title": "Skill-audit stamp missing after a Skill invocation inside an EnterWorktree session",
-      "summary": "Phase 372 settle refused twice at skill-audit: the first Skill(phase-build) invocation in the 372 worktree session left no stamp anywhere (no .cadence/local/skill-stamps in the worktree, none new in the primary checkout). A second invocation a few minutes later wrote a correct stamp (slice key matched) and settle passed. Cause unknown: candidates are a PostToolUse Skill hook that did not fire on that invocation, or a hook run whose cwd was not the worktree. Diagnose before the next worktree phase; settle --dry-run already surfaces the miss.",
-      "source": "manual",
-      "status": "candidate",
-      "readiness": "ready-for-cadence-spec",
-      "priority": "medium",
-      "leverageScore": 5,
-      "riskScore": 5,
-      "confidence": 0.7,
-      "decayState": "fresh",
-      "affectedAreas": [
-        "hooks",
-        "skill-audit",
-        "worktrees"
-      ],
-      "affectedFiles": [
-        "packages/core/src/hooks/handlers.ts",
-        "packages/core/src/state/skill-stamps.ts"
-      ],
-      "suggestedBackendAction": "cadence milestone propose",
-      "evidenceIds": [
-        "ev-20261212-002",
-        "ev-20261213-001"
-      ],
-      "assumptionIds": [],
-      "decisionIds": [],
-      "createdAt": "2026-12-12T20:37:51.356Z",
-      "updatedAt": "2026-12-13T00:58:10.320Z"
     }
   ],
   "archived": [
@@ -13879,6 +13848,41 @@
       "archiveReason": "shipped",
       "createdAt": "2026-09-07T22:06:50.588Z",
       "updatedAt": "2026-12-13T00:57:55.879Z"
+    },
+    {
+      "id": "rec-20261212-001",
+      "title": "Skill-audit stamp missing after a Skill invocation inside an EnterWorktree session",
+      "summary": "Phase 372 settle refused twice at skill-audit: the first Skill(phase-build) invocation in the 372 worktree session left no stamp anywhere (no .cadence/local/skill-stamps in the worktree, none new in the primary checkout). A second invocation a few minutes later wrote a correct stamp (slice key matched) and settle passed. Cause unknown: candidates are a PostToolUse Skill hook that did not fire on that invocation, or a hook run whose cwd was not the worktree. Diagnose before the next worktree phase; settle --dry-run already surfaces the miss.",
+      "source": "manual",
+      "status": "shipped",
+      "readiness": "ready-for-cadence-spec",
+      "priority": "medium",
+      "leverageScore": 5,
+      "riskScore": 5,
+      "confidence": 0.7,
+      "decayState": "fresh",
+      "affectedAreas": [
+        "hooks",
+        "skill-audit",
+        "worktrees"
+      ],
+      "affectedFiles": [
+        "packages/core/src/hooks/handlers.ts",
+        "packages/core/src/state/skill-stamps.ts"
+      ],
+      "suggestedBackendAction": "cadence milestone propose",
+      "evidenceIds": [
+        "ev-20261212-002",
+        "ev-20261213-001"
+      ],
+      "assumptionIds": [],
+      "decisionIds": [],
+      "convertedToPhaseId": "374-hooks-resolve-the-project-root-from-a-subdirectory",
+      "createdAt": "2026-12-12T20:37:51.356Z",
+      "updatedAt": "2026-12-13T04:03:12.255Z",
+      "shippedRef": "phase 374 (374-01)",
+      "archivedAt": "2026-12-13T04:03:12.255Z",
+      "archiveReason": "shipped"
     }
   ]
 }

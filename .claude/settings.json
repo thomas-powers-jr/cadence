@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node packages/host-claude-code/bin/cadence-host-claude-code.cjs hook --cadence \"node packages/core/bin/cadence.cjs\""
+            "command": "node \"$(git rev-parse --show-toplevel)/packages/host-claude-code/bin/cadence-host-claude-code.cjs\" hook --core-cli \"$(git rev-parse --show-toplevel)/packages/core/bin/cadence.cjs\""
           }
         ],
         "_managedBy": "cadence"
@@ -24,7 +24,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node packages/host-claude-code/bin/cadence-host-claude-code.cjs hook --cadence \"node packages/core/bin/cadence.cjs\""
+            "command": "node \"$(git rev-parse --show-toplevel)/packages/host-claude-code/bin/cadence-host-claude-code.cjs\" hook --core-cli \"$(git rev-parse --show-toplevel)/packages/core/bin/cadence.cjs\""
           }
         ],
         "_managedBy": "cadence"
@@ -45,7 +45,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node packages/host-claude-code/bin/cadence-host-claude-code.cjs hook --cadence \"node packages/core/bin/cadence.cjs\""
+            "command": "node \"$(git rev-parse --show-toplevel)/packages/host-claude-code/bin/cadence-host-claude-code.cjs\" hook --core-cli \"$(git rev-parse --show-toplevel)/packages/core/bin/cadence.cjs\""
           }
         ],
         "_managedBy": "cadence"
@@ -66,7 +66,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node packages/host-claude-code/bin/cadence-host-claude-code.cjs hook --cadence \"node packages/core/bin/cadence.cjs\""
+            "command": "node \"$(git rev-parse --show-toplevel)/packages/host-claude-code/bin/cadence-host-claude-code.cjs\" hook --core-cli \"$(git rev-parse --show-toplevel)/packages/core/bin/cadence.cjs\""
           }
         ],
         "_managedBy": "cadence"
@@ -76,7 +76,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node packages/host-claude-code/bin/cadence-host-claude-code.cjs hook --cadence \"node packages/core/bin/cadence.cjs\""
+            "command": "node \"$(git rev-parse --show-toplevel)/packages/host-claude-code/bin/cadence-host-claude-code.cjs\" hook --core-cli \"$(git rev-parse --show-toplevel)/packages/core/bin/cadence.cjs\""
           }
         ],
         "_managedBy": "cadence"
@@ -87,7 +87,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node packages/host-claude-code/bin/cadence-host-claude-code.cjs hook --cadence \"node packages/core/bin/cadence.cjs\""
+            "command": "node \"$(git rev-parse --show-toplevel)/packages/host-claude-code/bin/cadence-host-claude-code.cjs\" hook --core-cli \"$(git rev-parse --show-toplevel)/packages/core/bin/cadence.cjs\""
           }
         ],
         "_managedBy": "cadence"
@@ -98,7 +98,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node packages/host-claude-code/bin/cadence-host-claude-code.cjs hook --cadence \"node packages/core/bin/cadence.cjs\""
+            "command": "node \"$(git rev-parse --show-toplevel)/packages/host-claude-code/bin/cadence-host-claude-code.cjs\" hook --core-cli \"$(git rev-parse --show-toplevel)/packages/core/bin/cadence.cjs\""
           }
         ],
         "_managedBy": "cadence"
@@ -109,7 +109,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node packages/host-claude-code/bin/cadence-host-claude-code.cjs hook --cadence \"node packages/core/bin/cadence.cjs\""
+            "command": "node \"$(git rev-parse --show-toplevel)/packages/host-claude-code/bin/cadence-host-claude-code.cjs\" hook --core-cli \"$(git rev-parse --show-toplevel)/packages/core/bin/cadence.cjs\""
           }
         ],
         "_managedBy": "cadence"
@@ -120,7 +120,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node packages/host-claude-code/bin/cadence-host-claude-code.cjs hook --cadence \"node packages/core/bin/cadence.cjs\""
+            "command": "node \"$(git rev-parse --show-toplevel)/packages/host-claude-code/bin/cadence-host-claude-code.cjs\" hook --core-cli \"$(git rev-parse --show-toplevel)/packages/core/bin/cadence.cjs\""
           }
         ],
         "_managedBy": "cadence"
