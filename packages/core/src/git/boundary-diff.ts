@@ -66,7 +66,10 @@ function parsePorcelainPath(line: string): string | null {
 
 /**
  * Resolve a merge-base for the boundary scan. Asks for the merge-base of
- * `origin/<integrationRef>` and `HEAD`, retrying once on an empty answer.
+ * `refs/remotes/origin/<integrationRef>` and `HEAD`, retrying once on an
+ * empty answer. The ref is named in full because git resolves the short
+ * `origin/<integrationRef>` through `refs/tags/` and `refs/heads/` first, so
+ * a local branch named `origin/main` would stand in for the remote (phase 373).
  * If both attempts are empty, checks whether the remote-tracking ref exists:
  * when it does, the failure is reported as `upstream-failed` (with whether
  * this is a shallow clone) rather than silently diffing against a possibly
@@ -79,7 +82,7 @@ export async function resolveMergeBase(
   integrationRef: string,
   git: GitRunner = gitBestEffort,
 ): Promise<MergeBaseResolution> {
-  const upstreamArgs = ['merge-base', `origin/${integrationRef}`, 'HEAD'];
+  const upstreamArgs = ['merge-base', `refs/remotes/origin/${integrationRef}`, 'HEAD'];
   let upstream = (await git(root, upstreamArgs)).trim();
   if (!upstream) upstream = (await git(root, upstreamArgs)).trim();
   if (upstream) return { base: upstream, source: 'upstream' };

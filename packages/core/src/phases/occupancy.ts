@@ -68,11 +68,14 @@ export async function gatherOccupancy(
   // (c) upstream — already-merged phases on origin/<integrationRef>.
   try {
     const ref = `origin/${opts.integrationRef}`;
+    // Phase 373: git reads the fully named remote ref, so a local branch
+    // named `origin/<integrationRef>` cannot stand in for it; `ref` stays the
+    // short name as the occupancy's printed location.
     const tree = await gitBestEffort(repoRoot, [
       'ls-tree',
       '-d',
       '--name-only',
-      ref,
+      `refs/remotes/${ref}`,
       '--',
       '.cadence/phases/',
     ]);

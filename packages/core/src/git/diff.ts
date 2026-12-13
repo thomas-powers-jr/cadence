@@ -35,7 +35,7 @@ function gitQuery(cwd: string, args: string[]): string | null {
 }
 
 /**
- * Synchronous merge-base of `HEAD` against `origin/<integrationRef>`, falling
+ * Synchronous merge-base of `HEAD` against `refs/remotes/origin/<integrationRef>`, falling
  * back to a local `<integrationRef>` whenever the upstream merge-base is
  * empty. Kept sync because `SettleContext.diff()` is synchronous. Unlike
  * `boundary-diff.ts`'s async `resolveMergeBase`, it does not retry the
@@ -45,7 +45,9 @@ function gitQuery(cwd: string, args: string[]): string | null {
  */
 export function resolveMergeBaseSync(cwd: string, integrationRef: string): string | null {
   return (
-    gitQuery(cwd, ['merge-base', `origin/${integrationRef}`, 'HEAD']) ??
+    // Phase 373: the remote ref is named in full, so a local branch named
+    // `origin/<integrationRef>` cannot stand in for it.
+    gitQuery(cwd, ['merge-base', `refs/remotes/origin/${integrationRef}`, 'HEAD']) ??
     gitQuery(cwd, ['merge-base', integrationRef, 'HEAD'])
   );
 }

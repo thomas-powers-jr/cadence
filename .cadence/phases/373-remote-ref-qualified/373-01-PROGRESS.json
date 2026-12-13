@@ -1,0 +1,40 @@
+{
+  "draftId": "373-01",
+  "tasks": {
+    "T1": {
+      "status": "DONE",
+      "notes": "resolveMergeBase uses refs/remotes/origin/<ref>; trap tests red before, green after; review ready-to-settle",
+      "touchedFiles": [
+        "packages/core/src/git/boundary-diff.ts",
+        "packages/core/src/git/diff.ts",
+        "packages/core/src/phases/occupancy.ts",
+        "packages/core/tests/git/boundary-diff-base.test.ts",
+        "packages/core/tests/phases/occupancy.test.ts",
+        ".changeset/373-remote-ref-qualified.md",
+        "packages/core/tests/git/remote-ref-qualified.test.ts"
+      ],
+      "updatedAt": "2026-12-13T00:15:54.917Z",
+      "execution": "inline",
+      "isolation": "worktree",
+      "hooksObserved": true
+    },
+    "T2": {
+      "status": "DONE",
+      "notes": "resolveMergeBaseSync uses refs/remotes/origin/<ref>; collectPhaseDiff basis merge-base under the trap",
+      "touchedFiles": [],
+      "updatedAt": "2026-12-13T00:15:56.648Z",
+      "execution": "inline",
+      "isolation": "worktree",
+      "hooksObserved": true
+    },
+    "T3": {
+      "status": "DONE",
+      "notes": "gatherOccupancy ls-tree refs/remotes/origin/<ref>, location unchanged; changeset core patch",
+      "touchedFiles": [],
+      "updatedAt": "2026-12-13T00:15:58.412Z",
+      "execution": "inline",
+      "isolation": "worktree",
+      "hooksObserved": true
+    }
+  }
+}

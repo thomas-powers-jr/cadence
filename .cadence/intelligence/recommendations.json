@@ -3444,34 +3444,6 @@
       "updatedAt": "2026-12-01T18:15:28.787Z"
     },
     {
-      "id": "rec-20261203-006",
-      "title": "boundary-scan merge-base uses the ambiguous name origin/<ref>; a local branch of that name shadows the remote ref",
-      "summary": "Codex finding 351-1, reproduced: resolveMergeBase (packages/core/src/git/boundary-diff.ts:82) runs git merge-base origin/<integrationRef> HEAD. Git resolves refs/heads/origin/main before refs/remotes/origin/main, so with a local branch named origin/main at HEAD git warns 'refname is ambiguous', the merge-base is HEAD itself, the committed-file scan is empty and the gate passes. Codex rated it blocking; it needs a local branch literally named origin/<ref>, so medium. Fix: use refs/remotes/origin/<integrationRef>, as the function's own rev-parse --verify already does, and pin it with a test.",
-      "source": "manual",
-      "status": "candidate",
-      "readiness": "ready-for-cadence-spec",
-      "priority": "medium",
-      "leverageScore": 5,
-      "riskScore": 5,
-      "confidence": 0.7,
-      "decayState": "fresh",
-      "affectedAreas": [
-        "boundary-scan",
-        "git"
-      ],
-      "affectedFiles": [
-        "packages/core/src/git/boundary-diff.ts"
-      ],
-      "suggestedBackendAction": "cadence milestone propose",
-      "evidenceIds": [
-        "ev-20261203-006"
-      ],
-      "assumptionIds": [],
-      "decisionIds": [],
-      "createdAt": "2026-12-03T18:34:46.864Z",
-      "updatedAt": "2026-12-03T18:34:46.864Z"
-    },
-    {
       "id": "rec-20261203-007",
       "title": "boundary-scan reads git's quoted paths literally: non-ASCII filenames never match the DRAFT and are recorded escaped",
       "summary": "Codex finding 352-2, reproduced: with git's default core.quotePath, git diff --name-only prints \"caf\\303\\251.ts\" and git status --porcelain prints ?? \"na\\303\\257ve.ts\". collectUnscopedTouchedFiles (packages/core/src/git/boundary-diff.ts) treats those as literal names, so a DRAFT declaring café.ts is refused as an offender and a bypass records the escaped string in gateBypasses. Pre-dates phase 352. Fix: use -z (diff --name-only -z, status --porcelain -z) and split on NUL; also check the build-task record-time path.",
@@ -13871,6 +13843,38 @@
       "archiveReason": "shipped",
       "createdAt": "2026-10-30T19:28:23.436Z",
       "updatedAt": "2026-12-12T20:01:44.344Z"
+    },
+    {
+      "id": "rec-20261203-006",
+      "title": "boundary-scan merge-base uses the ambiguous name origin/<ref>; a local branch of that name shadows the remote ref",
+      "summary": "Codex finding 351-1, reproduced: resolveMergeBase (packages/core/src/git/boundary-diff.ts:82) runs git merge-base origin/<integrationRef> HEAD. Git resolves refs/heads/origin/main before refs/remotes/origin/main, so with a local branch named origin/main at HEAD git warns 'refname is ambiguous', the merge-base is HEAD itself, the committed-file scan is empty and the gate passes. Codex rated it blocking; it needs a local branch literally named origin/<ref>, so medium. Fix: use refs/remotes/origin/<integrationRef>, as the function's own rev-parse --verify already does, and pin it with a test.",
+      "source": "manual",
+      "status": "shipped",
+      "readiness": "ready-for-cadence-spec",
+      "priority": "medium",
+      "leverageScore": 5,
+      "riskScore": 5,
+      "confidence": 0.7,
+      "decayState": "fresh",
+      "affectedAreas": [
+        "boundary-scan",
+        "git"
+      ],
+      "affectedFiles": [
+        "packages/core/src/git/boundary-diff.ts"
+      ],
+      "suggestedBackendAction": "cadence milestone propose",
+      "evidenceIds": [
+        "ev-20261203-006"
+      ],
+      "assumptionIds": [],
+      "decisionIds": [],
+      "convertedToPhaseId": "373-remote-ref-qualified",
+      "createdAt": "2026-12-03T18:34:46.864Z",
+      "updatedAt": "2026-12-13T00:17:53.558Z",
+      "shippedRef": "phase 373 (373-01), refs/remotes/origin/<ref> at the three git call sites",
+      "archivedAt": "2026-12-13T00:17:53.558Z",
+      "archiveReason": "shipped"
     }
   ]
 }

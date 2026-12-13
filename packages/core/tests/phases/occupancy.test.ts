@@ -95,6 +95,28 @@ describe('gatherOccupancy (AC-2, AC-3)', () => {
     expect(up!.location).toBe('origin/main');
   });
 
+  it('373-01/AC-4: a local branch named origin/main does not hide the upstream phase dir', async () => {
+    const bare = await realpath(await mkdtemp(join(parent, 'bare373-')));
+    git(bare, ['init', '--bare', '-b', 'main']);
+
+    const work = await realpath(await mkdtemp(join(parent, 'work373-')));
+    await initRepo(work);
+    const first = git(work, ['rev-parse', 'HEAD']).trim();
+    await phaseDir(work, '42-upstream');
+    git(work, ['add', '.']);
+    git(work, ['commit', '-m', 'add phase 42']);
+    git(work, ['remote', 'add', 'origin', bare]);
+    git(work, ['push', '-u', 'origin', 'main']);
+    // The trap: a local branch at the first commit whose name shadows the
+    // remote-tracking ref.
+    git(work, ['branch', 'origin/main', first]);
+
+    const occ = await gatherOccupancy(work, { integrationRef: 'main' });
+    const up = occ.find((o) => o.source === 'upstream' && o.number === 42);
+    expect(up).toBeDefined();
+    expect(up!.location).toBe('origin/main');
+  });
+
   it('AC-3: a non-git directory yields local-only and never throws', async () => {
     const plain = await realpath(await mkdtemp(join(parent, 'plain-')));
     await phaseDir(plain, '12-local');
