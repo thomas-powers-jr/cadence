@@ -1712,35 +1712,6 @@
       "updatedAt": "2026-08-23T15:01:45.883Z"
     },
     {
-      "id": "rec-20260907-002",
-      "title": "packages/core/tsconfig.json includes only src/**/*, so no repo command ever typechecks tests/",
-      "summary": "pnpm typecheck runs tsc -p packages/core/tsconfig.json, whose include is [\"src/**/*\"]. The tests/ tree is never typechecked by any turbo task, and no eslint config supplies a type-aware project either. Test-only type regressions therefore land silently. Found while verifying phase 296: the SpawnedProcessLike comment justifies making kill optional because requiring it 'would break those files typecheck', but making a member required does not fail pnpm typecheck at all. Running tsc --noEmit directly over packages/core/tests/verify/per-task.test.ts and json-repair.test.ts does show TS2741, so the concern is real -- it is just unenforced.",
-      "source": "manual",
-      "status": "candidate",
-      "readiness": "ready-for-cadence-spec",
-      "priority": "medium",
-      "leverageScore": 5,
-      "riskScore": 5,
-      "confidence": 0.7,
-      "decayState": "fresh",
-      "affectedAreas": [
-        "build",
-        "types"
-      ],
-      "affectedFiles": [
-        "packages/core/tsconfig.json"
-      ],
-      "suggestedBackendAction": "cadence milestone propose",
-      "evidenceIds": [
-        "ev-20260907-002",
-        "ev-20261030-012"
-      ],
-      "assumptionIds": [],
-      "decisionIds": [],
-      "createdAt": "2026-09-07T22:06:50.588Z",
-      "updatedAt": "2026-10-30T19:47:58.686Z"
-    },
-    {
       "id": "rec-20260907-006",
       "title": "deep-verify cannot accept command output as evidence, so dependency, security and config phases settle almost entirely on evidence-floor bypasses",
       "summary": "The deep-verify gate judges an AC only from the diff plus linked tests. That works for a code phase, where the claim and the evidence are both in the diff. It structurally cannot work for a phase whose acceptance criteria are about runtime state -- a lockfile resolution, an audit exit code, a gate script's output, a whole-suite sweep. Phase 297 refused 5 of 6 ACs for exactly this reason, each refusal individually correct: 'No referenced test or execution proves scripts/check-lockfile-overrides.mjs exits zero', 'No build, typecheck, lint, or full-test results are supplied'. Phase 296 hit the same wall on its AC-6. The operator's only recourse is --evidence-floor-bypass, which means the highest-integrity gate in the tool is routinely bypassed on precisely the phases where a mistake is most costly. Worth considering: a way for a task to attach captured command output (stdout, stderr, exit code) as first-class evidence the verifier reads alongside the diff, so 'I ran this and it exited zero' becomes checkable rather than bypassable.",
@@ -3562,7 +3533,7 @@
       "summary": "Phase 372 settle refused twice at skill-audit: the first Skill(phase-build) invocation in the 372 worktree session left no stamp anywhere (no .cadence/local/skill-stamps in the worktree, none new in the primary checkout). A second invocation a few minutes later wrote a correct stamp (slice key matched) and settle passed. Cause unknown: candidates are a PostToolUse Skill hook that did not fire on that invocation, or a hook run whose cwd was not the worktree. Diagnose before the next worktree phase; settle --dry-run already surfaces the miss.",
       "source": "manual",
       "status": "candidate",
-      "readiness": "needs-evidence",
+      "readiness": "ready-for-cadence-spec",
       "priority": "medium",
       "leverageScore": 5,
       "riskScore": 5,
@@ -3579,12 +3550,13 @@
       ],
       "suggestedBackendAction": "cadence milestone propose",
       "evidenceIds": [
-        "ev-20261212-002"
+        "ev-20261212-002",
+        "ev-20261213-001"
       ],
       "assumptionIds": [],
       "decisionIds": [],
       "createdAt": "2026-12-12T20:37:51.356Z",
-      "updatedAt": "2026-12-12T20:37:51.356Z"
+      "updatedAt": "2026-12-13T00:58:10.320Z"
     }
   ],
   "archived": [
@@ -13870,11 +13842,43 @@
       "assumptionIds": [],
       "decisionIds": [],
       "convertedToPhaseId": "373-remote-ref-qualified",
-      "createdAt": "2026-12-03T18:34:46.864Z",
-      "updatedAt": "2026-12-13T00:17:53.558Z",
       "shippedRef": "phase 373 (373-01), refs/remotes/origin/<ref> at the three git call sites",
       "archivedAt": "2026-12-13T00:17:53.558Z",
-      "archiveReason": "shipped"
+      "archiveReason": "shipped",
+      "createdAt": "2026-12-03T18:34:46.864Z",
+      "updatedAt": "2026-12-13T00:17:53.558Z"
+    },
+    {
+      "id": "rec-20260907-002",
+      "title": "packages/core/tsconfig.json includes only src/**/*, so no repo command ever typechecks tests/",
+      "summary": "pnpm typecheck runs tsc -p packages/core/tsconfig.json, whose include is [\"src/**/*\"]. The tests/ tree is never typechecked by any turbo task, and no eslint config supplies a type-aware project either. Test-only type regressions therefore land silently. Found while verifying phase 296: the SpawnedProcessLike comment justifies making kill optional because requiring it 'would break those files typecheck', but making a member required does not fail pnpm typecheck at all. Running tsc --noEmit directly over packages/core/tests/verify/per-task.test.ts and json-repair.test.ts does show TS2741, so the concern is real -- it is just unenforced.",
+      "source": "manual",
+      "status": "shipped",
+      "readiness": "ready-for-cadence-spec",
+      "priority": "medium",
+      "leverageScore": 5,
+      "riskScore": 5,
+      "confidence": 0.7,
+      "decayState": "fresh",
+      "affectedAreas": [
+        "build",
+        "types"
+      ],
+      "affectedFiles": [
+        "packages/core/tsconfig.json"
+      ],
+      "suggestedBackendAction": "cadence milestone propose",
+      "evidenceIds": [
+        "ev-20260907-002",
+        "ev-20261030-012"
+      ],
+      "assumptionIds": [],
+      "decisionIds": [],
+      "shippedRef": "phase 353 (#621): core typecheck also runs tsconfig.test.json over tests/",
+      "archivedAt": "2026-12-13T00:57:55.879Z",
+      "archiveReason": "shipped",
+      "createdAt": "2026-09-07T22:06:50.588Z",
+      "updatedAt": "2026-12-13T00:57:55.879Z"
     }
   ]
 }

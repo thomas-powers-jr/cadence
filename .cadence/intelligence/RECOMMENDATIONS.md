@@ -958,23 +958,6 @@ Phase 292's wave-1 dispatch ran 4 mutating subagents (T1/T3/T4/T5) concurrently 
 
 docs/packs-design.md §7 Slice 4 (marked 'stretch -- may land after this arc closes'; Slices 1-3, the arc's committed scope, are now all shipped as of phase 292). A pack manifest's commands[] field (already parsed by PackManifestZ since Slice 1, currently unconsumed by any check) should be verified by cadence doctor -- confirming each declared command actually exists/registers in the CLI -- matching D-AP's explicit exclusion of commands from anything gate-shaped (doctor-checked only, never enforced, no refusal path). Acceptance per the design doc: a pack declaring a command that doesn't exist in the CLI's registered command set is flagged by doctor; a pack declaring a real command is a clean pass. Scope is intentionally narrow -- this is an observability check, not a new enforcement surface, consistent with commands never appearing in the Gate enum or DELTAS matrix.
 
-## rec-20260907-002 — packages/core/tsconfig.json includes only src/**/*, so no repo command ever typechecks tests/
-
-- status: candidate
-- ready: ready-for-cadence-spec
-- priority: medium
-- leverage: 5/10
-- risk: 5/10
-- confidence: 70%
-- decay: fresh
-- areas: build, types
-- files: packages/core/tsconfig.json
-- evidence: Phase 296: stdin made required -> pnpm typecheck passed; direct tsc over the two test files reported TS2741 Property 'stdin' is missing in both.
-- evidence: Carried from rec-20260728-002, rejected as a duplicate by dec-20261030-008 (phase 342): that rec also covered LINT. Every package's lint script is 'eslint src', so test files are neither typechecked nor linted. The phase that builds this rec should decide whether lint widens to tests in the same change. Scope figure from 342's research: tsc --noEmit over core src+tests reported about 288 errors across 61 test files (one subagent measurement, not re-run).
-- next: cadence milestone propose
-
-pnpm typecheck runs tsc -p packages/core/tsconfig.json, whose include is ["src/**/*"]. The tests/ tree is never typechecked by any turbo task, and no eslint config supplies a type-aware project either. Test-only type regressions therefore land silently. Found while verifying phase 296: the SpawnedProcessLike comment justifies making kill optional because requiring it 'would break those files typecheck', but making a member required does not fail pnpm typecheck at all. Running tsc --noEmit directly over packages/core/tests/verify/per-task.test.ts and json-repair.test.ts does show TS2741, so the concern is real -- it is just unenforced.
-
 ## rec-20260907-006 — deep-verify cannot accept command output as evidence, so dependency, security and config phases settle almost entirely on evidence-floor bypasses
 
 - status: deferred
@@ -1979,7 +1962,7 @@ Codex findings 350-1, 350-3 and 350-4, confirmed. (1) draft-check.ts loads confi
 ## rec-20261212-001 — Skill-audit stamp missing after a Skill invocation inside an EnterWorktree session
 
 - status: candidate
-- ready: needs-evidence
+- ready: ready-for-cadence-spec
 - priority: medium
 - leverage: 5/10
 - risk: 5/10
@@ -1988,6 +1971,7 @@ Codex findings 350-1, 350-3 and 350-4, confirmed. (1) draft-check.ts loads confi
 - areas: hooks, skill-audit, worktrees
 - files: packages/core/src/hooks/handlers.ts, packages/core/src/state/skill-stamps.ts
 - evidence: phase 372 session 2026-12-12: two refused settles at skill-audit; stamp appeared only on the third Skill invocation
+- evidence: Phase 373 session 2026-12-13: cause reproduced. The managed hook commands are repo-relative (node packages/host-claude-code/bin/cadence-host-claude-code.cjs hook --cadence "node packages/core/bin/cadence.cjs") and the hook runs in the session's current directory. Two Skill(phase-build) invocations with the shell in packages/core left no stamp in the worktree or the primary checkout; a third from the worktree root wrote a correct stamp (slice key matched openDrafts[].key). Phase 372's miss matches: the failed invocation ran from packages/core/tests, the working one from the root. Every Cadence hook likely fails silently from a subdirectory, not only skill-invoke.
 - next: cadence milestone propose
 
 Phase 372 settle refused twice at skill-audit: the first Skill(phase-build) invocation in the 372 worktree session left no stamp anywhere (no .cadence/local/skill-stamps in the worktree, none new in the primary checkout). A second invocation a few minutes later wrote a correct stamp (slice key matched) and settle passed. Cause unknown: candidates are a PostToolUse Skill hook that did not fire on that invocation, or a hook run whose cwd was not the worktree. Diagnose before the next worktree phase; settle --dry-run already surfaces the miss.
