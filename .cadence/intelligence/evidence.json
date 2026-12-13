@@ -3635,6 +3635,13 @@
       "kind": "note",
       "summary": "phase 372 session 2026-12-12: two refused settles at skill-audit; stamp appeared only on the third Skill invocation",
       "createdAt": "2026-12-12T20:37:51.356Z"
+    },
+    {
+      "id": "ev-20261213-001",
+      "recommendationId": "rec-20261212-001",
+      "kind": "note",
+      "summary": "Phase 373 session 2026-12-13: cause reproduced. The managed hook commands are repo-relative (node packages/host-claude-code/bin/cadence-host-claude-code.cjs hook --cadence \"node packages/core/bin/cadence.cjs\") and the hook runs in the session's current directory. Two Skill(phase-build) invocations with the shell in packages/core left no stamp in the worktree or the primary checkout; a third from the worktree root wrote a correct stamp (slice key matched openDrafts[].key). Phase 372's miss matches: the failed invocation ran from packages/core/tests, the working one from the root. Every Cadence hook likely fails silently from a subdirectory, not only skill-invoke.",
+      "createdAt": "2026-12-13T00:58:09.412Z"
     }
   ]
 }
