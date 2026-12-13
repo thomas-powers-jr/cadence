@@ -89,6 +89,27 @@ single quotes, so it runs under both Git Bash and PowerShell, which Claude
 Code uses for hooks on Windows. A path containing a quote or newline is
 refused.
 
+**Hooks from a subdirectory** (phase 374). Hooks work when the session's
+current directory is a subdirectory of the project: `cadence hook` walks up
+from there to the nearest directory that holds `.cadence/config.json` or
+`.cadence/state.json` (see [`cadence hook`](reference/commands.md#hook)). A
+hook command must still find its scripts from that subdirectory, so a path
+relative to the current directory breaks. This repository's own managed hooks
+use this form, which works from any subdirectory:
+
+```sh
+node "$(git rev-parse --show-toplevel)/packages/host-claude-code/bin/cadence-host-claude-code.cjs" hook --core-cli "$(git rev-parse --show-toplevel)/packages/core/bin/cadence.cjs"
+```
+
+Git Bash and PowerShell both expand `$(…)` inside double quotes. In a
+worktree session, `git rev-parse --show-toplevel` names the worktree, so the
+worktree's own builds run. Write it from Git Bash, not PowerShell, which
+strips the embedded double quotes from a native program's arguments:
+
+```sh
+node packages/host-claude-code/bin/cadence-host-claude-code.cjs install --no-commands --command '<that command>'
+```
+
 **Skip hooks only** (keep existing slash commands):
 
 ```sh

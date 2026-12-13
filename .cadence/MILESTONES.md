@@ -1507,6 +1507,10 @@ changeset (example/test-only change, no published-package surface).*
   stands in for the remote-tracking ref: the boundary-scan base, the
   review-diff base and the upstream phase-occupancy read pass
   `refs/remotes/origin/<integrationRef>` to git (rec-20261203-006).
+- **Phase 374** — Cadence's hooks work from a project subdirectory: `cadence
+  hook` walks up to the nearest `.cadence/config.json` or `.cadence/state.json`,
+  stopping at the git top level, and this repository's own hook commands find
+  their scripts through `git rev-parse --show-toplevel` (rec-20261212-001).
 
 
 

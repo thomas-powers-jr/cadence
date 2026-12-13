@@ -5392,6 +5392,31 @@ read.
   the old code. `intelligence/scan.ts`'s hardcoded `origin/main...HEAD` is
   left for a separate fix.
 
+### Phase 374 — hooks resolve the project root from a subdirectory (rec-20261212-001)
+
+**Objective.** With the session's current directory in a project
+subdirectory (`packages/core`), every Cadence hook failed with no visible
+message. `cadence hook` took the hook payload's `cwd` as the project, found no
+`.cadence/` there and stopped at `CADENCE not initialized here`; this
+repository's own hook commands were also relative paths, so node could not
+even find the shim. Phases 372 and 373 lost skill-audit stamps this way.
+
+**As built.**
+- `cadence hook` walks up from its working directory to the nearest directory
+  holding `.cadence/config.json` or `.cadence/state.json`
+  (`hooks/project-root.ts`), stopping at the first `.git` entry, and uses it
+  for the dispatcher and the handler context. The marker is a file, so
+  `~/.cadence/` (onboarding state only) is never a project, and a worktree
+  stops at its own root. With no root it keeps the working directory.
+- From a subdirectory, relative entries in the payload's `files` list are made
+  absolute against the working directory first, since the boundary checks
+  rebase only absolute paths: Codex names edited files relative to the
+  session's directory (whole-branch review finding I-1).
+- This repository's managed hooks now find the shim and core through
+  `"$(git rev-parse --show-toplevel)/…"`, which Git Bash and PowerShell both
+  expand. Real-CLI tests run `session-start`, `skill-invoke` and
+  `pre-tool-edit` from a subdirectory. Checkpoint's own walker is unchanged.
+
 ### Phase 237 — Invariant promotion from recurring findings *(sketch — contingent)*
 
 **Gate to entry.** Phase 236 settled and has produced enough routed findings for

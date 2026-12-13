@@ -689,6 +689,18 @@ The host adapter translates tool-specific hook payloads into an abstract event
 and invokes `cadence hook <event>`. CADENCE then runs the configured hook
 handlers from `config.json → hooks`.
 
+**Project root** (phase 374) — `cadence hook` uses as the project root the
+nearest directory at or above its working directory that holds
+`.cadence/config.json` or `.cadence/state.json`, for the dispatcher and the
+handlers alike. The walk stops at the first directory holding a `.git` entry
+(a directory, or a file in a worktree), so a nested repo or worktree never
+inherits the project above it. With no root found it uses the working
+directory, as before. A session whose current directory is a subdirectory of
+the project therefore still reaches the project's state and active DRAFT.
+From a subdirectory, relative paths in the payload's `files` list (Codex names
+edited files relative to the session's directory) are resolved against the
+working directory before the edit checks compare them with the DRAFT.
+
 **Hook events** — `<event>` is one of these abstract events (`AbstractEventZ`
 in `@thomas-powers-jr/cadence-types`; a doc-content test keeps this list equal
 to it). Any other name exits 2 with `Unknown hook event: <name>`.
