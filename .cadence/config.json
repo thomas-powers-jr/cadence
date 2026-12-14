@@ -76,7 +76,10 @@
       "packages/core/src/checks/**",
       "packages/core/src/verify/**",
       "packages/core/src/services/settle*.ts",
-      "packages/checkpoint/src/**"
+      "packages/checkpoint/src/**",
+      "packages/core/src/cli/commands/hook.ts",
+      "packages/core/src/hooks/**",
+      "packages/core/src/git/**"
     ]
   },
   "verifier": {

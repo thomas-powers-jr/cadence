@@ -442,7 +442,10 @@ the rule that prevents it — with the enforcement layer where one exists.
   (all of v1.77.0) settled in cloud sessions with no recorded review, four
   of them gate changes (dec-20261203-001). *(Warned, not blocked:
   `verification.gateChangingPaths`, set in this repo's config to these
-  paths plus `packages/checkpoint/src/`, makes `cadence draft check` warn
+  paths plus `packages/checkpoint/src/`, the hook dispatch
+  (`packages/core/src/cli/commands/hook.ts`, `packages/core/src/hooks/`) and
+  `packages/core/src/git/` (which computes the boundary-scan and review-diff
+  bases), makes `cadence draft check` warn
   `GATE_CHANGE_TIER` below `tier: complex` and makes settle record a
   `gate-change-review` warn bypass when `code-review` or `deep-verify` was
   missing, skipped or mock; the full rule is in `docs/concepts.md`. Both
