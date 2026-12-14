@@ -1,5 +1,11 @@
 # @thomas-powers-jr/cadence-host-toolkit
 
+## 1.80.1
+
+### Patch Changes
+
+- @thomas-powers-jr/cadence-types@1.80.1
+
 ## 1.80.0
 
 ### Patch Changes
