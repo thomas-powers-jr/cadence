@@ -4,6 +4,15 @@ All notable changes to this project are documented in this file. Format follows 
 
 ## [Unreleased]
 
+## [1.80.1] - 2026-12-13
+
+> Published to npm via the `Release` workflow (provenance), tag `v1.80.1`. Per-package bumps managed by changesets, lockstep across all six published packages.
+
+### Fixed
+
+- **Hooks work when the session's current directory is a subdirectory of the project.** `cadence hook` took the hook payload's `cwd` as the project and failed with `CADENCE not initialized here`, so skill-audit stamps went missing and edit-time boundary checks never ran. It now walks up to the nearest directory holding `.cadence/config.json` or `.cadence/state.json`, stopping at the first directory that holds a `.git` entry. Relative paths in an edit payload's `files` list are resolved against the working directory first. Sessions in a subdirectory can now see boundary denials and session-stop blocks that did not fire there before. (Phase `374`, rec-20261212-001, #669.)
+- **A local branch named `origin/<integrationRef>` no longer stands in for the remote-tracking ref.** With a local branch literally named `origin/main` at `HEAD`, the boundary-scan base was `HEAD` itself, its committed-file scan was empty and the gate passed. The boundary base, the review-diff base and the upstream phase-occupancy read now pass `refs/remotes/origin/<integrationRef>` to git. (Phase `373`, rec-20261203-006, #667.)
+
 ## [1.80.0] - 2026-12-12
 
 > Published to npm via the `Release` workflow (provenance), tag `v1.80.0`. Per-package bumps managed by changesets, lockstep across all six published packages.

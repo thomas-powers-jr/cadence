@@ -1,5 +1,13 @@
 # @thomas-powers-jr/cadence-core
 
+## 1.80.1
+
+### Patch Changes
+
+- 812a4f3: A local branch literally named `origin/<integrationRef>` (for example `origin/main`) no longer stands in for the remote-tracking ref (phase 373, rec-20261203-006). Git resolves the short name through `refs/heads/` before `refs/remotes/`, so with such a branch at `HEAD` the boundary-scan merge-base was `HEAD` itself, its committed-file scan came back empty and the gate passed. The boundary-scan and `build task` boundary base (`resolveMergeBase`), the review-diff base (`resolveMergeBaseSync`) and the upstream phase-occupancy read (`gatherOccupancy`) now pass `refs/remotes/origin/<integrationRef>` to git. Printed text still names `origin/<integrationRef>`.
+- 6810c7a: Cadence's hooks now work when the session's current directory is a subdirectory of the project (phase 374, rec-20261212-001). `cadence hook` used the hook payload's `cwd` as the project, found no `.cadence/` there and failed with `CADENCE not initialized here`, so skill-audit stamps went missing and the edit-time boundary checks never saw the active DRAFT. It now walks up to the nearest directory holding `.cadence/config.json` or `.cadence/state.json`, stops at the first directory holding a `.git` entry, and uses that root for the dispatcher and the handlers; with no root found it keeps the working directory. From a subdirectory, relative paths in the edit payload's `files` list (Codex names files relative to the session's directory) are resolved against the working directory before the boundary checks see them. The user-level `~/.cadence/` store is never taken for a project, and a git worktree resolves to its own root.
+- @thomas-powers-jr/cadence-types@1.80.1
+
 ## 1.80.0
 
 ### Minor Changes
