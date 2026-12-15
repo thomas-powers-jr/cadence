@@ -237,9 +237,11 @@ const pexecFile = promisify(execFile);
 
 /**
  * Git facts for the record: `readGitFacts` (never fetches) plus two local
- * reads it does not do: the full branch name (`readGitFacts` cuts a name at
- * its first `.`) and whether the branch has an upstream (without one,
- * ahead/behind are not known and the record says so). Never throws.
+ * reads it does not do: the branch name from `rev-parse --abbrev-ref HEAD`
+ * (added in phase 345, when `readGitFacts` still cut a name at its first `.`;
+ * phase 376 fixed that, so its value is now only a fallback) and whether the
+ * branch has an upstream (without one, ahead/behind are not known and the
+ * record says so). Never throws.
  */
 async function defaultReadGit(root: string): Promise<PrecompactGitFacts | null> {
   const facts = await readGitFacts(root);

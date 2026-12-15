@@ -1515,6 +1515,9 @@ changeset (example/test-only change, no published-package surface).*
   treats `(none …)`, `n/a` and a dash as "no files", and `draft check` warns
   `FILES_NOT_PARSED` on other text it cannot read as a path; an empty
   `files:` line no longer captures the next line (rec-20261214-001).
+- **Phase 376** — `cadence handoff` keeps a dotted branch name whole
+  (`release/v1.69.1`, not `release/v1`) in a SESSION doc's `git_branch:` and
+  State block (rec-20261009-001).
 
 
 
