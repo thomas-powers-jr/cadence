@@ -1,0 +1,44 @@
+{
+  "draftId": "375-01",
+  "tasks": {
+    "T1": {
+      "status": "DONE",
+      "notes": "",
+      "touchedFiles": [
+        "docs/reference/commands.md",
+        "packages/core/src/coherence/check.ts",
+        "packages/core/src/parse/draft-parser.ts",
+        "packages/types/src/plan.ts",
+        ".changeset/375-draft-bare-files.md",
+        "packages/core/tests/coherence/check-files-not-parsed.test.ts",
+        "packages/core/tests/docs/files-not-parsed-docs.test.ts",
+        "packages/core/tests/parse/draft-files-line-corpus.test.ts",
+        "packages/core/tests/parse/draft-parser-files-line.test.ts",
+        "packages/core/tests/services/draft-check-files-not-parsed.test.ts"
+      ],
+      "updatedAt": "2026-12-15T02:22:19.991Z",
+      "hooksObserved": true
+    },
+    "T2": {
+      "status": "DONE",
+      "notes": "",
+      "touchedFiles": [],
+      "updatedAt": "2026-12-15T02:22:21.341Z",
+      "hooksObserved": true
+    },
+    "T3": {
+      "status": "DONE",
+      "notes": "",
+      "touchedFiles": [],
+      "updatedAt": "2026-12-15T02:22:22.725Z",
+      "hooksObserved": true
+    },
+    "T4": {
+      "status": "DONE",
+      "notes": "",
+      "touchedFiles": [],
+      "updatedAt": "2026-12-15T02:22:24.087Z",
+      "hooksObserved": true
+    }
+  }
+}

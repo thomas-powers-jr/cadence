@@ -3649,6 +3649,13 @@
       "kind": "note",
       "summary": "2026-12-14: parseDraftMd on 374-01-DRAFT.md gives tasks[].files [[],[],[]]; a copy with the paths backticked gives the real paths and draft check then warns GATE_CHANGE_TIER for hook.ts and hooks/project-root.ts.",
       "createdAt": "2026-12-14T23:59:14.715Z"
+    },
+    {
+      "id": "ev-20261215-001",
+      "recommendationId": "rec-20261215-001",
+      "kind": "note",
+      "summary": "Phase 375 whole-branch review, minor findings 1-3 (2026-12-15)",
+      "createdAt": "2026-12-15T02:28:50.452Z"
     }
   ]
 }

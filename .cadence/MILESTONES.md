@@ -1511,6 +1511,10 @@ changeset (example/test-only change, no published-package surface).*
   hook` walks up to the nearest `.cadence/config.json` or `.cadence/state.json`,
   stopping at the git top level, and this repository's own hook commands find
   their scripts through `git rev-parse --show-toplevel` (rec-20261212-001).
+- **Phase 375** — the DRAFT parser reads bare comma-separated `files:` paths,
+  treats `(none …)`, `n/a` and a dash as "no files", and `draft check` warns
+  `FILES_NOT_PARSED` on other text it cannot read as a path; an empty
+  `files:` line no longer captures the next line (rec-20261214-001).
 
 
 
