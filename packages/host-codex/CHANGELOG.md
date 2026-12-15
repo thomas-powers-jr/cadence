@@ -1,5 +1,14 @@
 # @thomas-powers-jr/cadence-host-codex
 
+## 1.81.0
+
+### Patch Changes
+
+- Updated dependencies [9e49b8a]
+  - @thomas-powers-jr/cadence-core@1.81.0
+  - @thomas-powers-jr/cadence-types@1.81.0
+  - @thomas-powers-jr/cadence-host-toolkit@1.81.0
+
 ## 1.80.1
 
 ### Patch Changes
