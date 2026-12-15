@@ -5438,6 +5438,22 @@ nothing. Phase 374's DRAFT settled this way.
   with `filesDropped`. Across the committed DRAFTs, only phase 374's three
   tasks change: they now declare their files.
 
+### Phase 376 — `cadence handoff` keeps a dotted branch name whole (rec-20261009-001)
+
+**Objective.** `readGitFacts` read the branch from the `git status --short
+--branch` header with `/^## (?:No commits yet on )?([^.\s]+)/`, which stopped
+at the first `.` to drop the `...origin/<branch>` suffix, so a SESSION doc on
+`docs/session-handoff-v1.81.0` recorded `docs/session-handoff-v1`.
+
+**As built.**
+- `parseStatusBranch` (`handoff/git-facts.ts`, pure, exported) strips `## `
+  and `No commits yet on `, cuts at the first `...` and the first whitespace,
+  and falls back to `HEAD` for a detached, empty or non-`## ` header.
+  `readGitFacts` uses it, so `cadence handoff` gets the whole name. The
+  PreCompact record already read the name from `rev-parse --abbrev-ref HEAD`
+  (phase 345); only its fallback changes. Committed SESSION docs with a cut
+  name are left as written.
+
 ### Phase 237 — Invariant promotion from recurring findings *(sketch — contingent)*
 
 **Gate to entry.** Phase 236 settled and has produced enough routed findings for

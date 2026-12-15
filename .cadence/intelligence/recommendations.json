@@ -2182,33 +2182,6 @@
       "updatedAt": "2026-10-08T23:20:39.618Z"
     },
     {
-      "id": "rec-20261009-001",
-      "title": "cadence handoff truncates a branch name at its first '.' (release/v1.69.1 -> release/v1), so the SESSION doc's git_branch and State block name the wrong branch",
-      "summary": "packages/core/src/handoff/git-facts.ts:41 parses the branch from 'git status --short --branch' with /^## (?:No commits yet on )?([^.\\s]+)/, which stops at the first '.' to drop the '...origin/x' upstream suffix. Any branch containing a dot is truncated: chore/session-handoff-2026-10-08-v1.69.1 rendered as chore/session-handoff-2026-10-08-v1, and every release/vX.Y.Z branch would too. Fix: split on the literal '...' (or use rev-parse --abbrev-ref HEAD, as candidates.ts and remote-freshness.ts already do), with a test for a dotted branch name with and without an upstream.",
-      "source": "manual",
-      "status": "candidate",
-      "readiness": "ready-for-cadence-spec",
-      "priority": "low",
-      "leverageScore": 5,
-      "riskScore": 5,
-      "confidence": 0.7,
-      "decayState": "fresh",
-      "affectedAreas": [
-        "handoff"
-      ],
-      "affectedFiles": [
-        "packages/core/src/handoff/git-facts.ts"
-      ],
-      "suggestedBackendAction": "cadence milestone propose",
-      "evidenceIds": [
-        "ev-20261009-001"
-      ],
-      "assumptionIds": [],
-      "decisionIds": [],
-      "createdAt": "2026-10-09T00:54:38.083Z",
-      "updatedAt": "2026-10-09T00:54:38.083Z"
-    },
-    {
       "id": "rec-20261009-002",
       "title": "docs/security/audit-exceptions.md still says 'Once both checks are actually registered as required' although security-success and codeql-success were registered on 2026-08-07",
       "summary": "Found by phase 326's independent docs review. audit-exceptions.md (the 'What blocks a merge' section, ~line 51) keeps a future-tense sentence: 'Once both checks are actually registered as required, a PR will still be able to merge with codeql-success green while CodeQL has open findings.' Both checks have been required since rec-20260807-002 (2026-08-07), which the same section states a few lines above. Phase 326 fixed the identical sentence in codeql.yml but its DRAFT Boundaries kept audit-exceptions.md untouched, because required-checks.test.ts parses the required-check list from it. Reword to present tense ('Even though codeql-success is required, a PR can still merge with codeql-success green while CodeQL has open findings') and keep the contexts line byte-stable so the 326 parse still matches exactly once.",
@@ -13941,10 +13914,41 @@
       "assumptionIds": [],
       "decisionIds": [],
       "convertedToPhaseId": "375-draft-bare-files",
-      "createdAt": "2026-12-14T23:59:14.715Z",
-      "updatedAt": "2026-12-15T02:50:10.900Z",
       "shippedRef": "phase 375 (375-01): bare files: paths parsed; FILES_NOT_PARSED warning",
       "archivedAt": "2026-12-15T02:50:10.900Z",
+      "archiveReason": "shipped",
+      "createdAt": "2026-12-14T23:59:14.715Z",
+      "updatedAt": "2026-12-15T02:50:10.900Z"
+    },
+    {
+      "id": "rec-20261009-001",
+      "title": "cadence handoff truncates a branch name at its first '.' (release/v1.69.1 -> release/v1), so the SESSION doc's git_branch and State block name the wrong branch",
+      "summary": "packages/core/src/handoff/git-facts.ts:41 parses the branch from 'git status --short --branch' with /^## (?:No commits yet on )?([^.\\s]+)/, which stops at the first '.' to drop the '...origin/x' upstream suffix. Any branch containing a dot is truncated: chore/session-handoff-2026-10-08-v1.69.1 rendered as chore/session-handoff-2026-10-08-v1, and every release/vX.Y.Z branch would too. Fix: split on the literal '...' (or use rev-parse --abbrev-ref HEAD, as candidates.ts and remote-freshness.ts already do), with a test for a dotted branch name with and without an upstream.",
+      "source": "manual",
+      "status": "shipped",
+      "readiness": "ready-for-cadence-spec",
+      "priority": "low",
+      "leverageScore": 5,
+      "riskScore": 5,
+      "confidence": 0.7,
+      "decayState": "fresh",
+      "affectedAreas": [
+        "handoff"
+      ],
+      "affectedFiles": [
+        "packages/core/src/handoff/git-facts.ts"
+      ],
+      "suggestedBackendAction": "cadence milestone propose",
+      "evidenceIds": [
+        "ev-20261009-001"
+      ],
+      "assumptionIds": [],
+      "decisionIds": [],
+      "convertedToPhaseId": "376-handoff-dotted-branch",
+      "createdAt": "2026-10-09T00:54:38.083Z",
+      "updatedAt": "2026-12-15T05:02:33.308Z",
+      "shippedRef": "phase 376 (376-01): parseStatusBranch keeps a dotted branch name whole",
+      "archivedAt": "2026-12-15T05:02:33.308Z",
       "archiveReason": "shipped"
     }
   ]
