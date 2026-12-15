@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file. Format follows 
 
 ## [Unreleased]
 
+## [1.81.1] - 2026-12-14
+
+> Published to npm via the `Release` workflow (provenance), tag `v1.81.1`. Per-package bumps managed by changesets, lockstep across all six published packages.
+
+### Fixed
+
+- **`cadence handoff` keeps a dotted branch name whole.** The branch was read from `git status --short --branch` with a pattern that stopped at the first `.`, so a SESSION doc on `release/v1.69.1` recorded `release/v1` in its `git_branch:` line and State block. The new `parseStatusBranch` cuts only at the `...` that starts the upstream suffix and falls back to `HEAD` for a detached, empty or non-`## ` header. The PreCompact handoff record already read the full name from `git rev-parse`; only its fallback changes. (Phase `376`, rec-20261009-001, #680.)
+
 ## [1.81.0] - 2026-12-14
 
 > Published to npm via the `Release` workflow (provenance), tag `v1.81.0`. Per-package bumps managed by changesets, lockstep across all six published packages.

@@ -1,5 +1,14 @@
 # @thomas-powers-jr/cadence-host-claude-code
 
+## 1.81.1
+
+### Patch Changes
+
+- Updated dependencies [db09a26]
+  - @thomas-powers-jr/cadence-core@1.81.1
+  - @thomas-powers-jr/cadence-host-toolkit@1.81.1
+  - @thomas-powers-jr/cadence-types@1.81.1
+
 ## 1.81.0
 
 ### Patch Changes
