@@ -3526,6 +3526,36 @@
       "decisionIds": [],
       "createdAt": "2026-12-03T18:34:48.374Z",
       "updatedAt": "2026-12-03T18:34:48.374Z"
+    },
+    {
+      "id": "rec-20261214-001",
+      "title": "DRAFT parser silently drops task files: paths written without backticks, so the task declares no files and draft check still says OK",
+      "summary": "packages/core/src/parse/draft-parser.ts:80-81 takes the '- files:' line and keeps only backtick-quoted paths. A line such as '- files: packages/core/src/a.ts, packages/core/tests/a.test.ts' parses to files: []. draft check prints 'coherence: OK', and every consumer of task files sees nothing: the edit-time boundary check fails open on an empty union, dispatch plan sees no file overlaps, the per-task boundary scan has no declared set, and GATE_CHANGE_TIER cannot match. Phase 374 (374-01) settled this way: all three tasks parsed to files: [] although the DRAFT names hook.ts and hooks/project-root.ts. Fix options: accept bare comma-separated paths, or have draft check warn (or block) when a files: line holds text but yields no path; test both a backticked and a bare line.",
+      "source": "manual",
+      "status": "candidate",
+      "readiness": "ready-for-cadence-spec",
+      "priority": "high",
+      "leverageScore": 5,
+      "riskScore": 5,
+      "confidence": 0.7,
+      "decayState": "fresh",
+      "affectedAreas": [
+        "parser",
+        "coherence",
+        "boundary"
+      ],
+      "affectedFiles": [
+        "packages/core/src/parse/draft-parser.ts",
+        "packages/core/src/coherence/check.ts"
+      ],
+      "suggestedBackendAction": "cadence milestone propose",
+      "evidenceIds": [
+        "ev-20261214-001"
+      ],
+      "assumptionIds": [],
+      "decisionIds": [],
+      "createdAt": "2026-12-14T23:59:14.715Z",
+      "updatedAt": "2026-12-14T23:59:14.715Z"
     }
   ],
   "archived": [
@@ -13878,11 +13908,11 @@
       "assumptionIds": [],
       "decisionIds": [],
       "convertedToPhaseId": "374-hooks-resolve-the-project-root-from-a-subdirectory",
-      "createdAt": "2026-12-12T20:37:51.356Z",
-      "updatedAt": "2026-12-13T04:03:12.255Z",
       "shippedRef": "phase 374 (374-01)",
       "archivedAt": "2026-12-13T04:03:12.255Z",
-      "archiveReason": "shipped"
+      "archiveReason": "shipped",
+      "createdAt": "2026-12-12T20:37:51.356Z",
+      "updatedAt": "2026-12-13T04:03:12.255Z"
     }
   ]
 }
