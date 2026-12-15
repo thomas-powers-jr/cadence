@@ -19,6 +19,13 @@ export const TaskZ = z.object({
   id: z.string(),
   name: z.string(),
   files: z.array(z.string()),
+  /**
+   * Optional bare text from the task's `- files:` line that the parser could
+   * not read as a path (it has whitespace, a parenthesis, a brace or a quote), e.g.
+   * `plus tests`. Omitted when nothing was dropped. `draft check` warns on it
+   * (phase 375, rec-20261214-001).
+   */
+  filesDropped: z.array(z.string()).optional(),
   action: z.string(),
   verify: z.string(),
   done: z.string(),

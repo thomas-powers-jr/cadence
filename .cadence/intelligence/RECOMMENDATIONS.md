@@ -1959,18 +1959,18 @@ Codex findings 352-3 and 350-2, confirmed. (352-3) The boundary-scan bypass reco
 
 Codex findings 350-1, 350-3 and 350-4, confirmed. (1) draft-check.ts loads config only when a warn-severity issue exists; a malformed .cadence/config.json then throws into the catch and exits 1, while a clean DRAFT exits 0, against the documented warning-only exit 0. Degrade to printing the warning without anomaly emission when config cannot load (best-effort, with a notice). (3) commands.md:361 says draft check 'does not modify any files', but with notify.transport file and anomaly-notify in the cell a coherence-warn is appended to the anomaly log. (4) commands.md:389 says approve 'shows' the anomaly line whenever anomaly-notify is in the cell; delivery depends on notify.transport (none emits nothing, file writes the log).
 
-## rec-20261214-001 — DRAFT parser silently drops task files: paths written without backticks, so the task declares no files and draft check still says OK
+## rec-20261215-001 — DRAFT files: line still declares no files silently for a no-files-note prefix followed by paths, and for bare paths on a mixed backtick line
 
 - status: candidate
-- ready: ready-for-cadence-spec
-- priority: high
+- ready: needs-decision
+- priority: low
 - leverage: 5/10
 - risk: 5/10
 - confidence: 70%
 - decay: fresh
 - areas: parser, coherence, boundary
-- files: packages/core/src/parse/draft-parser.ts, packages/core/src/coherence/check.ts
-- evidence: 2026-12-14: parseDraftMd on 374-01-DRAFT.md gives tasks[].files [[],[],[]]; a copy with the paths backticked gives the real paths and draft check then warns GATE_CHANGE_TIER for hook.ts and hooks/project-root.ts.
+- files: packages/core/src/parse/draft-parser.ts
+- evidence: Phase 375 whole-branch review, minor findings 1-3 (2026-12-15)
 - next: cadence milestone propose
 
-packages/core/src/parse/draft-parser.ts:80-81 takes the '- files:' line and keeps only backtick-quoted paths. A line such as '- files: packages/core/src/a.ts, packages/core/tests/a.test.ts' parses to files: []. draft check prints 'coherence: OK', and every consumer of task files sees nothing: the edit-time boundary check fails open on an empty union, dispatch plan sees no file overlaps, the per-task boundary scan has no declared set, and GATE_CHANGE_TIER cannot match. Phase 374 (374-01) settled this way: all three tasks parsed to files: [] although the DRAFT names hook.ts and hooks/project-root.ts. Fix options: accept bare comma-separated paths, or have draft check warn (or block) when a files: line holds text but yields no path; test both a backticked and a bare line.
+After phase 375, parseFilesLine (packages/core/src/parse/draft-parser.ts) treats a line starting with '(', '_(', a dash or the word none/n/a as 'no files', so '(new) packages/a.ts, packages/b.ts', '- a.ts' and 'none, a.ts' parse to files: [] with no filesDropped and no FILES_NOT_PARSED warning. A line holding a backtick keeps the backtick-only parse, so 'src/a.ts, plus `b.ts`' declares only b.ts and drops src/a.ts silently. Neither shape appears in the committed DRAFT corpus. A naive fix (warn on any '/'-holding token after a note prefix) would warn on existing notes such as '(git/gh operations)' and 'none written outside a report/rec', so the rule needs care. Related: formatting-only notes such as _none_ or TBD are kept as phantom paths (noisy, not silent).

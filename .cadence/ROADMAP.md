@@ -5417,6 +5417,27 @@ even find the shim. Phases 372 and 373 lost skill-audit stamps this way.
   expand. Real-CLI tests run `session-start`, `skill-invoke` and
   `pre-tool-edit` from a subdirectory. Checkpoint's own walker is unchanged.
 
+### Phase 375 — the DRAFT parser reads bare `files:` paths and `draft check` warns on unread text (rec-20261214-001)
+
+**Objective.** The DRAFT parser kept only backticked paths on a task's
+`- files:` line, so a bare line such as `- files: src/a.ts, src/b.ts` parsed to
+no files while `draft check` said `coherence: OK`. The task's boundary checks,
+dispatch overlap detection and the `GATE_CHANGE_TIER` warning then saw
+nothing. Phase 374's DRAFT settled this way.
+
+**As built.**
+- `parseFilesLine` (`parse/draft-parser.ts`): a line with a backtick keeps the
+  backtick-only parse; a line starting with `(`, `_(`, a dash or the whole
+  word `none`/`n/a` declares no files; any other line is split on commas
+  outside braces, and each piece with no whitespace, parenthesis, backtick,
+  brace or quote is a path. Other pieces go on the new optional `Task.filesDropped`. The files
+  line is now read only from a line start.
+- An empty `- files:` line no longer captures the next line as its value
+  (`[ \t]*` in place of `\s*` after the colon).
+- `coherenceCheck` adds the warn-only `FILES_NOT_PARSED` issue for a task
+  with `filesDropped`. Across the committed DRAFTs, only phase 374's three
+  tasks change: they now declare their files.
+
 ### Phase 237 — Invariant promotion from recurring findings *(sketch — contingent)*
 
 **Gate to entry.** Phase 236 settled and has produced enough routed findings for

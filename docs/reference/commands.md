@@ -472,6 +472,26 @@ defaults to `[]`, which turns the warning off; a project opts in by listing
 its gate-changing paths. `draft check` reads the list best-effort: when
 `config.json` cannot be read, the list is empty and this check is skipped.
 
+**`FILES_NOT_PARSED` (warning)** — flags a task whose `- files:` line holds
+text the DRAFT parser could not read as a path (rec-20261214-001). The parser
+reads a `files:` line this way: a line with a backtick keeps only its
+backticked spans; a line that starts with `(`, `_(`, a dash or the word
+`none` or `n/a` is a note that the task edits no files; any other line is
+split on commas (a comma inside braces does not split), and each piece with
+no whitespace, parenthesis, brace or quote is a path.
+Before phase 375 a bare line such as `- files: src/a.ts, src/b.ts` parsed to
+no files at all, which switched off boundary checks for that task. A piece
+that is not a path, such as `plus tests`, is reported, one warning per task,
+for example:
+
+```
+[WARN] [WARN] FILES_NOT_PARSED: Task T2's files: line has text that is not a path: "plus tests"; write paths in backticks, or write (none) if the task edits no files.
+```
+
+To clear it, write paths in backticks (`` - files: `src/a.ts`, `src/b.ts` ``),
+or write `(none)` when the task edits no files. It is a warning only, never a
+block: `draft check` still exits 0 for it.
+
 **Exit codes** — a result with only warnings exits 0 and does not print
 `coherence: OK`. A result with at least one block exits 2 (warnings are
 still printed). A DRAFT that cannot be read or parsed exits 1.

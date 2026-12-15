@@ -119,6 +119,21 @@ export function coherenceCheck(
     }
   }
 
+  // 375-01 (rec-20261214-001): a task whose files: line carried bare text
+  // that is not a path (parsed into filesDropped) gets one warn-severity
+  // FILES_NOT_PARSED issue, so an empty declared file set is not silent.
+  // Never escalates to block.
+  for (const t of draft.tasks) {
+    const dropped = t.filesDropped ?? [];
+    if (dropped.length > 0) {
+      issues.push({
+        severity: 'warn',
+        code: 'FILES_NOT_PARSED',
+        message: `Task ${t.id}'s files: line has text that is not a path: ${dropped.map((d) => JSON.stringify(d)).join(', ')}; write paths in backticks, or write (none) if the task edits no files.`,
+      });
+    }
+  }
+
   // 350-01: an AC whose Then-text promises a universal gets a warn-severity
   // UNBOUNDED_AC_THEN issue. Never escalates to block.
   for (const ac of draft.acceptanceCriteria) {

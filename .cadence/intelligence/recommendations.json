@@ -3528,13 +3528,13 @@
       "updatedAt": "2026-12-03T18:34:48.374Z"
     },
     {
-      "id": "rec-20261214-001",
-      "title": "DRAFT parser silently drops task files: paths written without backticks, so the task declares no files and draft check still says OK",
-      "summary": "packages/core/src/parse/draft-parser.ts:80-81 takes the '- files:' line and keeps only backtick-quoted paths. A line such as '- files: packages/core/src/a.ts, packages/core/tests/a.test.ts' parses to files: []. draft check prints 'coherence: OK', and every consumer of task files sees nothing: the edit-time boundary check fails open on an empty union, dispatch plan sees no file overlaps, the per-task boundary scan has no declared set, and GATE_CHANGE_TIER cannot match. Phase 374 (374-01) settled this way: all three tasks parsed to files: [] although the DRAFT names hook.ts and hooks/project-root.ts. Fix options: accept bare comma-separated paths, or have draft check warn (or block) when a files: line holds text but yields no path; test both a backticked and a bare line.",
+      "id": "rec-20261215-001",
+      "title": "DRAFT files: line still declares no files silently for a no-files-note prefix followed by paths, and for bare paths on a mixed backtick line",
+      "summary": "After phase 375, parseFilesLine (packages/core/src/parse/draft-parser.ts) treats a line starting with '(', '_(', a dash or the word none/n/a as 'no files', so '(new) packages/a.ts, packages/b.ts', '- a.ts' and 'none, a.ts' parse to files: [] with no filesDropped and no FILES_NOT_PARSED warning. A line holding a backtick keeps the backtick-only parse, so 'src/a.ts, plus `b.ts`' declares only b.ts and drops src/a.ts silently. Neither shape appears in the committed DRAFT corpus. A naive fix (warn on any '/'-holding token after a note prefix) would warn on existing notes such as '(git/gh operations)' and 'none written outside a report/rec', so the rule needs care. Related: formatting-only notes such as _none_ or TBD are kept as phantom paths (noisy, not silent).",
       "source": "manual",
       "status": "candidate",
-      "readiness": "ready-for-cadence-spec",
-      "priority": "high",
+      "readiness": "needs-decision",
+      "priority": "low",
       "leverageScore": 5,
       "riskScore": 5,
       "confidence": 0.7,
@@ -3545,17 +3545,16 @@
         "boundary"
       ],
       "affectedFiles": [
-        "packages/core/src/parse/draft-parser.ts",
-        "packages/core/src/coherence/check.ts"
+        "packages/core/src/parse/draft-parser.ts"
       ],
       "suggestedBackendAction": "cadence milestone propose",
       "evidenceIds": [
-        "ev-20261214-001"
+        "ev-20261215-001"
       ],
       "assumptionIds": [],
       "decisionIds": [],
-      "createdAt": "2026-12-14T23:59:14.715Z",
-      "updatedAt": "2026-12-14T23:59:14.715Z"
+      "createdAt": "2026-12-15T02:28:50.452Z",
+      "updatedAt": "2026-12-15T02:28:50.452Z"
     }
   ],
   "archived": [
@@ -13913,6 +13912,40 @@
       "archiveReason": "shipped",
       "createdAt": "2026-12-12T20:37:51.356Z",
       "updatedAt": "2026-12-13T04:03:12.255Z"
+    },
+    {
+      "id": "rec-20261214-001",
+      "title": "DRAFT parser silently drops task files: paths written without backticks, so the task declares no files and draft check still says OK",
+      "summary": "packages/core/src/parse/draft-parser.ts:80-81 takes the '- files:' line and keeps only backtick-quoted paths. A line such as '- files: packages/core/src/a.ts, packages/core/tests/a.test.ts' parses to files: []. draft check prints 'coherence: OK', and every consumer of task files sees nothing: the edit-time boundary check fails open on an empty union, dispatch plan sees no file overlaps, the per-task boundary scan has no declared set, and GATE_CHANGE_TIER cannot match. Phase 374 (374-01) settled this way: all three tasks parsed to files: [] although the DRAFT names hook.ts and hooks/project-root.ts. Fix options: accept bare comma-separated paths, or have draft check warn (or block) when a files: line holds text but yields no path; test both a backticked and a bare line.",
+      "source": "manual",
+      "status": "shipped",
+      "readiness": "ready-for-cadence-spec",
+      "priority": "high",
+      "leverageScore": 5,
+      "riskScore": 5,
+      "confidence": 0.7,
+      "decayState": "fresh",
+      "affectedAreas": [
+        "parser",
+        "coherence",
+        "boundary"
+      ],
+      "affectedFiles": [
+        "packages/core/src/parse/draft-parser.ts",
+        "packages/core/src/coherence/check.ts"
+      ],
+      "suggestedBackendAction": "cadence milestone propose",
+      "evidenceIds": [
+        "ev-20261214-001"
+      ],
+      "assumptionIds": [],
+      "decisionIds": [],
+      "convertedToPhaseId": "375-draft-bare-files",
+      "createdAt": "2026-12-14T23:59:14.715Z",
+      "updatedAt": "2026-12-15T02:50:10.900Z",
+      "shippedRef": "phase 375 (375-01): bare files: paths parsed; FILES_NOT_PARSED warning",
+      "archivedAt": "2026-12-15T02:50:10.900Z",
+      "archiveReason": "shipped"
     }
   ]
 }

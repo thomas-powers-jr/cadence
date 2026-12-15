@@ -68,6 +68,64 @@ function parseAcceptanceCriteria(section: string): AcceptanceCriteriaParseResult
   return { criteria, malformedHeadings };
 }
 
+/**
+ * A "no files" note on a files: line: it starts with `(`, `_(`, a dash
+ * (`-`, `–`, `—`), or the whole word `none` / `n/a` (case-insensitive) —
+ * followed by end of text, whitespace, `,` `;` `:` a parenthesis, an
+ * en/em dash or a sentence-ending `.` — so `nonexistent.ts`, `none.ts`,
+ * `none_helpers.ts` and `none-fixture.ts` are paths, not notes.
+ */
+const NO_FILES_NOTE_RE = /^(?:\(|_\(|[-–—]|(?:none|n\/a)(?=$|[\s,;:()–—]|\.(?:\s|$)))/i;
+
+/** Split on commas at brace depth 0, so `src/{a,b}.ts` stays one piece. */
+function splitOutsideBraces(text: string): string[] {
+  const parts: string[] = [];
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (c === '{') depth++;
+    else if (c === '}') depth = Math.max(0, depth - 1);
+    else if (c === ',' && depth === 0) {
+      parts.push(text.slice(start, i));
+      start = i + 1;
+    }
+  }
+  parts.push(text.slice(start));
+  return parts;
+}
+
+/**
+ * Parse the text after `- files:` on a DRAFT task (phase 375,
+ * rec-20261214-001). Pure. Rules, in order:
+ * 1. empty → no files;
+ * 2. contains a backtick → only the backticked spans, nothing dropped
+ *    (the pre-375 behavior, unchanged);
+ * 3. a "no files" note (see `NO_FILES_NOTE_RE`) → no files, nothing dropped;
+ * 4. otherwise split on commas outside braces, trim, drop empty tokens; a
+ *    token with no whitespace, parenthesis, brace or quote is a path, the
+ *    rest is `dropped` (a bare `{a,b,c}` glob stays one token and is
+ *    reported, never split into `b`; a quoted token keeps its quotes, so it
+ *    is reported rather than kept).
+ */
+export function parseFilesLine(text: string): { files: string[]; dropped: string[] } {
+  const trimmed = text.trim();
+  if (trimmed.length === 0) return { files: [], dropped: [] };
+  if (trimmed.includes('`')) {
+    return { files: [...trimmed.matchAll(/`([^`]+)`/g)].map((m) => m[1]!), dropped: [] };
+  }
+  if (NO_FILES_NOTE_RE.test(trimmed)) return { files: [], dropped: [] };
+  const files: string[] = [];
+  const dropped: string[] = [];
+  for (const raw of splitOutsideBraces(trimmed)) {
+    const token = raw.trim();
+    if (token.length === 0) continue;
+    if (/[\s()`{}"']/.test(token)) dropped.push(token);
+    else files.push(token);
+  }
+  return { files, dropped };
+}
+
 function parseTasks(section: string): Draft['tasks'] {
   const out: Draft['tasks'] = [];
   const blocks = section.split(/\n(?=### )/);
@@ -77,8 +135,12 @@ function parseTasks(section: string): Draft['tasks'] {
     if (!head) continue;
     const id = head[1]!;
     const name = head[2]!.trim();
-    const filesLine = /-\s*files:\s*(.+)/.exec(block)?.[1] ?? '';
-    const files = [...filesLine.matchAll(/`([^`]+)`/g)].map((m) => m[1]!);
+    // [ \t]* (not \s*) — an empty files: line must not capture the next
+    // line (phase 375, same fix as the name-less heading above).
+    // Anchored to a line start, so `pre-files:` inside another field's text
+    // is not read as the files line.
+    const filesLine = /^[ \t]*-[ \t]*files:[ \t]*(.*)/m.exec(block)?.[1] ?? '';
+    const { files, dropped: filesDropped } = parseFilesLine(filesLine);
     const action = /-\s*action:\s*(.+)/.exec(block)?.[1]?.trim() ?? '';
     const verify = /-\s*verify:\s*(.+)/.exec(block)?.[1]?.trim() ?? '';
     const done = /-\s*done:\s*(.+)/.exec(block)?.[1]?.trim() ?? '';
@@ -92,6 +154,7 @@ function parseTasks(section: string): Draft['tasks'] {
       id,
       name,
       files,
+      ...(filesDropped.length > 0 ? { filesDropped } : {}),
       action,
       verify,
       done,
