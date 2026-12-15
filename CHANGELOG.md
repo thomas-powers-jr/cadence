@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file. Format follows 
 
 ## [Unreleased]
 
+## [1.81.0] - 2026-12-14
+
+> Published to npm via the `Release` workflow (provenance), tag `v1.81.0`. Per-package bumps managed by changesets, lockstep across all six published packages.
+
+### Fixed
+
+- **The DRAFT parser reads bare paths on a task's `- files:` line.** It kept only backticked paths, so `- files: src/a.ts, src/b.ts` parsed to no files while `cadence draft check` printed `coherence: OK`, and the task's boundary checks, dispatch overlap detection and `GATE_CHANGE_TIER` warning saw nothing. A line with a backtick keeps the backtick-only parse; a line starting with `(`, `_(`, a dash or the word `none`/`n/a` still declares no files; any other line is split on commas outside braces. Text that is not a path goes on the new optional `Task.filesDropped`, and `draft check` warns `FILES_NOT_PARSED` for it (warning only, exit 0). An empty `- files:` line no longer reads the following line as its file list. A DRAFT already in BUILD whose tasks list bare paths now declares those files, so boundary checks apply to them. (Phase `375`, rec-20261214-001, #676.)
+
 ## [1.80.1] - 2026-12-13
 
 > Published to npm via the `Release` workflow (provenance), tag `v1.80.1`. Per-package bumps managed by changesets, lockstep across all six published packages.
