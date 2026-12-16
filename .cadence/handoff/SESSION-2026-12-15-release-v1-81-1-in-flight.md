@@ -17,11 +17,12 @@ context_packet: .cadence/intelligence/context/handoff.json
 # Session Handoff — 2026-12-15 (release-v1-81-1-in-flight)
 
 ## TL;DR for the next session
-- **Release v1.81.1 is in flight, not published.** Release PR #681 (`chore/release-v1.81.1`, commit `63aaf4ab`) was open with `security-success` and `codeql-success` green and the three `test` legs (ubuntu, macos, windows) still pending, so `ci-success` had not reported. It carries phase 376 only.
+- **v1.81.1 is live** (updated after this doc was committed, local edit). Release PR #681 merged as `aa598fc4`; Release run 49676205819 succeeded; checked by hand: all six packages at 1.81.1 on npm, tag `v1.81.1` points at `aa598fc4`, GitHub release published (not draft, 2026-12-15T23:49:08Z). It carries phase 376 only. This handoff doc itself merged as #682 (`d3f024d1`) while the release was still running.
 - **Phase 376 landed** (#680, `db09a262`), shipping rec-20261009-001: `cadence handoff` keeps a dotted branch name whole.
 - v1.81.0 (phase 375) is live and was verified by hand earlier this session (SESSION-2026-12-15-v1.81.0-release.md).
 - A state snapshot was saved with this handoff: `.cadence/snapshots/state-2026-12-15T055234Z-DESKTOP-HG8IU6C.json`.
-- Next action: finish the v1.81.1 release (below). This supersedes SESSION-2026-12-15-v1.81.0-release.md.
+- No phase open, no changeset pending, no PR from this session open; `main` at `d3f024d1`.
+- Next action: choose the next unit of work (below). This supersedes SESSION-2026-12-15-v1.81.0-release.md.
 
 ## State on handoff   ·  pre-filled — verify, don't retype
 - Branch `docs/session-handoff-2026-12-15-release-v1-81-1` (dirty), 0 ahead / 0 behind origin
@@ -313,7 +314,7 @@ a4f4875a docs: correct the v1.80.1 handoff -- known branch-name bug, ordered nex
 - Handoff PRs #677 and #679 merged; rec-20261215-001 filed (low, needs-decision).
 
 ## Carry-forward gotchas
-- **Re-confirm before merging #681 or firing the Release workflow.** The operator said "merge it when green, then run the release" in the session that wrote this; a new session should restate both actions and get an explicit go-ahead (publishing is irreversible; pr-land and release-cut both gate on consent).
+- **Done since writing:** #681 merged and the v1.81.1 Release ran on the operator's go-ahead in the same session; nothing about the release is left to do.
 - **Before any re-run, check what already went out** ("The Release Re-Run" in CLAUDE.md): `npm view` the six packages, `git ls-remote --tags origin | grep v1.81.1`, `gh release view v1.81.1`.
 - **Run phase-build when building a phase, even a small one.** Phase 376 was first built by hand; the settle dry run refused at skill-audit (`phase-build` not invoked in the slice). Invoking the skill and finishing its steps (re-review, literal AC pass) cleared it without a bypass.
 - **Removing a worktree on Windows can fail on deep `node_modules` paths** (`git worktree remove` → "Result too large") after unregistering it; delete the leftover folder with PowerShell `Remove-Item -Recurse -Force` once `git diff <worktree-commit> main` is empty.
@@ -325,6 +326,6 @@ a4f4875a docs: correct the v1.80.1 handoff -- known branch-name bug, ordered nex
 - **rec-20261215-001's rule** (operator decides): catching paths after a no-files note and bare paths on a mixed backtick line, without warning on existing notes (options in SESSION-2026-12-15-phase-375.md).
 
 ## Next action
-**Action:** finish the v1.81.1 release. Check PR #681 (`gh pr checks 681`); if `ci-success`, `security-success` and `codeql-success` are green and the operator confirms, `gh pr merge 681 --squash --delete-branch` from the primary checkout, then (on a second confirmation) `gh workflow run Release --ref main -f dry_run=false`.
-**Verify:** `npm view @thomas-powers-jr/cadence-{core,types,host-claude-code,host-codex,host-toolkit,checkpoint} version` all `1.81.1`; `git ls-remote --tags origin | grep v1.81.1`; `gh release view v1.81.1` (published, not draft). Then promote nothing (rec-20261009-001 is already shipped) and write a short release handoff.
-**If it fails:** a red test leg on #681 → follow the flake protocol in the pr-land skill (re-run once only for a single known-flake leg). A red Release run → verify reality first (above) and act only on what is missing.
+**Action:** ask the operator which to start: (1) triage the 25 Dependabot alerts and the open dependabot PRs (#637, #605, #484, #478, #477, #476, #448); (2) decide rec-20261215-001's rule (no-files note followed by paths; bare paths on a mixed backtick line) and run it as a phase; (3) `cadence recommend` for the next ranked item.
+**Verify:** v1.81.1 is still live before starting (`npm view @thomas-powers-jr/cadence-core version` → `1.81.1`); run new work as a phase through the loop with `phase-build`.
+**If it fails:** for Dependabot, a major bump (e.g. `@vitest/mocker` 4 → 5 in #484) may need its own phase; do not batch it with patch bumps.
