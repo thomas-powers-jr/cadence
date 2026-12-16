@@ -4,6 +4,18 @@ All notable changes to this project are documented in this file. Format follows 
 
 ## [Unreleased]
 
+## [1.82.0] - 2026-12-16
+
+> Published to npm via the `Release` workflow (provenance), tag `v1.82.0`. Per-package bumps managed by changesets, lockstep across all six published packages.
+
+### Changed
+
+- **`@anthropic-ai/sdk` moves from `^0.116.0` to `^1.22.0`** in `cadence-core`. The SDK is the client behind the `anthropic` provider of the review agents and `cadence activate`'s key check. What changes on the wire for every real `anthropic` review: requests send `anthropic-version: 2026-10-21` instead of `2023-06-01` (under that version the API rejects `temperature`, `top_p` and `top_k`, documents in assistant messages, and citations in user messages; the `anthropic` provider sends none of them); the API key is sent as `Authorization: Bearer <key>` instead of `X-Api-Key: <key>` — the Anthropic API accepts both, but a gateway or proxy you route reviews through with `ANTHROPIC_BASE_URL` must accept `Authorization`; and an API error's text can carry the error code, request ID, request path and error type after its `(<status>)` prefix. Installing `cadence-core` now also installs `@opentelemetry/api` (the SDK creates tracing spans only when the host app has registered a tracer provider). The SDK's license moves from MIT to Apache-2.0. No CADENCE source changed; a new test drives `AnthropicVerifier` through a real SDK client with an injected `fetch`. (Phase `378`, rec-20261216-003, #686; supersedes Dependabot #476.)
+
+### Security
+
+- **Dev-only advisories cleared in the repo's own lockfiles** (no published package's runtime dependencies change): the critical vite advisory GHSA-p4f5-76q4-ffq7 (dev server remote code execution, vite `>=7.0.0 <7.3.8`) by raising the root vite override to `^7.3.8` (phase `379`, rec-20261216-004, #685), and the open Dependabot alerts in the root and website lockfiles through override floors and dependency bumps, with the withdrawn picomatch audit exception removed (phase `377`, rec-20261216-001, #683).
+
 ## [1.81.1] - 2026-12-14
 
 > Published to npm via the `Release` workflow (provenance), tag `v1.81.1`. Per-package bumps managed by changesets, lockstep across all six published packages.
