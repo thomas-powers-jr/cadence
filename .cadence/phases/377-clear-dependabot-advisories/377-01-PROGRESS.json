@@ -1,0 +1,42 @@
+{
+  "draftId": "377-01",
+  "tasks": {
+    "T1": {
+      "status": "DONE",
+      "notes": "",
+      "touchedFiles": [
+        "docs/security/audit-exceptions.md",
+        "package.json",
+        "packages/checkpoint/package.json",
+        "packages/core/package.json",
+        "packages/core/tests/docs/lockfile-overrides-current-state.test.ts",
+        "packages/core/tests/docs/phase260-vitest-v4-upgrade.test.ts",
+        "packages/core/tests/docs/phase330-root-moderate-advisories.test.ts",
+        "packages/core/tests/docs/phase334-vite-high-advisory.test.ts",
+        "packages/host-claude-code/package.json",
+        "packages/host-codex/package.json",
+        "packages/host-toolkit/package.json",
+        "packages/testkit/package.json",
+        "pnpm-lock.yaml",
+        "website/package.json",
+        "website/pnpm-lock.yaml",
+        "packages/core/tests/docs/phase377-records.test.ts",
+        "packages/core/tests/docs/phase377-root-advisories.test.ts",
+        "packages/core/tests/docs/phase377-website-advisories.test.ts"
+      ],
+      "updatedAt": "2026-12-16T01:53:34.839Z"
+    },
+    "T2": {
+      "status": "DONE",
+      "notes": "",
+      "touchedFiles": [],
+      "updatedAt": "2026-12-16T01:53:36.423Z"
+    },
+    "T3": {
+      "status": "DONE",
+      "notes": "",
+      "touchedFiles": [],
+      "updatedAt": "2026-12-16T01:53:38.080Z"
+    }
+  }
+}

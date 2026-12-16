@@ -3528,6 +3528,36 @@
       "decisionIds": [],
       "createdAt": "2026-12-15T02:28:50.452Z",
       "updatedAt": "2026-12-15T02:28:50.452Z"
+    },
+    {
+      "id": "rec-20261216-002",
+      "title": "Website minimatch advisories dismissed until typedoc supports minimatch 11",
+      "summary": "GHSA-c859-jr93-m5j4 and GHSA-g3hv-75wg-m249 (minimatch <=11.0.7, medium) stay in website/pnpm-lock.yaml at minimatch 10.2.6 through typedoc 0.28.20 (minimatch ^10.2.5). A minimatch@^10.0.0 -> ^11.0.8 override breaks the docs build (typedoc node-utils.js calls mini.matchOne, removed in minimatch 11). Dependabot alerts #123 and #109 dismissed as tolerable risk in phase 377: typedoc only matches the repo's own glob patterns at docs build time. When a typedoc release depends on minimatch ^11.0.8, bump it, confirm the website builds, and reopen or let the alerts close.",
+      "source": "manual",
+      "status": "candidate",
+      "readiness": "blocked",
+      "priority": "low",
+      "leverageScore": 5,
+      "riskScore": 5,
+      "confidence": 0.7,
+      "decayState": "fresh",
+      "affectedAreas": [
+        "security",
+        "dependencies",
+        "website"
+      ],
+      "affectedFiles": [
+        "website/package.json",
+        "website/pnpm-lock.yaml"
+      ],
+      "suggestedBackendAction": "cadence milestone propose",
+      "evidenceIds": [
+        "ev-20261216-002"
+      ],
+      "assumptionIds": [],
+      "decisionIds": [],
+      "createdAt": "2026-12-16T01:15:36.235Z",
+      "updatedAt": "2026-12-16T01:15:36.235Z"
     }
   ],
   "archived": [
@@ -13945,10 +13975,46 @@
       "assumptionIds": [],
       "decisionIds": [],
       "convertedToPhaseId": "376-handoff-dotted-branch",
-      "createdAt": "2026-10-09T00:54:38.083Z",
-      "updatedAt": "2026-12-15T05:02:33.308Z",
       "shippedRef": "phase 376 (376-01): parseStatusBranch keeps a dotted branch name whole",
       "archivedAt": "2026-12-15T05:02:33.308Z",
+      "archiveReason": "shipped",
+      "createdAt": "2026-10-09T00:54:38.083Z",
+      "updatedAt": "2026-12-15T05:02:33.308Z"
+    },
+    {
+      "id": "rec-20261216-001",
+      "title": "Clear the open Dependabot medium/low advisories in both lockfiles; drop the withdrawn picomatch exception",
+      "summary": "26 open Dependabot alerts (all medium/low): root lockfile hono <4.13.16, @hono/node-server <2.1.6, fast-uri <3.1.9, minimatch <11.0.8 (dev, via typescript-eslint 8.66/8.67); website lockfile astro <=7.4.6, i18next <26.3.4, semver <7.8.6, postcss-selector-parser <6.1.5, @vitest/mocker <4.1.12, minimatch (via typedoc ^10.2.5) and css-what <8.1.0 (via svgo 4.1.0 ^7, no upstream fix). The only audit exception row, picomatch GHSA-fc5q-39xc-vjpf (expires 2026-12-31), is now a withdrawn advisory. Fix by override floors and dependency bumps; try major overrides for website css-what/minimatch and prove the docs build.",
+      "source": "manual",
+      "status": "shipped",
+      "readiness": "ready-for-cadence-spec",
+      "priority": "medium",
+      "leverageScore": 5,
+      "riskScore": 5,
+      "confidence": 0.7,
+      "decayState": "fresh",
+      "affectedAreas": [
+        "security",
+        "dependencies"
+      ],
+      "affectedFiles": [
+        "package.json",
+        "pnpm-lock.yaml",
+        "website/package.json",
+        "website/pnpm-lock.yaml",
+        "docs/security/audit-exceptions.md"
+      ],
+      "suggestedBackendAction": "cadence milestone propose",
+      "evidenceIds": [
+        "ev-20261216-001"
+      ],
+      "assumptionIds": [],
+      "decisionIds": [],
+      "convertedToPhaseId": "377-clear-dependabot-advisories",
+      "createdAt": "2026-12-16T00:53:37.975Z",
+      "updatedAt": "2026-12-16T02:08:34.054Z",
+      "shippedRef": "phase 377 (377-01): Dependabot advisories cleared by override floors and dependency bumps; withdrawn picomatch exception removed",
+      "archivedAt": "2026-12-16T02:08:34.054Z",
       "archiveReason": "shipped"
     }
   ]

@@ -5454,6 +5454,35 @@ at the first `.` to drop the `...origin/<branch>` suffix, so a SESSION doc on
   (phase 345); only its fallback changes. Committed SESSION docs with a cut
   name are left as written.
 
+### Phase 377 — clear the open Dependabot advisories (rec-20261216-001)
+
+**Objective.** On 2026-12-15 GitHub listed 26 open Dependabot alerts, all
+medium or low, across both lockfiles: root `hono`, `@hono/node-server`,
+`fast-uri` and dev-only `minimatch`; website `astro`, `i18next`, `semver`,
+`postcss-selector-parser`, `@vitest/mocker`, `css-what` and `minimatch`. The
+one audit-exceptions row, picomatch `GHSA-fc5q-39xc-vjpf`, named an advisory
+GitHub had since withdrawn.
+
+**As built.**
+- Root: major-scoped caret override floors for `hono` (`^4.13.16`),
+  `@hono/node-server` (`^2.1.6`), `fast-uri` (`^3.1.9`) and `semver`
+  (`^7.8.6`), replacing the `hono@<4.13.7` and `fast-uri@<3.1.8` keys;
+  `eslint` `^10.17.0` and `@typescript-eslint/*` `^8.76.0`, whose
+  dependencies already ask for minimatch 11.
+- Website: `astro` `^7.4.7`; floors for `i18next`, `semver` and
+  `postcss-selector-parser`; `css-what` `^7.0.0` -> `^8.1.0` across a major
+  (svgo 4.1.0 still asks for `^7`), with the site build passing.
+- `vitest` `^4.1.10` -> `^4.1.12` in all eight manifests that declare it, so
+  phase 260's one-range rule holds; a website-only vitest override made the
+  lockfile importer's specifier differ from the manifest's (phase 328's AC-5).
+- Website `minimatch` stays on 10.x: a `^11.0.8` override broke the docs build
+  (typedoc 0.28.20 calls `matchOne`, which minimatch 11 removed). Its two
+  alerts are dismissed as tolerable risk when the phase lands; rec-20261216-002 tracks typedoc.
+- The withdrawn picomatch row is removed, leaving the exceptions table empty.
+  Earlier tests that pinned the replaced keys and the `^4.1.10` vitest range
+  carry "superseded by 377-01" notes. No published package's runtime
+  dependencies change, so no changeset.
+
 ### Phase 237 — Invariant promotion from recurring findings *(sketch — contingent)*
 
 **Gate to entry.** Phase 236 settled and has produced enough routed findings for

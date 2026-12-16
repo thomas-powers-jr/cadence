@@ -1958,3 +1958,19 @@ Codex findings 350-1, 350-3 and 350-4, confirmed. (1) draft-check.ts loads confi
 - next: cadence milestone propose
 
 After phase 375, parseFilesLine (packages/core/src/parse/draft-parser.ts) treats a line starting with '(', '_(', a dash or the word none/n/a as 'no files', so '(new) packages/a.ts, packages/b.ts', '- a.ts' and 'none, a.ts' parse to files: [] with no filesDropped and no FILES_NOT_PARSED warning. A line holding a backtick keeps the backtick-only parse, so 'src/a.ts, plus `b.ts`' declares only b.ts and drops src/a.ts silently. Neither shape appears in the committed DRAFT corpus. A naive fix (warn on any '/'-holding token after a note prefix) would warn on existing notes such as '(git/gh operations)' and 'none written outside a report/rec', so the rule needs care. Related: formatting-only notes such as _none_ or TBD are kept as phantom paths (noisy, not silent).
+
+## rec-20261216-002 — Website minimatch advisories dismissed until typedoc supports minimatch 11
+
+- status: candidate
+- ready: blocked
+- priority: low
+- leverage: 5/10
+- risk: 5/10
+- confidence: 70%
+- decay: fresh
+- areas: security, dependencies, website
+- files: website/package.json, website/pnpm-lock.yaml
+- evidence: phase 377 prototype: website build with minimatch 11.0.13 fails 'mini.matchOne is not a function' in typedoc 0.28.20
+- next: cadence milestone propose
+
+GHSA-c859-jr93-m5j4 and GHSA-g3hv-75wg-m249 (minimatch <=11.0.7, medium) stay in website/pnpm-lock.yaml at minimatch 10.2.6 through typedoc 0.28.20 (minimatch ^10.2.5). A minimatch@^10.0.0 -> ^11.0.8 override breaks the docs build (typedoc node-utils.js calls mini.matchOne, removed in minimatch 11). Dependabot alerts #123 and #109 dismissed as tolerable risk in phase 377: typedoc only matches the repo's own glob patterns at docs build time. When a typedoc release depends on minimatch ^11.0.8, bump it, confirm the website builds, and reopen or let the alerts close.

@@ -30,9 +30,13 @@ const atOrAbove = (version: string, floor: Floor): boolean => {
 
 // The phase 330 override keys and the patched floor each must hold.
 const PHASE_330_TARGETS: { target: Target; floor: Floor }[] = [
-  { target: { package: 'hono', sourceVersion: '<4.13.7', range: '^4.13.7' }, floor: [4, 13, 7] },
+  // 377-01 supersedes phase 330's `hono@<4.13.7: ^4.13.7` with the
+  // major-scoped `^4.0.0: ^4.13.16` (phase377-root-advisories.test.ts).
+  { target: { package: 'hono', sourceVersion: '^4.0.0', range: '^4.13.16' }, floor: [4, 13, 16] },
   { target: { package: 'qs', sourceVersion: '<6.16.0', range: '^6.16.0' }, floor: [6, 16, 0] },
-  { target: { package: 'fast-uri', sourceVersion: '<3.1.8', range: '^3.1.8' }, floor: [3, 1, 8] },
+  // 377-01 supersedes phase 330's `fast-uri@<3.1.8: ^3.1.8` with the
+  // major-scoped `^3.0.0: ^3.1.9` (phase377-root-advisories.test.ts).
+  { target: { package: 'fast-uri', sourceVersion: '^3.0.0', range: '^3.1.9' }, floor: [3, 1, 9] },
   { target: { package: 'ip-address', sourceVersion: '^10.0.0', range: '^10.7.1' }, floor: [10, 7, 1] },
   { target: { package: 'vitest', sourceVersion: '<4.1.11', range: '^4.1.11' }, floor: [4, 1, 11] },
   { target: { package: '@vitest/coverage-v8', sourceVersion: '<4.1.11', range: '^4.1.11' }, floor: [4, 1, 11] },
@@ -109,7 +113,7 @@ describe('published package manifests untouched', () => {
     .map((path) => JSON.parse(readFileSync(path, 'utf8')))
     .filter((manifest) => manifest.private !== true);
 
-  it("keeps cadence-core's MCP SDK range and every published package's vitest specifier unchanged (330-01/AC-3)", () => {
+  it("keeps cadence-core's MCP SDK range and every published package's vitest specifier at the shared range, ^4.1.12 since 377-01 (330-01/AC-3)", () => {
     const core = manifests.find((m) => m.name === '@thomas-powers-jr/cadence-core');
     expect(core?.dependencies?.['@modelcontextprotocol/sdk']).toBe('^1.31.0');
 
@@ -118,7 +122,9 @@ describe('published package manifests untouched', () => {
     // three host packages; types declares none).
     expect(withVitest.length).toBeGreaterThanOrEqual(4);
     for (const manifest of withVitest) {
-      expect(manifest.devDependencies.vitest, `${manifest.name} vitest specifier`).toBe('^4.1.10');
+      // Superseded by 377-01: every workspace's vitest specifier moved from
+      // ^4.1.10 to ^4.1.12 (the @vitest/mocker <4.1.12 advisories).
+      expect(manifest.devDependencies.vitest, `${manifest.name} vitest specifier`).toBe('^4.1.12');
     }
   });
 });

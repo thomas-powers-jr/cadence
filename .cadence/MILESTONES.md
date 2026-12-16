@@ -1518,6 +1518,13 @@ changeset (example/test-only change, no published-package surface).*
 - **Phase 376** — `cadence handoff` keeps a dotted branch name whole
   (`release/v1.69.1`, not `release/v1`) in a SESSION doc's `git_branch:` and
   State block (rec-20261009-001).
+- **Phase 377** — clear the open Dependabot advisories: override floors and
+  dependency bumps fix the root and website alerts (hono, @hono/node-server,
+  fast-uri, minimatch via eslint, astro, i18next, semver,
+  postcss-selector-parser, css-what across a major, and @vitest/mocker via
+  vitest `^4.1.12` everywhere); the withdrawn picomatch exception row is
+  removed; website minimatch stays on 10.x for typedoc (rec-20261216-001,
+  rec-20261216-002).
 
 
 
