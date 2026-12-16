@@ -5483,6 +5483,37 @@ GitHub had since withdrawn.
   carry "superseded by 377-01" notes. No published package's runtime
   dependencies change, so no changeset.
 
+### Phase 378 — @anthropic-ai/sdk 1.22.0 (rec-20261216-003)
+
+**Objective.** cadence-core's runtime dependency `@anthropic-ai/sdk`, the
+client behind the `anthropic` provider of seven review agents and
+`activate/ping.ts`, sat at `^0.116.0`. Dependabot's #476 (0.120.0) was stale
+and conflicted with `main` after phase 377. npm's `latest` was 1.22.0, and
+the operator chose it over 0.137.0, the last 0.x.
+
+**As built.**
+- `packages/core/package.json` `^1.22.0`; the lockfile adds
+  `@opentelemetry/api` 1.10.0, a new SDK runtime dependency. vitest declares
+  it as an optional peer, so vitest's peer-resolved key and the importers'
+  vitest `version:` lines gain an `(@opentelemetry/api@1.10.0)` suffix;
+  vitest stays 4.1.12.
+- SDK 1.0.0's breaking change is the API version: requests send
+  `anthropic-version: 2026-10-21` instead of `2023-06-01`. That version
+  rejects `temperature`/`top_p`/`top_k`, documents in assistant messages and
+  citations in user messages; no `@anthropic-ai/sdk` call sends them.
+- The whole-branch review found a change the changelog does not mark
+  breaking: 1.x sends the API key as `Authorization: Bearer` instead of
+  `X-Api-Key`. The Anthropic API accepts both; a gateway behind
+  `ANTHROPIC_BASE_URL` that reads only `X-Api-Key` does not. With the API
+  version and the richer error text, that made the changeset `minor`
+  (operator decision). The SDK's license also moves from MIT to Apache-2.0.
+- No source file changes. A new test builds a real `Anthropic` client with an
+  injected `fetch` and drives `AnthropicVerifier` through it: the
+  `json_schema` output format, `parsed_output`, `usage` and the `APIError`
+  wrap (written and run on 0.116.0 first), then the API-version and auth
+  headers. The provider tests elsewhere inject a stub client, so none of
+  them ran the SDK's own `parse`.
+
 ### Phase 379 — clear the critical vite advisory (rec-20261216-004)
 
 **Objective.** GHSA-p4f5-76q4-ffq7 (critical, published 2026-12-16): a

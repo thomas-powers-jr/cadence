@@ -1,0 +1,11 @@
+{
+  "bypasses": [],
+  "roughTasks": [
+    {
+      "id": "T2",
+      "status": "DONE_WITH_CONCERNS",
+      "notes": "On @anthropic-ai/sdk 1.22.0 (installed version 1.22.0): red first on 0.116.0 -> AC-1 expected '^0.116.0' to be '^1.22.0'; AC-6 records missing; AC-7 expected '2023-06-01' to be '2026-10-21' (the before value). After bump: npx vitest run tests/verify/anthropic-sdk-real-client.test.ts tests/docs/phase378-anthropic-sdk-1x.test.ts -> 2 files, 7 tests passed; core typecheck (src + tests) exit 0. Lockfile: removed/added keys as listed; as-built vitest peer suffix (@opentelemetry/api@1.10.0) on vitest's snapshot key, 7 importer version lines and 1 vitest: ref; vitest stays 4.1.12; DRAFT amended and re-approved. Reviewer: no Critical/Important; tests/docs 104 files pass; both Minors applied. CONCERN: npx pnpm@11 audit reports critical GHSA-p4f5-76q4-ffq7 (vite 7.3.7, fix 7.3.8), published 2026-12-16T17:26Z; identical on main's lockfile, not caused by this phase; operator chose to fix it in a separate phase first, then rebase 378."
+    }
+  ],
+  "findings": {}
+}
