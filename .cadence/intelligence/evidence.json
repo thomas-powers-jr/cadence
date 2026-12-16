@@ -3670,6 +3670,13 @@
       "kind": "note",
       "summary": "phase 377 prototype: website build with minimatch 11.0.13 fails 'mini.matchOne is not a function' in typedoc 0.28.20",
       "createdAt": "2026-12-16T01:15:36.235Z"
+    },
+    {
+      "id": "ev-20261216-005",
+      "recommendationId": "rec-20261216-004",
+      "kind": "note",
+      "summary": "npx -y pnpm@11 audit --json on main's lockfile (c1660d53): critical 1, vite GHSA-p4f5-76q4-ffq7; gh api /advisories/GHSA-p4f5-76q4-ffq7 published_at 2026-12-16T17:26:37Z",
+      "createdAt": "2026-12-16T19:16:28.966Z"
     }
   ]
 }
