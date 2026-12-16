@@ -1525,6 +1525,10 @@ changeset (example/test-only change, no published-package surface).*
   vitest `^4.1.12` everywhere); the withdrawn picomatch exception row is
   removed; website minimatch stays on 10.x for typedoc (rec-20261216-001,
   rec-20261216-002).
+- **Phase 379** — clear the critical vite advisory GHSA-p4f5-76q4-ffq7:
+  the root override key that holds vitest's dev-only vite peer on 7.x is
+  raised in place from `^7.3.7` to `^7.3.8`, and the root lockfile resolves
+  vite 7.3.8 (rec-20261216-004).
 
 
 

@@ -1,0 +1,35 @@
+{
+  "draftId": "379-01",
+  "tasks": {
+    "T1": {
+      "status": "DONE",
+      "notes": "Red before the fix: npx vitest run tests/docs/phase379-vite-rce-advisory.test.ts -> 3 failed: AC-1 targets still ^7.3.7; AC-2 'vite 7.3.7 below 7.3.8'; AC-3 records missing. eslint + tsc -p tsconfig.test.json clean. Independent review folded into T2's reviewer (same file goes green there).",
+      "touchedFiles": [
+        "packages/core/tests/docs/phase379-vite-rce-advisory.test.ts"
+      ],
+      "updatedAt": "2026-12-16T19:22:19.225Z",
+      "execution": "inline",
+      "hooksObserved": true
+    },
+    "T2": {
+      "status": "DONE",
+      "notes": "Override vite@^6||^7||^8 ^7.3.7 -> ^7.3.8. Plain pnpm install kept vite 7.3.7 (phase 334 As built); deleted the two vite@7.3.7 blocks and re-ran pnpm install -> vite 7.3.8. git diff -U0 pnpm-lock.yaml: 19 removed / 19 added, all pure 7.3.7->7.3.8 swaps except the integrity line, which equals npm view vite@7.3.8 dist.integrity; pnpm install --frozen-lockfile passes. phase379 + phase334 tests: 2 files, 8 tests passed. npx pnpm@11 audit (root): info 0, low 0, moderate 0, high 0, critical 0. Independent reviewer (T1+T2): no Critical/Important.",
+      "touchedFiles": [
+        "package.json",
+        "packages/core/tests/docs/phase334-vite-high-advisory.test.ts",
+        "pnpm-lock.yaml"
+      ],
+      "updatedAt": "2026-12-16T19:26:42.674Z",
+      "execution": "inline",
+      "hooksObserved": true
+    },
+    "T3": {
+      "status": "DONE",
+      "notes": "pnpm turbo run lint typecheck test build --force -> Tasks: 28 successful, 28 total (exit 0). core: 622 files passed | 1 skipped, 6239 tests passed | 16 skipped; types 440, testkit 14, host-toolkit 96, host-codex 73, host-claude-code 142, checkpoint 467 passed | 2 skipped.",
+      "touchedFiles": [],
+      "updatedAt": "2026-12-16T19:31:43.684Z",
+      "execution": "inline",
+      "hooksObserved": true
+    }
+  }
+}

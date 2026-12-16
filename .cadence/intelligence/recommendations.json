@@ -14011,10 +14011,43 @@
       "assumptionIds": [],
       "decisionIds": [],
       "convertedToPhaseId": "377-clear-dependabot-advisories",
-      "createdAt": "2026-12-16T00:53:37.975Z",
-      "updatedAt": "2026-12-16T02:08:34.054Z",
       "shippedRef": "phase 377 (377-01): Dependabot advisories cleared by override floors and dependency bumps; withdrawn picomatch exception removed",
       "archivedAt": "2026-12-16T02:08:34.054Z",
+      "archiveReason": "shipped",
+      "createdAt": "2026-12-16T00:53:37.975Z",
+      "updatedAt": "2026-12-16T02:08:34.054Z"
+    },
+    {
+      "id": "rec-20261216-004",
+      "title": "Raise the root vite override floor to ^7.3.8 for GHSA-p4f5-76q4-ffq7 (critical)",
+      "summary": "GHSA-p4f5-76q4-ffq7 (critical, published 2026-12-16T17:26Z): a network-exposed Vite dev server permits remote code execution; vulnerable >=7.0.0 <7.3.8 on the 7.x line (fix 7.3.8). The root pnpm-lock.yaml resolves dev-only vite 7.3.7 (vitest's peer) through phase 260/334's override key 'vite@^6.0.0 || ^7.0.0 || ^8.0.0' -> ^7.3.7, so npx pnpm@11 audit reports 1 critical on main and the security workflow's audit job (blocks on high/critical) fails every PR. website/pnpm-lock.yaml resolves vite 8.4.4, outside the range. Fix the phase 334 way: raise the same key in place to ^7.3.8 and regenerate the root lockfile; phase334-vite-high-advisory.test.ts's expected range moves forward with a superseded-by note. No published package's runtime dependencies change.",
+      "source": "manual",
+      "status": "shipped",
+      "readiness": "ready-for-cadence-spec",
+      "priority": "critical",
+      "leverageScore": 5,
+      "riskScore": 5,
+      "confidence": 0.7,
+      "decayState": "fresh",
+      "affectedAreas": [
+        "dependencies",
+        "security"
+      ],
+      "affectedFiles": [
+        "package.json",
+        "pnpm-lock.yaml"
+      ],
+      "suggestedBackendAction": "cadence milestone propose",
+      "evidenceIds": [
+        "ev-20261216-005"
+      ],
+      "assumptionIds": [],
+      "decisionIds": [],
+      "convertedToPhaseId": "379-vite-rce-advisory",
+      "createdAt": "2026-12-16T19:16:28.966Z",
+      "updatedAt": "2026-12-16T19:42:05.518Z",
+      "shippedRef": "phase 379 (379-01): root vite override ^7.3.8, lockfile vite 7.3.8; GHSA-p4f5-76q4-ffq7 cleared",
+      "archivedAt": "2026-12-16T19:42:05.518Z",
       "archiveReason": "shipped"
     }
   ]
