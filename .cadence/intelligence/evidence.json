@@ -3677,6 +3677,20 @@
       "kind": "note",
       "summary": "npx -y pnpm@11 audit --json on main's lockfile (c1660d53): critical 1, vite GHSA-p4f5-76q4-ffq7; gh api /advisories/GHSA-p4f5-76q4-ffq7 published_at 2026-12-16T17:26:37Z",
       "createdAt": "2026-12-16T19:16:28.966Z"
+    },
+    {
+      "id": "ev-20261216-003",
+      "recommendationId": "rec-20261216-003",
+      "kind": "note",
+      "summary": "dependabot PR #476 (conflicting); npm view @anthropic-ai/sdk dist-tags latest=1.22.0; upstream CHANGELOG.md 0.117.0-1.22.0",
+      "createdAt": "2026-12-16T18:45:48.281Z"
+    },
+    {
+      "id": "ev-20261216-004",
+      "recommendationId": "rec-20261216-003",
+      "kind": "note",
+      "summary": "Correction to this rec's summary (2026-12-16 literal DRAFT review, verified against src/client.ts at sdk-v0.116.0 and sdk-v1.22.0): the only BREAKING CHANGES entry in 0.117-1.22 is 1.0.0's 'add support for new API version 2026-10-21'; the client sends anthropic-version 2026-10-21 where 0.116.0 sends 2023-06-01. The messages-description note removal is a Documentation entry, not breaking. Under 2026-10-21 Messages requests sending temperature/top_p/top_k, a document block in an assistant message, or citations in a user message get a 400 (platform.claude.com/docs/en/api/migration-2026-10-21); no packages/*/src file sends these. Also: @opentelemetry/api already appears in pnpm-lock.yaml as vitest's optional peer; 1.22.0 adds its first package entry (1.10.0). Operator confirmed 1.22.0 after this correction.",
+      "createdAt": "2026-12-16T18:53:26.319Z"
     }
   ]
 }

@@ -1,0 +1,214 @@
+{
+  "schemaVersion": 2,
+  "draftId": "378-01",
+  "completedAt": "2026-12-16T20:30:32.165Z",
+  "acResults": [
+    {
+      "id": "AC-1",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-2",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-3",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-4",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-5",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-6",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-7",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-8",
+      "pass": true,
+      "evidence": "ai-verified"
+    }
+  ],
+  "gates": [
+    {
+      "gate": "draft-read",
+      "status": "ran"
+    },
+    {
+      "gate": "structural-verifier",
+      "status": "ran"
+    },
+    {
+      "gate": "boundary-scan",
+      "status": "skipped",
+      "skipReason": "boundaryEnforcement is not \"block\""
+    },
+    {
+      "gate": "task-verify-required",
+      "status": "ran"
+    },
+    {
+      "gate": "build-test-must-pass",
+      "status": "ran"
+    },
+    {
+      "gate": "test-coverage",
+      "status": "ran"
+    },
+    {
+      "gate": "interactive-verdict",
+      "status": "skipped",
+      "skipReason": "not requested (no --deep / --interactive, not in gate set)"
+    },
+    {
+      "gate": "deep-verify",
+      "status": "ran",
+      "observedProvider": "host-cli",
+      "hostCliIsolation": [
+        "--ignore-user-config"
+      ]
+    },
+    {
+      "gate": "code-review",
+      "status": "ran",
+      "provider": "host-cli",
+      "providerSelection": "configured",
+      "hostCliIsolation": [
+        "--ignore-user-config"
+      ]
+    },
+    {
+      "gate": "security-audit",
+      "status": "skipped",
+      "skipReason": "not in the active tier × profile gate set"
+    }
+  ],
+  "taskResults": [
+    {
+      "id": "T1",
+      "status": "DONE",
+      "notes": "Characterization on @anthropic-ai/sdk 0.116.0 (packages/core/node_modules/@anthropic-ai/sdk/package.json version 0.116.0): npx vitest run tests/verify/anthropic-sdk-real-client.test.ts --coverage.enabled=false -> Test Files 1 passed (1), Tests 3 passed (3) [378-01/AC-2, AC-3, AC-4]. eslint and tsc -p tsconfig.test.json clean. Independent reviewer: no Critical/Important; Minor 1 applied (anchored toMatch for URL and error prefix).",
+      "execution": "inline"
+    },
+    {
+      "id": "T2",
+      "status": "DONE_WITH_CONCERNS",
+      "notes": "On @anthropic-ai/sdk 1.22.0 (installed version 1.22.0): red first on 0.116.0 -> AC-1 expected '^0.116.0' to be '^1.22.0'; AC-6 records missing; AC-7 expected '2023-06-01' to be '2026-10-21' (the before value). After bump: npx vitest run tests/verify/anthropic-sdk-real-client.test.ts tests/docs/phase378-anthropic-sdk-1x.test.ts -> 2 files, 7 tests passed; core typecheck (src + tests) exit 0. Lockfile: removed/added keys as listed; as-built vitest peer suffix (@opentelemetry/api@1.10.0) on vitest's snapshot key, 7 importer version lines and 1 vitest: ref; vitest stays 4.1.12; DRAFT amended and re-approved. Reviewer: no Critical/Important; tests/docs 104 files pass; both Minors applied. CONCERN: npx pnpm@11 audit reports critical GHSA-p4f5-76q4-ffq7 (vite 7.3.7, fix 7.3.8), published 2026-12-16T17:26Z; identical on main's lockfile, not caused by this phase; operator chose to fix it in a separate phase first, then rebase 378.",
+      "execution": "inline"
+    },
+    {
+      "id": "T3",
+      "status": "DONE",
+      "notes": "Rebased onto origin/main e831b7d6 (phase 379): records kept both entries; ledger merged by id; lockfile regenerated (vite stays 7.3.8). pnpm turbo run lint typecheck test build --force -> 28/28; core 624 files, 6246 tests passed. Built-output load: AnthropicVerifier/pingProvider = function on SDK 1.22.0; request-options.d.ts present. Then, after the whole-branch review (auth header): DRAFT amended + re-approved with AC-8 (Authorization: Bearer, no X-Api-Key; before value X-Api-Key from src/client.ts at sdk-v0.116.0), changeset minor (operator decision) disclosing API version, auth header, error text, license; tests hardened (one request on the 400 path; ANTHROPIC_CUSTOM_HEADERS/ANTHROPIC_AUTH_TOKEN stubbed empty, and the file still passes with hostile values set). Re-run: tests/docs + anthropic-sdk-real-client -> 106 files, 572 passed | 7 skipped; real-client 5/5; eslint + tsc clean.",
+      "execution": "inline"
+    }
+  ],
+  "decisions": [],
+  "deferred": [],
+  "skillAudit": {
+    "required": [
+      "phase-build"
+    ],
+    "invoked": [
+      "phase-build"
+    ],
+    "provenance": [
+      {
+        "skill": "phase-build",
+        "source": "pack:cadence/core-skills"
+      }
+    ]
+  },
+  "coverageScheme": "phase-qualified",
+  "coverageMode": "assertion",
+  "deepVerify": {
+    "AC-1": {
+      "pass": true,
+      "reason": "Manifest and core importer declare ^1.22.0; importer resolves 1.22.0(zod@4.6.7). The linked test checks all three values.",
+      "provider": "host-cli"
+    },
+    "AC-2": {
+      "pass": true,
+      "reason": "The linked test drives AnthropicVerifier through the real SDK with an injected OK response and asserts exact verdicts, provider and token usage.",
+      "provider": "host-cli"
+    },
+    "AC-3": {
+      "pass": true,
+      "reason": "The real-client test records fetch arguments and checks the /v1/messages suffix, string body, json_schema format and schema properties containing verdicts.",
+      "provider": "host-cli"
+    },
+    "AC-4": {
+      "pass": true,
+      "reason": "The test supplies the specified JSON HTTP 400 response and asserts an Error with the anchored /^AnthropicVerifier API error \\(400\\)/ prefix.",
+      "provider": "host-cli"
+    },
+    "AC-5": {
+      "pass": true,
+      "reason": "The core importer resolves zod@4.6.7. The linked test extracts that peer and numerically compares its first three version components against 4.6.6.",
+      "provider": "host-cli"
+    },
+    "AC-6": {
+      "pass": true,
+      "reason": "Both phase records are added with the required prefixes; the linked test reads ROADMAP.md and MILESTONES.md and checks matching line starts.",
+      "provider": "host-cli"
+    },
+    "AC-7": {
+      "pass": true,
+      "reason": "The SDK upgrade is exercised through a real client; the linked test checks the recorded request's anthropic-version header equals 2026-10-21.",
+      "provider": "host-cli"
+    },
+    "AC-8": {
+      "pass": true,
+      "reason": "Both environment variables are stubbed empty. The real-client test asserts exactly one request, Authorization: Bearer test and no x-api-key header.",
+      "provider": "host-cli"
+    }
+  },
+  "deepVerifyMeta": {
+    "diffProvided": true,
+    "diffBytes": 22258,
+    "truncated": false,
+    "filesCount": 7,
+    "provider": "host-cli"
+  },
+  "codeReview": {},
+  "stateAtSettle": {
+    "loopPositionBeforeSettle": "BUILD",
+    "revision": 43,
+    "sessionSubagentSpawns": 11
+  },
+  "assurance": {
+    "verifierRollup": [
+      {
+        "provider": "host-cli",
+        "gateCount": 1
+      }
+    ],
+    "evidenceTally": {
+      "ai-verified": 8,
+      "executed": 0,
+      "assertion": 0,
+      "mention": 0,
+      "unverified": 0
+    },
+    "overall": "strong"
+  },
+  "contentHash": {
+    "algorithm": "sha256",
+    "value": "a48e67aebd3d6f3723c3adea87c165b14a28cfd062c7c2c4dd7fcb6f6911a00e"
+  }
+}

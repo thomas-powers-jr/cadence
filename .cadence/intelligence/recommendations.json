@@ -14044,10 +14044,44 @@
       "assumptionIds": [],
       "decisionIds": [],
       "convertedToPhaseId": "379-vite-rce-advisory",
-      "createdAt": "2026-12-16T19:16:28.966Z",
-      "updatedAt": "2026-12-16T19:42:05.518Z",
       "shippedRef": "phase 379 (379-01): root vite override ^7.3.8, lockfile vite 7.3.8; GHSA-p4f5-76q4-ffq7 cleared",
       "archivedAt": "2026-12-16T19:42:05.518Z",
+      "archiveReason": "shipped",
+      "createdAt": "2026-12-16T19:16:28.966Z",
+      "updatedAt": "2026-12-16T19:42:05.518Z"
+    },
+    {
+      "id": "rec-20261216-003",
+      "title": "Bump @anthropic-ai/sdk 0.116.0 -> 1.22.0 in cadence-core (supersedes dependabot #476)",
+      "summary": "cadence-core depends on @anthropic-ai/sdk ^0.116.0, the client behind the anthropic provider of seven review agents (verify/: anthropic-verifier, code-review, per-task, plan-review, security-audit, spec-review, ui-spec-review) and activate/ping. Dependabot #476 targets 0.120.0, is stale, and conflicts with main after phase 377. npm latest is 1.22.0 (2026-12-16); the 0.x line ends at 0.137.0; 1.0.0 shipped 2026-10-21; its only BREAKING CHANGES entry adds API version 2026-10-21 (the client sends anthropic-version 2026-10-21 instead of 2023-06-01), and 1.x also sends the API key as Authorization: Bearer instead of X-Api-Key (not marked breaking upstream). Upstream changelog 0.117-1.22 items near this repo's calls: 0.121 Standard Schema support in the structured-output helpers (helpers/zod zodOutputFormat); 0.122 beta Skills type rename (unused here); 0.129 deprecates the betas param (not passed here); 1.x output-format helpers send a .describe() written next to a $ref (no .describe() in this repo's verify schemas); 1.x throws a clear error for a Zod 3 schema (this repo uses zod/v4). 1.22.0 adds @opentelemetry/api ^1.4.1 as a runtime dependency (new to pnpm-lock.yaml) and narrows standardwebhooks to >=1.0.0 <1.4.0; its exports map keeps ./helpers/*. Repo checks: no doc/test pins 0.116, no @anthropic-ai/sdk/internal import (one comment in security-audit.ts), one zod copy (4.6.7). Runtime dependency of a published package, so it needs a changeset.",
+      "source": "manual",
+      "status": "shipped",
+      "readiness": "ready-for-cadence-spec",
+      "priority": "medium",
+      "leverageScore": 5,
+      "riskScore": 5,
+      "confidence": 0.7,
+      "decayState": "fresh",
+      "affectedAreas": [
+        "dependencies",
+        "verify"
+      ],
+      "affectedFiles": [
+        "packages/core/package.json",
+        "pnpm-lock.yaml"
+      ],
+      "suggestedBackendAction": "cadence milestone propose",
+      "evidenceIds": [
+        "ev-20261216-003",
+        "ev-20261216-004"
+      ],
+      "assumptionIds": [],
+      "decisionIds": [],
+      "convertedToPhaseId": "378-anthropic-sdk-1x",
+      "createdAt": "2026-12-16T18:45:48.281Z",
+      "updatedAt": "2026-12-16T20:30:50.749Z",
+      "shippedRef": "phase 378 (378-01): cadence-core @anthropic-ai/sdk ^1.22.0 (API version 2026-10-21, Authorization: Bearer); supersedes dependabot #476",
+      "archivedAt": "2026-12-16T20:30:50.749Z",
       "archiveReason": "shipped"
     }
   ]

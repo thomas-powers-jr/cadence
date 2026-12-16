@@ -1525,6 +1525,13 @@ changeset (example/test-only change, no published-package surface).*
   vitest `^4.1.12` everywhere); the withdrawn picomatch exception row is
   removed; website minimatch stays on 10.x for typedoc (rec-20261216-001,
   rec-20261216-002).
+- **Phase 378** — `@anthropic-ai/sdk` `^0.116.0` -> `^1.22.0` in
+  cadence-core, superseding Dependabot #476: requests now send API version
+  2026-10-21, which the providers' request shapes satisfy, and the API key
+  as `Authorization: Bearer` (changeset `minor`); the SDK adds
+  `@opentelemetry/api` as a transitive dependency; a real SDK client with an
+  injected `fetch` now characterizes what the providers rely on
+  (rec-20261216-003).
 - **Phase 379** — clear the critical vite advisory GHSA-p4f5-76q4-ffq7:
   the root override key that holds vitest's dev-only vite peer on 7.x is
   raised in place from `^7.3.7` to `^7.3.8`, and the root lockfile resolves
