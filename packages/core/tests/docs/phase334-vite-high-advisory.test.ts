@@ -33,8 +33,11 @@ const atOrAbove = (version: string, floor: Floor): boolean => {
 // The vite key is phase 260's existing selector (it matches vitest's
 // `^6 || ^7 || ^8` peer and is what holds vite on the 7.x line), raised in
 // place from ^7.3.5 rather than stacked with a second overlapping vite key.
+// Superseded by 379-01: the same key was raised in place again, ^7.3.7 ->
+// ^7.3.8, for GHSA-p4f5-76q4-ffq7 (critical); this phase's 7.3.7 floor still
+// holds, so it stays.
 const PHASE_334_TARGETS: { target: Target; floor: Floor }[] = [
-  { target: { package: 'vite', sourceVersion: '^6.0.0 || ^7.0.0 || ^8.0.0', range: '^7.3.7' }, floor: [7, 3, 7] },
+  { target: { package: 'vite', sourceVersion: '^6.0.0 || ^7.0.0 || ^8.0.0', range: '^7.3.8' }, floor: [7, 3, 7] },
   { target: { package: 'launch-editor', sourceVersion: '<2.14.2', range: '^2.14.2' }, floor: [2, 14, 2] },
 ];
 

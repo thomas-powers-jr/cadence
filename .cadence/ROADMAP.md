@@ -5483,6 +5483,28 @@ GitHub had since withdrawn.
   carry "superseded by 377-01" notes. No published package's runtime
   dependencies change, so no changeset.
 
+### Phase 379 — clear the critical vite advisory (rec-20261216-004)
+
+**Objective.** GHSA-p4f5-76q4-ffq7 (critical, published 2026-12-16): a
+network-exposed Vite dev server permits remote code execution; vite
+`>=7.0.0 <7.3.8` is vulnerable on the 7.x line. The root lockfile resolved
+the dev-only vite 7.3.7 that vitest pulls in as a peer, so the security
+workflow's audit job, which blocks on high or critical, failed on every PR.
+The website lockfile's vite 8.4.4 is outside the advisory.
+
+**As built.**
+- The root override key `vite@^6.0.0 || ^7.0.0 || ^8.0.0` (phase 260's
+  selector, raised by phase 334) is raised in place from `^7.3.7` to
+  `^7.3.8`; one vite key, still the 7.x line.
+- A plain `pnpm install` kept the locked vite 7.3.7 peer, as phase 334
+  recorded for 7.3.6. Deleting the two stale `vite@7.3.7` lockfile blocks and
+  re-running `pnpm install` resolved 7.3.8; the lockfile diff is the 7.3.7 ->
+  7.3.8 swap on 18 lines plus the integrity line, and
+  `pnpm install --frozen-lockfile` passes.
+- `phase334-vite-high-advisory.test.ts`'s expected vite range moves to
+  `^7.3.8` with a "superseded by 379-01" note; its 7.3.7 floor stays. No
+  published package changes, so no changeset.
+
 ### Phase 237 — Invariant promotion from recurring findings *(sketch — contingent)*
 
 **Gate to entry.** Phase 236 settled and has produced enough routed findings for
