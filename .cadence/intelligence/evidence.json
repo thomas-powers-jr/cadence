@@ -3656,6 +3656,20 @@
       "kind": "note",
       "summary": "Phase 375 whole-branch review, minor findings 1-3 (2026-12-15)",
       "createdAt": "2026-12-15T02:28:50.452Z"
+    },
+    {
+      "id": "ev-20261216-001",
+      "recommendationId": "rec-20261216-001",
+      "kind": "note",
+      "summary": "gh api dependabot/alerts state=open (2026-12-15): 26 alerts; gh api advisories/GHSA-fc5q-39xc-vjpf: Withdrawn",
+      "createdAt": "2026-12-16T00:53:37.975Z"
+    },
+    {
+      "id": "ev-20261216-002",
+      "recommendationId": "rec-20261216-002",
+      "kind": "note",
+      "summary": "phase 377 prototype: website build with minimatch 11.0.13 fails 'mini.matchOne is not a function' in typedoc 0.28.20",
+      "createdAt": "2026-12-16T01:15:36.235Z"
     }
   ]
 }

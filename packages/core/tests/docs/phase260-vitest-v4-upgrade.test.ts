@@ -23,11 +23,14 @@ const WORKSPACE_PACKAGE_JSONS = [
 ];
 
 describe('vitest 2->4 upgrade — real, current repo state (260-01)', () => {
-  it('declares vitest ^4.1.10 across root + every packages/* workspace + website, with no direct vite devDependency (260-01/AC-1)', () => {
+  // Superseded by 377-01: the shared range moved from ^4.1.10 to ^4.1.12
+  // (GHSA-qxg6-89mg-rqv8 / GHSA-xp26-3454-mjgp, @vitest/mocker <4.1.12),
+  // raised in every workspace at once so the identical-range rule below holds.
+  it('declares vitest ^4.1.12 across root + every packages/* workspace + website, with no direct vite devDependency (260-01/AC-1)', () => {
     for (const relPath of WORKSPACE_PACKAGE_JSONS) {
       const pkg = JSON.parse(readFileSync(join(ROOT, relPath), 'utf8'));
       const declared = pkg.devDependencies?.vitest ?? pkg.dependencies?.vitest;
-      expect(declared, `${relPath} should declare vitest`).toBe('^4.1.10');
+      expect(declared, `${relPath} should declare vitest`).toBe('^4.1.12');
       expect(pkg.devDependencies?.vite ?? pkg.dependencies?.vite, `${relPath} must not add vite as a direct dependency`).toBeUndefined();
     }
   });
@@ -81,7 +84,7 @@ describe('vitest 2->4 upgrade — real, current repo state (260-01)', () => {
       }),
     );
     expect(versions.size, 'every workspace must declare the exact same vitest range').toBe(1);
-    expect([...versions][0]).toBe('^4.1.10');
+    expect([...versions][0]).toBe('^4.1.12');
   });
 
   it('removes the 3 resolved vitest/vite/postcss audit exceptions and their Deferred section; the hono row it left intact has since been removed too (260-01/AC-5, hono clause superseded by 297-01/AC-3)', () => {

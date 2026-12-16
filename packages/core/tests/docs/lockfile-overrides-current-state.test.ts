@@ -45,7 +45,10 @@ describe('lockfile overrides — real, current repo state (253-01, AC-1 and AC-2
     // Phase 330 supersedes phase 297's `<3.1.6: ^3.1.6`: 3.1.7 then carried a
     // moderate advisory patched in >=3.1.8, so the key and target both move
     // to 3.1.8 (phase330-root-moderate-advisories.test.ts pins the full set).
-    expect(targets).toContainEqual({ package: 'fast-uri', sourceVersion: '<3.1.8', range: '^3.1.8' });
+    // 377-01 supersedes phase 330's `<3.1.8: ^3.1.8`: 3.1.8 carried an alert
+    // fixed in 3.1.9, so the key becomes the major-scoped `^3.0.0` and the
+    // floor moves to 3.1.9 (phase377-root-advisories.test.ts pins it).
+    expect(targets).toContainEqual({ package: 'fast-uri', sourceVersion: '^3.0.0', range: '^3.1.9' });
     expect(targets.filter((t: { package: string; sourceVersion: string }) => t.package === 'fast-uri' && t.sourceVersion === '<3.1.6')).toEqual([]);
     // brace-expansion 5.x line: retargeted to the real patched floor, as a
     // RANGE key. Phase 253 pinned `brace-expansion@5.0.6: ^5.0.9`; once the

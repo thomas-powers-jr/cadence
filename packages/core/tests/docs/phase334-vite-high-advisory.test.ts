@@ -122,7 +122,7 @@ describe('published package manifests untouched', () => {
     .map((path) => JSON.parse(readFileSync(path, 'utf8')))
     .filter((manifest) => manifest.private !== true);
 
-  it('declares no direct vite or launch-editor dependency and keeps every vitest specifier (334-01/AC-3)', () => {
+  it('declares no direct vite or launch-editor dependency and keeps every vitest specifier at the shared range, ^4.1.12 since 377-01 (334-01/AC-3)', () => {
     for (const manifest of manifests) {
       for (const name of ['vite', 'launch-editor']) {
         expect(manifest.dependencies?.[name], `${manifest.name} dependencies.${name}`).toBeUndefined();
@@ -135,7 +135,9 @@ describe('published package manifests untouched', () => {
     // three host packages; types declares none).
     expect(withVitest.length).toBeGreaterThanOrEqual(4);
     for (const manifest of withVitest) {
-      expect(manifest.devDependencies.vitest, `${manifest.name} vitest specifier`).toBe('^4.1.10');
+      // Superseded by 377-01: every workspace's vitest specifier moved from
+      // ^4.1.10 to ^4.1.12 (the @vitest/mocker <4.1.12 advisories).
+      expect(manifest.devDependencies.vitest, `${manifest.name} vitest specifier`).toBe('^4.1.12');
     }
   });
 });

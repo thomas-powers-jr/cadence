@@ -49,6 +49,6 @@
   "devDependencies": {
     "@thomas-powers-jr/cadence-testkit": "workspace:*",
     "@thomas-powers-jr/cadence-types": "workspace:*",
-    "vitest": "^4.1.10"
+    "vitest": "^4.1.12"
   }
 }
