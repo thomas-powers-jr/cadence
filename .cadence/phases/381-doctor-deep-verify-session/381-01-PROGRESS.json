@@ -1,0 +1,26 @@
+{
+  "draftId": "381-01",
+  "tasks": {
+    "T1": {
+      "status": "DONE",
+      "notes": "",
+      "touchedFiles": [
+        "docs/providers.md",
+        "docs/reference/commands.md",
+        "packages/core/src/doctor/run.ts",
+        ".changeset/381-doctor-deep-verify-session.md",
+        "packages/core/tests/docs/phase381-readiness-session-warning.test.ts",
+        "packages/core/tests/doctor/deep-verify-session-readiness.test.ts"
+      ],
+      "updatedAt": "2026-12-17T19:18:40.354Z",
+      "hooksObserved": true
+    },
+    "T2": {
+      "status": "DONE",
+      "notes": "",
+      "touchedFiles": [],
+      "updatedAt": "2026-12-17T19:27:48.664Z",
+      "hooksObserved": true
+    }
+  }
+}
