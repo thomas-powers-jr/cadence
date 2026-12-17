@@ -5589,6 +5589,31 @@ every deep-verify review started from that shell to mock (or refuse, under
   checked by a bounded doc-content test.
 - Changeset: `@thomas-powers-jr/cadence-core` patch.
 
+### Phase 382 — verify phase names a failed test command by its program only (rec-20261121-002)
+
+**Objective.** When the configured `verification.testCommand` failed,
+`cadence verify phase` printed `verify phase: test command failed: <full
+command> exited <code>` to stderr. Decision dec-20261116-001 says every notice
+names the test command by its program only, because its arguments can hold
+secrets; `displayCommand` in `packages/core/src/verify/test-runner.ts`
+implements that rule and settle's notices already used it. The gap was found
+by the 348-01 DRAFT review.
+
+**As built.**
+- `packages/core/src/services/verify.ts` prints
+  `displayCommand(testResult.command ?? '<unknown command>')`, so a failing
+  run shows, for example, `node [arguments not shown]`. `testResult.command`
+  is typed `string | undefined`; the `?? '<unknown command>'` fallback is the
+  one `packages/core/src/gates/build-test-must-pass.ts` uses, so a failed run
+  with no recorded command prints `<unknown command>` instead of `undefined`.
+  `displayCommand` is imported, not changed: nothing under
+  `packages/core/src/verify/` is edited. Stdout, `--json` and exit codes are
+  unchanged.
+- The `verify phase` part of `docs/reference/commands.md` gains a paragraph
+  after its exit codes saying how a failing test command is reported, checked
+  by a bounded doc-content test.
+- Changeset: `@thomas-powers-jr/cadence-core` patch.
+
 ### Phase 237 — Invariant promotion from recurring findings *(sketch — contingent)*
 
 **Gate to entry.** Phase 236 settled and has produced enough routed findings for

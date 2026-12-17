@@ -1752,22 +1752,6 @@ medium finding at packages/core/src/handoff/precompact.ts:245: Git collection ca
 
 medium finding at packages/core/src/services/settle-dry-run-report.ts:226: Verifier-failure paths produce no `g.provider`; this report omits the configured provider despite promising every gate outcome includes one. Preserve/report it for failed code/security reviews.
 
-## rec-20261121-002 — cadence verify phase prints the full test command on failure, bypassing the program-only rule
-
-- status: candidate
-- ready: ready-for-cadence-spec
-- priority: medium
-- leverage: 5/10
-- risk: 5/10
-- confidence: 70%
-- decay: fresh
-- areas: verify, redaction
-- files: packages/core/src/services/verify.ts
-- evidence: packages/core/src/services/verify.ts:313 interpolates testResult.command unredacted
-- next: cadence milestone propose
-
-services/verify.ts prints 'verify phase: test command failed: <full command> exited N' to stderr. dec-20261116-001 says every notice names the test command by its program only (displayCommand), because the arguments can hold secrets and no shape list is complete. Fix: print displayCommand(testResult.command). Found by the independent review of the 348-01 DRAFT (2026-11-21); out of scope for phase 348.
-
 ## rec-20261121-003 — settle --dry-run report: provider and flag details when a review agent fails
 
 - status: candidate
@@ -1971,3 +1955,19 @@ GHSA-c859-jr93-m5j4 and GHSA-g3hv-75wg-m249 (minimatch <=11.0.7, medium) stay in
 - next: cadence milestone propose
 
 On the Windows 11 dev box (24 cores, 63 GB), full pnpm test / turbo runs of packages/core fail 3-5 subprocess-heavy test files (settle-security-audit, zero-arg-dispatch, boundary-regression, boundary-scan, git-facts, build-task-boundary) with 20s/90s/120s timeouts, an EBUSY rmdir of a temp dir, and one git-facts fetched=false assertion. The same files pass when run alone (31/31). It blocks settle's build-test-must-pass gate locally (phase 319 settle refused 2026-09-27). Linux CI is canonical, so impact is local-only, but it makes local settle unusable on Windows.
+
+## rec-20261217-001 — cadence init prints the derived test command in full, outside dec-20261116-001's program-only rule
+
+- status: candidate
+- ready: needs-decision
+- priority: low
+- leverage: 5/10
+- risk: 5/10
+- confidence: 70%
+- decay: fresh
+- areas: init, redaction
+- files: packages/core/src/cli/commands/init.ts, packages/core/src/init/plan.ts
+- evidence: Phase 382 whole-branch review: init.ts:714 and plan.ts:652 interpolate testCommand raw into the init summary/plan text.
+- next: cadence milestone propose
+
+cadence init's summary (packages/core/src/cli/commands/init.ts:714) and its plan preview (packages/core/src/init/plan.ts:652) print '  test command  <full command>'. dec-20261116-001 says every notice names the test command by its program only (displayCommand), because its arguments can hold secrets. Here the command is the one init derived from package.json#scripts.test, not one the operator typed into config, so the risk is lower; the open question is whether the rule should cover init's own preview of what it is about to write. Found by the phase 382 whole-branch review (2026-12-17).

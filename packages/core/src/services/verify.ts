@@ -2,7 +2,7 @@ import { loadConfig } from '../config/loader.js';
 import { explainAcCoverage, type CoverageExplainResult } from '../verify/coverage.js';
 import { replayPhaseCoverage, type PhaseReplayResult } from '../verify/phase-replay.js';
 import { discoverChangedPhases, GitDiffError } from '../git/diff-strict.js';
-import { runTestCommand } from '../verify/test-runner.js';
+import { displayCommand, runTestCommand } from '../verify/test-runner.js';
 import { assertSafePhaseSlug, derivePhaseTaskId } from '../phases/id.js';
 import { SimpleStateBackend } from '../state/simple.js';
 import {
@@ -310,7 +310,7 @@ export async function runVerifyPhase(args: VerifyPhaseArgs, io: CommandIO): Prom
     const testResult = await runTestCommand(args.cwd, config.verification?.testCommand);
     testRun = testResult.ran ? { ran: true, passed: testResult.ok } : { ran: false };
     if (testResult.ran && !testResult.ok) {
-      io.err(`verify phase: test command failed: ${testResult.command} exited ${testResult.exitCode}\n`);
+      io.err(`verify phase: test command failed: ${displayCommand(testResult.command ?? '<unknown command>')} exited ${testResult.exitCode}\n`);
     }
   }
 

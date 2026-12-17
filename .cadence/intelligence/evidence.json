@@ -3810,6 +3810,13 @@
       "kind": "note",
       "summary": "Reproduced 2026-12-17 on main ebbede2f inside a Claude Code session (CLAUDECODE=1), repo verifier.provider host-cli, no CADENCE_HOST_CLI_BIN (resolves to claude, found on PATH): 'cadence doctor' reports 'ok verification-readiness: deep-verify uses host-cli with \"claude\" found; its login and the self-invocation guard are checked only when a review runs.' Any deep-verify review started from this shell would be forced to mock by the claude self-invocation guard, and no doctor check says so. Design: report it in verification-readiness (the deep-verify check), not by adding deep-verify to conduction-reachability, whose profile axis would misreport --deep.",
       "createdAt": "2026-12-17T19:07:32.331Z"
+    },
+    {
+      "id": "ev-20261217-007",
+      "recommendationId": "rec-20261217-001",
+      "kind": "note",
+      "summary": "Phase 382 whole-branch review: init.ts:714 and plan.ts:652 interpolate testCommand raw into the init summary/plan text.",
+      "createdAt": "2026-12-17T20:25:48.691Z"
     }
   ]
 }

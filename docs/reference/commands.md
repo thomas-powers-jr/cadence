@@ -2971,6 +2971,15 @@ file-scoped, so there is nothing to refuse over) or for a pre-scheme SUMMARY
 (the indeterminate branch above returns before the scoping guard is ever
 reached) — it is reachable only on the bare path.
 
+When the configured test command fails (phase 382), `verify phase` prints
+`verify phase: test command failed: <program> [arguments not shown] exited <code>`
+to stderr, naming the command by its program only (dec-20261116-001, because
+its arguments can hold secrets), the same rule settle's notices follow: a
+command with no arguments shows just its program, and one whose first word is
+not a plain program name shows `[command not shown]` (`<unknown command>` when
+no command was recorded). The full command stays
+in `.cadence/config.json`.
+
 **`historical-coverage-audit` options**
 
 | Option | Description |
