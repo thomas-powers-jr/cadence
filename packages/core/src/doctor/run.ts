@@ -857,6 +857,17 @@ export async function checkHandoffRetention(root: string): Promise<DoctorCheck> 
 }
 
 /**
+ * Whether the runtime self-invocation guard will block a `host-cli` review
+ * spawning `bin` from this environment: only a `claude`-family binary
+ * (`inferFamily`) inside a Claude Code session (`isClaudeCodeSession`). A
+ * `codex`-family binary is never blocked. Shared by `assessGateReachability`
+ * (phase 380) and `checkVerificationReadiness` (phase 381).
+ */
+function hostCliSessionBlocked(bin: string, env: NodeJS.ProcessEnv): boolean {
+  return inferFamily(bin) === 'claude' && isClaudeCodeSession(env);
+}
+
+/**
  * Surface whether real verification is actually wired (v1.22). Reuses the pure
  * `assessReadiness` (shared with `cadence activate`). `warning` when deep-verify
  * is mock (remedy: `cadence activate`), when deep-verify's provider lacks its
@@ -868,16 +879,24 @@ export async function checkHandoffRetention(root: string): Promise<DoctorCheck> 
  * caught and this did not). Phase 337: also `warning` when a `host-cli` seam's
  * binary will not launch (`seamsUnresolvable`) — reported after the deep-verify
  * branches and before the credential-downgrade one, naming any downgraded seams
- * in the same warning. `ok` otherwise. Read-only, best-effort, never throws
- * (doctor convention). `env` is injectable for deterministic tests.
+ * in the same warning. Phase 381: also `warning` when deep-verify's provider is
+ * `host-cli`, its binary is found, and `hostCliSessionBlocked(bin, env)` holds
+ * (a `claude`-family binary inside a Claude Code session, where the runtime
+ * self-invocation guard forces every deep-verify review to mock or refuse) —
+ * reported after the missing-binary branch and before the credential-downgrade
+ * one, naming any downgraded seams in the same warning. `ok` otherwise.
+ * Read-only, best-effort, never throws (doctor convention). `env` and the
+ * binary `presence` probe are injectable for deterministic tests; `runDoctor`
+ * passes no `presence`, so the real probe in `assessReadiness` is used.
  */
 export async function checkVerificationReadiness(
   root: string,
   env: NodeJS.ProcessEnv = process.env,
+  presence?: (bin: string) => boolean,
 ): Promise<DoctorCheck> {
   try {
     const config = await loadConfig(root);
-    const r = assessReadiness(config, env, root);
+    const r = assessReadiness(config, env, root, presence);
     // Phase 343 (T5): under `verification.fallback: "refuse"` an unreachable
     // seam refuses instead of falling back to mock, so the warnings below must
     // not promise a fallback. Absent / "mock" keeps every byte of the wording.
@@ -889,6 +908,20 @@ export async function checkVerificationReadiness(
     // `cadence activate`) itself says "will fall back to mock"; reword it here
     // only under refuse so the shared text stays untouched.
     const reason = refuse ? r.reason.replace(/will fall back to mock/g, refusePhrase) : r.reason;
+    // Shared by the missing-binary (phase 337) and session-block (phase 381)
+    // branches: the credential-downgraded seams note and the Claude Code login
+    // hint. Both empty when no seam is downgraded.
+    const alsoDowngradedNote = (): string =>
+      r.seamsDowngraded.length > 0
+        ? ` Also, ${r.seamsDowngraded.length} other ${r.seamsDowngraded.length === 1 ? 'seam' : 'seams'} ${willSilentlyFallBack} for want of credentials: ${r.seamsDowngraded
+            .map((seam) => `${seam} ('${seamProvider(config, seam)}')`)
+            .join(', ')}.`
+        : '';
+    const downgradedClaudeCodeHint = (): string =>
+      r.seamsDowngraded.some((seam) => seamProvider(config, seam) === 'anthropic') &&
+      isClaudeCodeSession(env)
+        ? ' Being logged into Claude Code does not supply ANTHROPIC_API_KEY; that is a separate credential.'
+        : '';
     if (r.provider === 'mock') {
       // Phase 104: source the honesty wording from the single MOCK_VERIFIER_NOTICE.
       // Phase 264 (T4): append the neutral MOCK_VERIFIER_CAPABILITY fact alongside
@@ -941,17 +974,8 @@ export async function checkVerificationReadiness(
       // Only the host-cli reason names the binary; for any other deep-verify
       // provider, name it here (a substring test could match a short bin name).
       const binNote = r.provider === 'host-cli' ? '' : ` The host CLI binary is "${bin}".`;
-      const downgradedNote =
-        r.seamsDowngraded.length > 0
-          ? ` Also, ${r.seamsDowngraded.length} other ${r.seamsDowngraded.length === 1 ? 'seam' : 'seams'} ${willSilentlyFallBack} for want of credentials: ${r.seamsDowngraded
-              .map((seam) => `${seam} ('${seamProvider(config, seam)}')`)
-              .join(', ')}.`
-          : '';
-      const claudeCodeHint =
-        r.seamsDowngraded.some((seam) => seamProvider(config, seam) === 'anthropic') &&
-        isClaudeCodeSession(env)
-          ? ' Being logged into Claude Code does not supply ANTHROPIC_API_KEY; that is a separate credential.'
-          : '';
+      const downgradedNote = alsoDowngradedNote();
+      const claudeCodeHint = downgradedClaudeCodeHint();
       const credentialRemediation =
         r.seamsDowngraded.length > 0
           ? ` Also supply the missing credentials, or — once "${bin}" launches — run \`cadence activate --provider host-cli --all\` to reuse your host CLI login for every seam.`
@@ -961,6 +985,22 @@ export async function checkVerificationReadiness(
         'warning',
         `${reason}${binNote} ${r.seamsUnresolvable.length} host-cli ${unresolvablePlural} ${willFallBack} when a review runs, because that binary will not launch: ${unresolvable}.${downgradedNote}${claudeCodeHint} ${MOCK_VERIFIER_CAPABILITY.message}`,
         `Install "${bin}" or point CADENCE_HOST_CLI_BIN at it, or switch those seams' provider. \`cadence config explain\` lists each seam's effective provider.${credentialRemediation}`,
+      );
+    }
+    // Phase 381: deep-verify's host-cli binary is found, but it is claude-family
+    // and this run is inside a Claude Code session, so the runtime
+    // self-invocation guard forces every deep-verify review started from here
+    // to mock (or refuse). Placed before the credential-downgrade branch, so it
+    // carries that branch's seam names, login hint and credential remediation.
+    if (r.provider === 'host-cli' && hostCliSessionBlocked(r.hostCliBin ?? 'claude', env)) {
+      const bin = r.hostCliBin ?? 'claude';
+      const credentialRemediation =
+        r.seamsDowngraded.length > 0 ? ' Also supply the missing credentials for those seams.' : '';
+      return fail(
+        'verification-readiness',
+        'warning',
+        `deep-verify uses host-cli with "${bin}" found, but this run is inside a Claude Code session (CLAUDECODE=1) and "${bin}" is a claude-family host CLI, so the self-invocation guard means every deep-verify review started from here ${willFallBack}.${alsoDowngradedNote()}${downgradedClaudeCodeHint()} ${MOCK_VERIFIER_CAPABILITY.message}`,
+        `Run settle from a real interactive terminal outside Claude Code (CLAUDECODE unset), or set CADENCE_HOST_CLI_BIN to a codex binary, which the self-invocation guard does not cover.${credentialRemediation}`,
       );
     }
     // Issue #331: deep-verify being healthy is NOT sufficient. Every other seam
@@ -2025,7 +2065,9 @@ interface GateReachability {
  * only sits inside `host-cli-client.ts`'s spawn path, which an
  * `anthropic`/`local`/`mock`-configured gate never reaches, and it applies
  * only to the `claude` family (`SELF_INVOCATION_ENV_VAR` is claude-only), so
- * a `codex`-family binary is never session-blocked (phase 380).
+ * a `codex`-family binary is never session-blocked (phase 380). The rule lives
+ * in `hostCliSessionBlocked`, shared with `checkVerificationReadiness`
+ * (phase 381).
  */
 function assessGateReachability(
   gate: Gate,
@@ -2042,7 +2084,7 @@ function assessGateReachability(
   if (!reachableAtSomeTier) blockedAxes.push('profile');
   const provider = seamProvider(config, seam);
   if (provider === 'mock') blockedAxes.push('provider');
-  if (provider === 'host-cli' && inferFamily(bin) === 'claude' && isClaudeCodeSession(env)) {
+  if (provider === 'host-cli' && hostCliSessionBlocked(bin, env)) {
     blockedAxes.push('session');
   }
   return { gate, seam, blockedAxes };

@@ -1515,21 +1515,6 @@ An automated consumer (Studio's Runner, any CI) cannot tell from the exit code w
 
 Ask: export settle, draftApprove, buildTask, status and doctor from packages/core/src/services/* as a documented library entry with injected IO, so a second consumer (Studio) can stop parsing CLI text. Needs a decision: it creates a public API surface that the lockstep semver policy then has to honour, and the zero-runtime-dependency bias and the core-never-imports-host arrow constrain what the entry may pull in. Partly substitutable by the --json rec from the same intake.
 
-## rec-20261030-005 — doctor: report the deep-verify seam's session axis (claude self-invocation), not only code-review/security-audit
-
-- status: candidate
-- ready: ready-for-cadence-spec
-- priority: medium
-- leverage: 5/10
-- risk: 5/10
-- confidence: 70%
-- decay: fresh
-- areas: studio-upstream, doctor, verify
-- evidence: cadence-studio docs/roadmap/2026-10-26-poc-roadmap.md §3 item 5; packages/core/src/doctor/run.ts:1812 CONDUCTION_GATES lists code-review and security-audit only
-- next: cadence milestone propose
-
-Residual of Studio ask 5. Phase 337 shipped binary readiness, and verification-readiness reports a host-cli binary that will not launch. But conduction-reachability's session axis covers only code-review and security-audit (CONDUCTION_GATES, packages/core/src/doctor/run.ts:1812), so nothing in doctor --json says deep-verify will fall back to mock because settle runs inside a headless Claude Code session. Ask: the same session-axis finding for the deep-verify seam. Build together with rec-20260927-001, which makes that axis codex-aware; otherwise the new finding inherits the same false positive.
-
 ## rec-20261030-006 — Per-seam host-cli binary in config.json, not only the CADENCE_HOST_CLI_BIN env var
 
 - status: candidate
@@ -1986,19 +1971,3 @@ GHSA-c859-jr93-m5j4 and GHSA-g3hv-75wg-m249 (minimatch <=11.0.7, medium) stay in
 - next: cadence milestone propose
 
 On the Windows 11 dev box (24 cores, 63 GB), full pnpm test / turbo runs of packages/core fail 3-5 subprocess-heavy test files (settle-security-audit, zero-arg-dispatch, boundary-regression, boundary-scan, git-facts, build-task-boundary) with 20s/90s/120s timeouts, an EBUSY rmdir of a temp dir, and one git-facts fetched=false assertion. The same files pass when run alone (31/31). It blocks settle's build-test-must-pass gate locally (phase 319 settle refused 2026-09-27). Linux CI is canonical, so impact is local-only, but it makes local settle unusable on Windows.
-
-## rec-20260927-004 — systematic-debugging skill creates .cadence/intelligence/assumptions.json, which io.test.ts asserts must not exist in this repo
-
-- status: candidate
-- ready: ready-for-cadence-spec
-- priority: medium
-- leverage: 5/10
-- risk: 5/10
-- confidence: 70%
-- decay: fresh
-- areas: testing, intelligence, skills
-- files: packages/core/tests/intelligence/store/io.test.ts
-- evidence: 2026-09-27: after cadence assumption add as-20260927-001, full core suite failed io.test.ts 'assumptions.json (absent in this repo)' with 'expected true to be false'.
-- next: cadence milestone propose
-
-Following the repo's own systematic-debugging skill (cadence assumption add) writes .cadence/intelligence/assumptions.json. packages/core/tests/intelligence/store/io.test.ts (Phase 220 T8, AC-5, line ~135) asserts existsSync(assumptionsPath(REPO_ROOT)) === false ('assumptions.json (absent in this repo)'). Any branch that commits a debugging trail, or any local full run after using the skill, fails that test and settle's build-test-must-pass gate. Seen 2026-09-27 while debugging rec-20260927-003 in the phase 319 worktree. Fix direction: make the test tolerate a present, valid assumptions ledger (assert it parses instead of asserting absence), or keep assumption ledgers out of the repo-real-ledger test's scope.

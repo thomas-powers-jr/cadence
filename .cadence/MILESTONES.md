@@ -1541,6 +1541,11 @@ changeset (example/test-only change, no published-package surface).*
   (`CADENCE_HOST_CLI_BIN`, from env or the project `.env`) is in the `claude`
   family, so a `codex` binary inside a Claude Code session is no longer shown
   as `blocked by session` (rec-20260927-001).
+- **Phase 381** — `cadence doctor`'s `verification-readiness` check warns
+  when deep-verify's `host-cli` binary is in the `claude` family and doctor
+  runs inside a Claude Code session (`CLAUDECODE=1`), where the
+  self-invocation guard forces every deep-verify review to mock (or refuse);
+  a `codex` binary is not flagged (rec-20261030-005).
 
 
 

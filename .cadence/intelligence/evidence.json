@@ -3796,6 +3796,20 @@
       "kind": "note",
       "summary": "Reproduced 2026-12-17 on main a4aaa3da inside a Claude Code session (CLAUDECODE=1): 'CADENCE_HOST_CLI_BIN=codex cadence doctor' prints 'warning conduction-reachability: ... code-review: blocked by session' while verification-readiness on the same run reports host-cli with \"codex\" found. Cause: packages/core/src/doctor/run.ts assessGateReachability pushes 'session' on provider === 'host-cli' && isClaudeCodeSession(env) without inferring the host CLI family; the runtime guard (host-cli-client.ts SELF_INVOCATION_ENV_VAR) covers only the claude family.",
       "createdAt": "2026-12-17T17:10:20.352Z"
+    },
+    {
+      "id": "ev-20261217-005",
+      "recommendationId": "rec-20260927-004",
+      "kind": "note",
+      "summary": "Checked 2026-12-17 on main ebbede2f: already fixed by phase 320 (#546, afdb0916, 2026-10-04). packages/core/tests/intelligence/store/io.test.ts:130 now asserts the absent-file fallback against a temp repo (assumptionsPath(active.root)), and :140 parses this repo's real, committed .cadence/intelligence/assumptions.json. No io.test.ts assertion requires the repo ledger to be absent, so following the systematic-debugging skill no longer fails the suite.",
+      "createdAt": "2026-12-17T19:06:11.226Z"
+    },
+    {
+      "id": "ev-20261217-006",
+      "recommendationId": "rec-20261030-005",
+      "kind": "note",
+      "summary": "Reproduced 2026-12-17 on main ebbede2f inside a Claude Code session (CLAUDECODE=1), repo verifier.provider host-cli, no CADENCE_HOST_CLI_BIN (resolves to claude, found on PATH): 'cadence doctor' reports 'ok verification-readiness: deep-verify uses host-cli with \"claude\" found; its login and the self-invocation guard are checked only when a review runs.' Any deep-verify review started from this shell would be forced to mock by the claude self-invocation guard, and no doctor check says so. Design: report it in verification-readiness (the deep-verify check), not by adding deep-verify to conduction-reachability, whose profile axis would misreport --deep.",
+      "createdAt": "2026-12-17T19:07:32.331Z"
     }
   ]
 }

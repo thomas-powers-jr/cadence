@@ -605,15 +605,26 @@ those seams in `seamsUnresolvable`. When it
 is found, the readiness reason names the binary instead of saying
 "credentials present."
 
-What is still lazy: login, network reachability and the self-invocation
-guard (a `claude`-family binary refusing to spawn inside a headless Claude
-Code session) are only discovered when a review runs. Readiness never spawns
-the binary. A binary that is found can therefore still fall back to mock at
+What is still lazy: login and network reachability are only discovered when
+a review runs, and so is the self-invocation guard (a `claude`-family binary
+refusing to spawn inside a headless Claude Code session) for every seam but
+deep-verify, code-review and security-audit. Readiness never spawns the
+binary. A binary that is found can therefore still fall back to mock at
 gate time — that fallback, with its stderr warning and its recorded
 provenance in the SUMMARY, remains the live check for everything beyond
 "the binary will launch." For code-review and security-audit,
 `conduction-reachability` (phase 251) also reports the self-invocation guard
 ahead of time.
+
+**As built (phase 381, rec-20261030-005).** `verification-readiness` now
+reports the self-invocation guard ahead of time for deep-verify: it warns
+when deep-verify's `host-cli` binary is found but is `claude`-family and
+`cadence doctor` runs inside a Claude Code session (`CLAUDECODE=1`), because
+every deep-verify review started from there would fall back to mock (or
+refuse, under `verification.fallback: "refuse"`). A `codex` binary is not
+flagged, since the guard covers only the `claude` family. This is the same
+rule `conduction-reachability` applies on its session axis for code-review
+and security-audit.
 
 ### Deferred: batching
 

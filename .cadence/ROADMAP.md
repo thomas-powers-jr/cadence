@@ -5557,6 +5557,38 @@ false and its remediation ("run outside Claude Code") was wrong.
   bounded doc-content test.
 - Changeset: `@thomas-powers-jr/cadence-core` patch.
 
+### Phase 381 — doctor's verification-readiness warns on deep-verify's claude session block (rec-20261030-005)
+
+**Objective.** When deep-verify's provider was `host-cli` and its binary was
+found, `cadence doctor`'s `verification-readiness` check reported `ok`, saying
+the self-invocation guard is checked only when a review runs. Inside a Claude
+Code session (`CLAUDECODE=1`) with a `claude`-family binary, that guard forces
+every deep-verify review started from that shell to mock (or refuse, under
+`verification.fallback: "refuse"`), so the `ok` was misleading.
+
+**As built.**
+- `packages/core/src/doctor/run.ts` gains `hostCliSessionBlocked(bin, env)`
+  (`inferFamily(bin) === 'claude' && isClaudeCodeSession(env)`), the phase
+  380 rule moved into one helper; `conduction-reachability`'s session axis
+  calls it with unchanged behavior.
+- `checkVerificationReadiness` warns when deep-verify uses `host-cli` and
+  `hostCliSessionBlocked` holds for the readiness assessment's binary (env,
+  then the project `.env`, default `claude`). The branch sits after the
+  missing-binary warning and before the credential-downgrade one, so it
+  carries any downgraded seams' names, the Claude Code login hint and the
+  credential remediation. Its remediation is to run settle outside Claude
+  Code or point `CADENCE_HOST_CLI_BIN` at a `codex` binary. A `codex` binary
+  is not flagged. An optional `presence` parameter makes the binary probe
+  injectable for tests; `runDoctor` passes none.
+- The shared readiness reason in `packages/core/src/activate/assess.ts` is
+  unchanged. The finding goes in `verification-readiness`, not
+  `conduction-reachability`, whose profile axis would misreport deep-verify.
+- The `verification-readiness` row in `docs/reference/commands.md` and the
+  readiness caveat in `docs/providers.md` qualify the phase 337 "only
+  discovered when a review runs" sentences and describe the new warning,
+  checked by a bounded doc-content test.
+- Changeset: `@thomas-powers-jr/cadence-core` patch.
+
 ### Phase 237 — Invariant promotion from recurring findings *(sketch — contingent)*
 
 **Gate to entry.** Phase 236 settled and has produced enough routed findings for
