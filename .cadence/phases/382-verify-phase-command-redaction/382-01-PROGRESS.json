@@ -1,0 +1,26 @@
+{
+  "draftId": "382-01",
+  "tasks": {
+    "T1": {
+      "status": "DONE",
+      "notes": "",
+      "touchedFiles": [
+        "docs/reference/commands.md",
+        "packages/core/src/services/verify.ts",
+        "packages/core/tests/cli/verify-phase.test.ts",
+        "packages/core/tests/docs/phase382-verify-phase-command-redaction.test.ts"
+      ],
+      "updatedAt": "2026-12-17T20:13:37.455Z",
+      "hooksObserved": true
+    },
+    "T2": {
+      "status": "DONE",
+      "notes": "",
+      "touchedFiles": [
+        ".changeset/382-verify-phase-command-redaction.md"
+      ],
+      "updatedAt": "2026-12-17T20:24:03.685Z",
+      "hooksObserved": true
+    }
+  }
+}

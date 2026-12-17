@@ -3161,34 +3161,6 @@
       "updatedAt": "2026-11-21T18:52:51.114Z"
     },
     {
-      "id": "rec-20261121-002",
-      "title": "cadence verify phase prints the full test command on failure, bypassing the program-only rule",
-      "summary": "services/verify.ts prints 'verify phase: test command failed: <full command> exited N' to stderr. dec-20261116-001 says every notice names the test command by its program only (displayCommand), because the arguments can hold secrets and no shape list is complete. Fix: print displayCommand(testResult.command). Found by the independent review of the 348-01 DRAFT (2026-11-21); out of scope for phase 348.",
-      "source": "manual",
-      "status": "candidate",
-      "readiness": "ready-for-cadence-spec",
-      "priority": "medium",
-      "leverageScore": 5,
-      "riskScore": 5,
-      "confidence": 0.7,
-      "decayState": "fresh",
-      "affectedAreas": [
-        "verify",
-        "redaction"
-      ],
-      "affectedFiles": [
-        "packages/core/src/services/verify.ts"
-      ],
-      "suggestedBackendAction": "cadence milestone propose",
-      "evidenceIds": [
-        "ev-20261121-002"
-      ],
-      "assumptionIds": [],
-      "decisionIds": [],
-      "createdAt": "2026-11-21T19:34:55.364Z",
-      "updatedAt": "2026-11-21T19:34:55.364Z"
-    },
-    {
       "id": "rec-20261121-003",
       "title": "settle --dry-run report: provider and flag details when a review agent fails",
       "summary": "Two medium code-review findings on phase 347, neither blocking. (1) Recorded in 347-01-SUMMARY.json: when the code-review or security-audit agent fails, the gate entry carries no provider, so the dry-run report's gate line and gateOutcomes omit the configured provider. (2) From the last 347 dry run (not recorded, a dry run writes nothing): for a review-agent failure waved through by a flag, gateOutcomes.flag is the skipReason with the 'bypassed via ' prefix removed, so it may carry the failure detail as well as the flag. Not reproduced yet; write the failing test first.",
@@ -3543,6 +3515,35 @@
       "decisionIds": [],
       "createdAt": "2026-09-27T21:47:12.166Z",
       "updatedAt": "2026-12-17T17:07:02.793Z"
+    },
+    {
+      "id": "rec-20261217-001",
+      "title": "cadence init prints the derived test command in full, outside dec-20261116-001's program-only rule",
+      "summary": "cadence init's summary (packages/core/src/cli/commands/init.ts:714) and its plan preview (packages/core/src/init/plan.ts:652) print '  test command  <full command>'. dec-20261116-001 says every notice names the test command by its program only (displayCommand), because its arguments can hold secrets. Here the command is the one init derived from package.json#scripts.test, not one the operator typed into config, so the risk is lower; the open question is whether the rule should cover init's own preview of what it is about to write. Found by the phase 382 whole-branch review (2026-12-17).",
+      "source": "manual",
+      "status": "candidate",
+      "readiness": "needs-decision",
+      "priority": "low",
+      "leverageScore": 5,
+      "riskScore": 5,
+      "confidence": 0.7,
+      "decayState": "fresh",
+      "affectedAreas": [
+        "init",
+        "redaction"
+      ],
+      "affectedFiles": [
+        "packages/core/src/cli/commands/init.ts",
+        "packages/core/src/init/plan.ts"
+      ],
+      "suggestedBackendAction": "cadence milestone propose",
+      "evidenceIds": [
+        "ev-20261217-007"
+      ],
+      "assumptionIds": [],
+      "decisionIds": [],
+      "createdAt": "2026-12-17T20:25:48.691Z",
+      "updatedAt": "2026-12-17T20:25:48.691Z"
     }
   ],
   "archived": [
@@ -14161,11 +14162,43 @@
       "assumptionIds": [],
       "decisionIds": [],
       "convertedToPhaseId": "381-doctor-deep-verify-session",
-      "scoutId": "scout-20261030-studio-intake",
-      "createdAt": "2026-10-30T19:28:25.195Z",
-      "updatedAt": "2026-12-17T19:42:43.101Z",
       "shippedRef": "phase 381 (381-01)",
+      "scoutId": "scout-20261030-studio-intake",
       "archivedAt": "2026-12-17T19:42:43.101Z",
+      "archiveReason": "shipped",
+      "createdAt": "2026-10-30T19:28:25.195Z",
+      "updatedAt": "2026-12-17T19:42:43.101Z"
+    },
+    {
+      "id": "rec-20261121-002",
+      "title": "cadence verify phase prints the full test command on failure, bypassing the program-only rule",
+      "summary": "services/verify.ts prints 'verify phase: test command failed: <full command> exited N' to stderr. dec-20261116-001 says every notice names the test command by its program only (displayCommand), because the arguments can hold secrets and no shape list is complete. Fix: print displayCommand(testResult.command). Found by the independent review of the 348-01 DRAFT (2026-11-21); out of scope for phase 348.",
+      "source": "manual",
+      "status": "shipped",
+      "readiness": "ready-for-cadence-spec",
+      "priority": "medium",
+      "leverageScore": 5,
+      "riskScore": 5,
+      "confidence": 0.7,
+      "decayState": "fresh",
+      "affectedAreas": [
+        "verify",
+        "redaction"
+      ],
+      "affectedFiles": [
+        "packages/core/src/services/verify.ts"
+      ],
+      "suggestedBackendAction": "cadence milestone propose",
+      "evidenceIds": [
+        "ev-20261121-002"
+      ],
+      "assumptionIds": [],
+      "decisionIds": [],
+      "convertedToPhaseId": "382-verify-phase-command-redaction",
+      "createdAt": "2026-11-21T19:34:55.364Z",
+      "updatedAt": "2026-12-17T20:38:14.558Z",
+      "shippedRef": "phase 382 (382-01)",
+      "archivedAt": "2026-12-17T20:38:14.558Z",
       "archiveReason": "shipped"
     }
   ]

@@ -1546,6 +1546,10 @@ changeset (example/test-only change, no published-package surface).*
   runs inside a Claude Code session (`CLAUDECODE=1`), where the
   self-invocation guard forces every deep-verify review to mock (or refuse);
   a `codex` binary is not flagged (rec-20261030-005).
+- **Phase 382** — `cadence verify phase` names a failed test command by its
+  program only on stderr (`node [arguments not shown]`), following
+  dec-20261116-001 like settle's notices, so arguments that may hold secrets
+  are no longer printed (rec-20261121-002).
 
 
 

@@ -268,6 +268,39 @@ describe('runVerifyPhase (test-command re-run)', () => {
       await fx.cleanup();
     }
   });
+
+  it('382-01/AC-1: names a failed test command by its program only', async () => {
+    const fx = await tempRepo();
+    try {
+      await seedInitializedPhase(fx.root, {
+        pass: true,
+        evidence: 'executed',
+        testFileContent: "it('covers AC-1', () => { expect(1).toBe(1); });\n",
+      });
+      await writeFile(
+        join(fx.root, '.cadence', 'config.json'),
+        JSON.stringify({
+          verification: { testCommand: 'node -e "process.exit(1)" -- --token=sk-FAKE-382-SECRET' },
+        }),
+      );
+      const { io, out, err } = makeIo();
+      const res = await runVerifyPhase(
+        { cwd: fx.root, phase: '200-example-phase', num: '01' },
+        io,
+      );
+      // Coverage is clean, so the exit code comes from the failed test command alone.
+      expect(out.join('')).toContain('200-example-phase/200-01: no drift');
+      expect(out.join('')).toContain('test command: FAILED');
+      expect(res.exitCode).toBe(1);
+      expect(err.join('')).toContain(
+        'verify phase: test command failed: node [arguments not shown] exited 1',
+      );
+      expect(err.join('')).not.toContain('sk-FAKE-382-SECRET');
+      expect(out.join('')).not.toContain('sk-FAKE-382-SECRET');
+    } finally {
+      await fx.cleanup();
+    }
+  });
 });
 
 describe('runVerifyPhase --json', () => {
