@@ -1,0 +1,22 @@
+{
+  "draftId": "383-01",
+  "tasks": {
+    "T1": {
+      "status": "DONE",
+      "notes": "",
+      "touchedFiles": [
+        "packages/core/tests/docs/changeset-read-guard.test.ts",
+        "packages/core/tests/support/changeset-read-guard.ts"
+      ],
+      "updatedAt": "2026-12-17T21:40:03.292Z",
+      "hooksObserved": true
+    },
+    "T2": {
+      "status": "DONE",
+      "notes": "",
+      "touchedFiles": [],
+      "updatedAt": "2026-12-17T21:40:05.608Z",
+      "hooksObserved": true
+    }
+  }
+}

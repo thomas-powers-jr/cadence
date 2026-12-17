@@ -1189,22 +1189,6 @@ progressService passes only nextPhaseNumber to nextAction in IDLE, never the led
 
 Phase 322 fixed only status, STATE.md and the SessionStart banner. settle never clears state.activePhase and state.json is per-checkout, so in a primary checkout whose phases settle in worktrees, 'cadence handoff' pre-fills active_phase with the last phase settled locally (render-session.ts), and resume, the MCP surface and the intelligence context packet (render-context.ts, backend/cadence.ts) report the same stale value. Candidate fix: apply the same IDLE treatment (label as checkout-local; derive the latest settled phase via findLatestSettledPhase) to each surface, without changing activePhase's semantics or JSON contracts.
 
-## rec-20261008-007 — Guard against tests that readFileSync a .changeset/*.md with no post-consumption fallback (phase 303 fixed the class, phase 324 reintroduced it)
-
-- status: candidate
-- ready: ready-for-cadence-spec
-- priority: medium
-- leverage: 5/10
-- risk: 5/10
-- confidence: 70%
-- decay: fresh
-- areas: tests, release
-- files: packages/core/tests/support/changeset-evidence.ts
-- evidence: Phase 303 (#496) and phase 325 both fixed the same defect class; the 324 instance surfaced only when release/v1.69.1's full pipeline failed cadence-core#test (ENOENT .changeset/audit-advisories-bump.md)
-- next: cadence milestone propose
-
-changeset version deletes consumed changesets, so any test that reads .changeset/<name>.md directly goes red on the next release. Phase 303 fixed two (300/301) with changesetEvidencePresent; phase 324 added a third that blocked the v1.69.1 cut and needed phase 325. Candidate guard: a doc test that scans packages/*/tests for '.changeset' path joins and requires each to go through tests/support/changeset-evidence.ts (changesetEvidencePresent or synthesizeConsumedChangeset), or a DRAFT/review checklist line for phases that add a changeset test.
-
 ## rec-20261009-002 — docs/security/audit-exceptions.md still says 'Once both checks are actually registered as required' although security-success and codeql-success were registered on 2026-08-07
 
 - status: candidate
