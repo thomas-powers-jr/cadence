@@ -2019,10 +2019,13 @@ interface GateReachability {
  * this axis must reflect that — `gatesFor` itself is untouched and stays
  * pure/pack-free (`docs/packs-design.md` §4b). `provider` is blocked when
  * the gate's own seam is configured to `'mock'`. `session` is blocked only
- * when the gate's own provider is `'host-cli'` **and**
+ * when the gate's own provider is `'host-cli'` **and** the host-CLI binary's
+ * family per `inferFamily(bin)` is `'claude'` **and**
  * `isClaudeCodeSession(env)` — the self-invocation guard this axis mirrors
  * only sits inside `host-cli-client.ts`'s spawn path, which an
- * `anthropic`/`local`/`mock`-configured gate never reaches.
+ * `anthropic`/`local`/`mock`-configured gate never reaches, and it applies
+ * only to the `claude` family (`SELF_INVOCATION_ENV_VAR` is claude-only), so
+ * a `codex`-family binary is never session-blocked (phase 380).
  */
 function assessGateReachability(
   gate: Gate,
@@ -2030,6 +2033,7 @@ function assessGateReachability(
   config: CadenceConfig,
   env: NodeJS.ProcessEnv,
   resolvedPacks: ResolvedPack[],
+  bin: string,
 ): GateReachability {
   const blockedAxes: ConductionAxis[] = [];
   const reachableAtSomeTier = ALL_TIERS.some((tier) =>
@@ -2038,7 +2042,9 @@ function assessGateReachability(
   if (!reachableAtSomeTier) blockedAxes.push('profile');
   const provider = seamProvider(config, seam);
   if (provider === 'mock') blockedAxes.push('provider');
-  if (provider === 'host-cli' && isClaudeCodeSession(env)) blockedAxes.push('session');
+  if (provider === 'host-cli' && inferFamily(bin) === 'claude' && isClaudeCodeSession(env)) {
+    blockedAxes.push('session');
+  }
   return { gate, seam, blockedAxes };
 }
 
@@ -2121,10 +2127,14 @@ function axisRemediation(
  * session), whether this repo's current configuration can produce a real
  * (non-`mock`) finding at all — never collapsed into one verdict, since the
  * two gates' reachable profile×tier cells are asymmetric (SPEC Context,
- * Blocker 1). Pure and injectable (`config`, `env`) so it is testable
+ * Blocker 1). Pure and injectable (`config`, `env`, `bin`) so it is testable
  * without a real terminal, provider, or mutated `process.env` (AC-3); the
- * only two live required inputs are `.cadence/config.json` and
- * `NodeJS.ProcessEnv` — no tier, no active-DRAFT input (the check evaluates
+ * only three live required inputs are `.cadence/config.json`,
+ * `NodeJS.ProcessEnv` and the host-CLI binary `bin` (phase 380: defaults to
+ * `'claude'`; `runDoctor` resolves it via `hostCliBin(process.env, root)` —
+ * env, then the project `.env`, default `claude` — and the session axis
+ * applies only when its `inferFamily` is `'claude'`) — no tier, no
+ * active-DRAFT input (the check evaluates
  * the project-default profile via `effectiveGateSet({ tier }, config, null,
  * resolvedPacks)`, never a specific in-flight DRAFT's override — see SPEC
  * Context). `resolvedPacks` (phase 302) defaults to `[]`, so a caller that
@@ -2157,9 +2167,10 @@ export function checkConductionReachability(
   config: CadenceConfig,
   env: NodeJS.ProcessEnv = process.env,
   resolvedPacks: ResolvedPack[] = [],
+  bin: string = 'claude',
 ): DoctorCheck {
   const results = CONDUCTION_GATES.map(({ gate, seam }) =>
-    assessGateReachability(gate, seam, config, env, resolvedPacks),
+    assessGateReachability(gate, seam, config, env, resolvedPacks, bin),
   );
 
   const detail =
@@ -2970,7 +2981,14 @@ export async function runDoctor(
   try {
     const config = await loadConfig(root);
     const resolvedPacks = await resolvePacks(root, config);
-    checks.push(checkConductionReachability(config, process.env, resolvedPacks));
+    checks.push(
+      checkConductionReachability(
+        config,
+        process.env,
+        resolvedPacks,
+        hostCliBin(process.env, root),
+      ),
+    );
   } catch {
     // Best-effort, mirrors checkVerificationReadiness/checkCoverageModeLanguageSupport:
     // a config-load failure here means .cadence/config.json is missing or invalid,

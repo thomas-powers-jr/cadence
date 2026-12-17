@@ -561,7 +561,8 @@ terminals set it too.
 recursion edge case:** if you are running `cadence` from *within* a Claude
 Code terminal, a Claude Code hook, or a Claude Code Bash tool call —
 including the ordinary subagent-driven-build workflow this repo itself
-uses — `host-cli` calls will **always** fall back to `mock`, every time,
+uses — `host-cli` calls to a `claude`-family binary will **always** fall
+back to `mock`, every time,
 because `CLAUDECODE=1` is ambient in that shell. This is intentional
 self-invocation protection, not a bug: it is exactly as likely to trigger
 from cadence's own everyday operator workflow as from a genuine
@@ -765,7 +766,11 @@ by `dec-20260803-001`, linked to `rec-20260801-012`: the self-invocation
 guard and the `auto`-profile gate set are both deliberately retained — see
 [Self-invocation guard](#self-invocation-guard) — so producing a real finding
 is, by design, a human-operator act performed from outside a headless agent
-session, never something a flag or env var unlocks from inside one.)
+session, never something a flag or env var unlocks from inside one. That
+guard, and so this rule, covers the `claude` host-CLI family only;
+`dec-20260803-001` does not
+address a `codex` binary named by `CADENCE_HOST_CLI_BIN`, which is not
+guarded and can produce a real finding from inside a Claude Code session.)
 
 ### Check reachability first with cadence doctor
 
@@ -787,7 +792,10 @@ axes:
 - **session** — is the gate's own provider `'host-cli'` *and* is this a
   headless Claude Code session (`CLAUDECODE=1`)? (The session axis never
   blocks a gate configured to `anthropic`/`local`/`mock` — the
-  self-invocation guard only sits inside the `host-cli` spawn path.)
+  self-invocation guard only sits inside the `host-cli` spawn path. Like
+  that guard, it applies only when the configured host CLI binary —
+  `CADENCE_HOST_CLI_BIN`, from env or the project `.env`, default `claude` —
+  is in the `claude` family; a `codex` binary is not blocked.)
 
 `status: 'ok'` means both gates are reachable today and neither procedure is
 needed. `status: 'warning'` names, in its `detail` field, exactly which axis
@@ -821,12 +829,17 @@ below is an operator decision, not something safe to auto-apply.
 
 3. **Clear the session axis.** Run `cadence settle run` from a real
    interactive terminal — a plain shell, not a headless Claude Code session,
-   hook, or Bash-tool call (`CLAUDECODE` must be unset). If
-   `codeReview.provider` is `host-cli` and `CLAUDECODE=1` is set, the
+   hook, or Bash-tool call (`CLAUDECODE` must be unset when the host CLI is
+   `claude`-family). If
+   `codeReview.provider` is `host-cli`, the binary is `claude`-family and
+   `CLAUDECODE=1` is set, the
    self-invocation guard (`isSelfInvocation`, `host-cli-client.ts`) fires and
    falls back to `mock` for that call, by design — see
    [Self-invocation guard](#self-invocation-guard). A gate on
-   `anthropic`/`local` is unaffected by this axis.
+   `anthropic`/`local` is unaffected by this axis. The guard, and this axis,
+   apply only when the configured host CLI binary — `CADENCE_HOST_CLI_BIN`,
+   from env or the project `.env`, default `claude` — is in the `claude`
+   family; with a `codex` binary the session axis is not blocked.
 
 4. **Run the settle** from that terminal:
 
@@ -865,7 +878,8 @@ its own procedure:
 
 3. **Clear the session axis**, same as `code-review` above: run from a real
    interactive terminal, `CLAUDECODE` unset, if the resolved provider is
-   `host-cli`.
+   `host-cli` and `CADENCE_HOST_CLI_BIN` names a `claude`-family binary (a
+   `codex` binary is not session-blocked).
 
 4. **Run the settle**:
 

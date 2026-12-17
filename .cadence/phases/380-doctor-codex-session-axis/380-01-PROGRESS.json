@@ -1,0 +1,35 @@
+{
+  "draftId": "380-01",
+  "tasks": {
+    "T1": {
+      "status": "DONE",
+      "notes": "",
+      "touchedFiles": [
+        "docs/providers.md",
+        "docs/reference/commands.md",
+        "packages/core/src/doctor/run.ts",
+        "packages/core/tests/doctor/run.test.ts",
+        "packages/core/tests/docs/phase380-conduction-session-family.test.ts",
+        "packages/core/tests/doctor/conduction-reachability-wiring.test.ts"
+      ],
+      "updatedAt": "2026-12-17T17:20:34.105Z",
+      "hooksObserved": true
+    },
+    "T2": {
+      "status": "DONE",
+      "notes": "",
+      "touchedFiles": [
+        ".changeset/380-doctor-codex-session-axis.md"
+      ],
+      "updatedAt": "2026-12-17T17:23:17.492Z",
+      "hooksObserved": true
+    },
+    "T3": {
+      "status": "DONE",
+      "notes": "",
+      "touchedFiles": [],
+      "updatedAt": "2026-12-17T17:33:30.205Z",
+      "hooksObserved": true
+    }
+  }
+}

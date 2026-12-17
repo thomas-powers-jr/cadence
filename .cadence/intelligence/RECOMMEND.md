@@ -2,7 +2,7 @@
 
 > Generated from `.cadence/intelligence/recommend.json`.
 
-Generated at: 2026-12-10T22:15:58.435Z
+Generated at: 2026-12-17T16:41:21.654Z
 
 ## Advisory
 
@@ -10,12 +10,11 @@ Generated at: 2026-12-10T22:15:58.435Z
 
 ## Ranked
 
-### rec-20261030-001 — --json output for the mutating loop commands (draft new/set-*/add-*/check/approve, build task, settle run, spec approve)
+### rec-20260927-003 — bug: Windows-local full-suite runs fail subprocess-heavy core tests (timeouts, EBUSY) that pass in isolation
 
-- score: 73/100 (raw 25.7)
-- status: candidate · ready: ready-for-cadence-spec · priority: high · decay: fresh
-- why: lev 5 +5 · conf 0.70 +4.2 · risk 5 -2.5 · status candidate +0 · ready ready-for-cadence-spec +10 · decay fresh +4 · prio high +5 · friction 0 +0 ⇒ raw 25.7 (score 73)
-- scout: scout-20261030-studio-intake
+- score: 74/100 (raw 26.9)
+- status: accepted · ready: ready-for-cadence-spec · priority: medium · decay: fresh
+- why: lev 5 +5 · conf 0.40 +2.4 · risk 5 -2.5 · status accepted +6 · ready ready-for-cadence-spec +10 · decay fresh +4 · prio medium +2 · friction 0 +0 ⇒ raw 26.9 (score 74)
 - next: cadence milestone propose
 
 ### rec-20260806-007 — code-review convergence budget persists across separate settle invocations, undocumented, counts bypassed attempts
@@ -48,13 +47,6 @@ Generated at: 2026-12-10T22:15:58.435Z
 - scout: scout-20260821-0054
 - next: cadence milestone propose
 
-### rec-20260907-002 — packages/core/tsconfig.json includes only src/**/*, so no repo command ever typechecks tests/
-
-- score: 68/100 (raw 22.7)
-- status: candidate · ready: ready-for-cadence-spec · priority: medium · decay: fresh
-- why: lev 5 +5 · conf 0.70 +4.2 · risk 5 -2.5 · status candidate +0 · ready ready-for-cadence-spec +10 · decay fresh +4 · prio medium +2 · friction 0 +0 ⇒ raw 22.7 (score 68)
-- next: cadence milestone propose
-
 ### rec-20260917-005 — Bypass audit-trail residuals after phase 311: --allow-stale-draft and --allow-open-tasks still record nowhere, and the split gateBypasses[]/gates[].skipReason trail is undecided
 
 - score: 68/100 (raw 22.7)
@@ -64,6 +56,13 @@ Generated at: 2026-12-10T22:15:58.435Z
 - next: cadence milestone propose
 
 ### rec-20260927-001 — doctor conduction-reachability flags host-cli code-review as blocked-by-session even when the host bin is codex
+
+- score: 68/100 (raw 22.7)
+- status: candidate · ready: ready-for-cadence-spec · priority: medium · decay: fresh
+- why: lev 5 +5 · conf 0.70 +4.2 · risk 5 -2.5 · status candidate +0 · ready ready-for-cadence-spec +10 · decay fresh +4 · prio medium +2 · friction 0 +0 ⇒ raw 22.7 (score 68)
+- next: cadence milestone propose
+
+### rec-20260927-004 — systematic-debugging skill creates .cadence/intelligence/assumptions.json, which io.test.ts asserts must not exist in this repo
 
 - score: 68/100 (raw 22.7)
 - status: candidate · ready: ready-for-cadence-spec · priority: medium · decay: fresh
@@ -100,49 +99,7 @@ Generated at: 2026-12-10T22:15:58.435Z
 - why: lev 5 +5 · conf 0.70 +4.2 · risk 5 -2.5 · status candidate +0 · ready ready-for-cadence-spec +10 · decay fresh +4 · prio medium +2 · friction 0 +0 ⇒ raw 22.7 (score 68)
 - next: cadence milestone propose
 
-### rec-20261203-001 — Checkpoint SessionStart reset drops an owed handoff silently: announce armed -> idle on compact/clear/startup
-
-- score: 68/100 (raw 22.7)
-- status: candidate · ready: ready-for-cadence-spec · priority: medium · decay: fresh
-- why: lev 5 +5 · conf 0.70 +4.2 · risk 5 -2.5 · status candidate +0 · ready ready-for-cadence-spec +10 · decay fresh +4 · prio medium +2 · friction 0 +0 ⇒ raw 22.7 (score 68)
-- next: cadence milestone propose
-
-### rec-20261203-002 — Enforce the settle-location rule: warn when a gate-touching DRAFT declares a tier below complex, or settles without a real reviewer
-
-- score: 68/100 (raw 22.7)
-- status: candidate · ready: ready-for-cadence-spec · priority: medium · decay: fresh
-- why: lev 5 +5 · conf 0.70 +4.2 · risk 5 -2.5 · status candidate +0 · ready ready-for-cadence-spec +10 · decay fresh +4 · prio medium +2 · friction 0 +0 ⇒ raw 22.7 (score 68)
-- next: cadence milestone propose
-
-### rec-20261203-006 — boundary-scan merge-base uses the ambiguous name origin/<ref>; a local branch of that name shadows the remote ref
-
-- score: 68/100 (raw 22.7)
-- status: candidate · ready: ready-for-cadence-spec · priority: medium · decay: fresh
-- why: lev 5 +5 · conf 0.70 +4.2 · risk 5 -2.5 · status candidate +0 · ready ready-for-cadence-spec +10 · decay fresh +4 · prio medium +2 · friction 0 +0 ⇒ raw 22.7 (score 68)
-- next: cadence milestone propose
-
 ### rec-20261203-007 — boundary-scan reads git's quoted paths literally: non-ASCII filenames never match the DRAFT and are recorded escaped
-
-- score: 68/100 (raw 22.7)
-- status: candidate · ready: ready-for-cadence-spec · priority: medium · decay: fresh
-- why: lev 5 +5 · conf 0.70 +4.2 · risk 5 -2.5 · status candidate +0 · ready ready-for-cadence-spec +10 · decay fresh +4 · prio medium +2 · friction 0 +0 ⇒ raw 22.7 (score 68)
-- next: cadence milestone propose
-
-### rec-20261210-001 — host install --local writes unquoted backslash paths on Windows; Git Bash strips them and every Cadence hook fails
-
-- score: 68/100 (raw 22.7)
-- status: candidate · ready: ready-for-cadence-spec · priority: medium · decay: fresh
-- why: lev 5 +5 · conf 0.70 +4.2 · risk 5 -2.5 · status candidate +0 · ready ready-for-cadence-spec +10 · decay fresh +4 · prio medium +2 · friction 0 +0 ⇒ raw 22.7 (score 68)
-- next: cadence milestone propose
-
-### rec-20261210-002 — SessionStart does not tell a new session about the freshest SESSION handoff: after /clear or compaction the handoff the checkpoint gate demanded goes unread
-
-- score: 68/100 (raw 22.7)
-- status: candidate · ready: ready-for-cadence-spec · priority: medium · decay: fresh
-- why: lev 5 +5 · conf 0.70 +4.2 · risk 5 -2.5 · status candidate +0 · ready ready-for-cadence-spec +10 · decay fresh +4 · prio medium +2 · friction 0 +0 ⇒ raw 22.7 (score 68)
-- next: cadence milestone propose
-
-### rec-20261210-003 — Checkpoint Stop gate never reaches its ceiling when the invalid handoff doc is left unchanged: the stop passes silently and no force-release is recorded
 
 - score: 68/100 (raw 22.7)
 - status: candidate · ready: ready-for-cadence-spec · priority: medium · decay: fresh
@@ -187,13 +144,6 @@ Generated at: 2026-12-10T22:15:58.435Z
 - next: cadence milestone propose
 
 ### rec-20260823-003 — Packs Slice 4: commands declaration checked by cadence doctor, never enforced
-
-- score: 65/100 (raw 20.7)
-- status: candidate · ready: ready-for-cadence-spec · priority: low · decay: fresh
-- why: lev 5 +5 · conf 0.70 +4.2 · risk 5 -2.5 · status candidate +0 · ready ready-for-cadence-spec +10 · decay fresh +4 · prio low +0 · friction 0 +0 ⇒ raw 20.7 (score 65)
-- next: cadence milestone propose
-
-### rec-20261009-001 — cadence handoff truncates a branch name at its first '.' (release/v1.69.1 -> release/v1), so the SESSION doc's git_branch and State block name the wrong branch
 
 - score: 65/100 (raw 20.7)
 - status: candidate · ready: ready-for-cadence-spec · priority: low · decay: fresh
@@ -510,13 +460,6 @@ Generated at: 2026-12-10T22:15:58.435Z
 - why: lev 5 +5 · conf 0.70 +4.2 · risk 5 -2.5 · status candidate +0 · ready needs-evidence +1 · decay fresh +4 · prio medium +2 · friction 0 +0 ⇒ raw 13.7 (score 55)
 - next: cadence milestone propose
 
-### rec-20261210-004 — Ship the checkpoint package: publish it as a sixth package with opt-in hook install, and have doctor report whether its hooks are present
-
-- score: 54/100 (raw 12.9)
-- status: candidate · ready: needs-decision · priority: medium · decay: fresh
-- why: lev 5 +5 · conf 0.40 +2.4 · risk 5 -2.5 · status candidate +0 · ready needs-decision +2 · decay fresh +4 · prio medium +2 · friction 0 +0 ⇒ raw 12.9 (score 54)
-- next: cadence milestone propose
-
 ### rec-20260712-009 — Record a gate lifecycle-state taxonomy (requested/started/passed/refused/failed/timed-out) in SUMMARY
 
 - score: 53/100 (raw 12.7)
@@ -561,6 +504,13 @@ Generated at: 2026-12-10T22:15:58.435Z
 - next: cadence milestone propose
 
 ### rec-20261203-008 — A refused settle's SUMMARY omits bypasses that already happened (boundary-scan and others)
+
+- score: 53/100 (raw 12.7)
+- status: candidate · ready: needs-decision · priority: low · decay: fresh
+- why: lev 5 +5 · conf 0.70 +4.2 · risk 5 -2.5 · status candidate +0 · ready needs-decision +2 · decay fresh +4 · prio low +0 · friction 0 +0 ⇒ raw 12.7 (score 53)
+- next: cadence milestone propose
+
+### rec-20261215-001 — DRAFT files: line still declares no files silently for a no-files-note prefix followed by paths, and for bare paths on a mixed backtick line
 
 - score: 53/100 (raw 12.7)
 - status: candidate · ready: needs-decision · priority: low · decay: fresh
@@ -766,6 +716,13 @@ Generated at: 2026-12-10T22:15:58.435Z
 - why: lev 5 +5 · conf 0.70 +4.2 · risk 5 -2.5 · status candidate +0 · ready blocked -12 · decay fresh +4 · prio medium +2 · friction 0 +0 ⇒ raw 0.7 (score 35)
 - next: cadence milestone propose
 
+### rec-20261216-002 — Website minimatch advisories dismissed until typedoc supports minimatch 11
+
+- score: 32/100 (raw -1.3)
+- status: candidate · ready: blocked · priority: low · decay: fresh
+- why: lev 5 +5 · conf 0.70 +4.2 · risk 5 -2.5 · status candidate +0 · ready blocked -12 · decay fresh +4 · prio low +0 · friction 0 +0 ⇒ raw -1.3 (score 32)
+- next: cadence milestone propose
+
 ## Parked (deferred)
 
 - rec-20260710-003 — MCP-driven inversion: host CLI calls into cadence mcp serve's verify tool (deferred, needs-evidence)
@@ -801,4 +758,4 @@ None.
 
 ## Totals
 
-- total 129 · ranked 103 · parked 26 · needs-attention 0 · excluded 0
+- total 123 · ranked 97 · parked 26 · needs-attention 0 · excluded 0

@@ -1109,22 +1109,6 @@ Discovered 2026-09-26 during phase 317-hook-json-block's SPEC review. Four relat
 
 packages/host-claude-code/src/cli.ts:136 spawns the cadence child with shell: process.platform === 'win32' while also passing an args array. Node 22+ emits DeprecationWarning DEP0190 ('Passing args to a child process with shell option true can lead to security vulnerabilities') to stderr on every Windows hook invocation. Observed in phase 318's shim-integration tests. Stderr from hooks is surfaced to the model/user in Claude Code, so this is noise on every hook call on Windows, and args are not escaped by Node under shell:true. Check whether host-codex's shim has the same pattern.
 
-## rec-20260927-001 — doctor conduction-reachability flags host-cli code-review as blocked-by-session even when the host bin is codex
-
-- status: candidate
-- ready: ready-for-cadence-spec
-- priority: medium
-- leverage: 5/10
-- risk: 5/10
-- confidence: 70%
-- decay: fresh
-- areas: doctor, host-cli
-- files: packages/core/src/doctor/run.ts
-- evidence: 2026-09-27: cadence doctor with CADENCE_HOST_CLI_BIN=<codex.exe> in .env reported 'code-review: blocked by session'; a direct hostCliJSON call with the same bin from the same Claude Code session returned {"ok":true} in 8.6s.
-- next: cadence milestone propose
-
-packages/core/src/doctor/run.ts (~line 1818) pushes the 'session' blocked axis whenever provider === 'host-cli' && isClaudeCodeSession(env), regardless of which binary CADENCE_HOST_CLI_BIN names. The runtime self-invocation guard in packages/core/src/verify/host-cli-client.ts only applies to the claude family (SELF_INVOCATION_ENV_VAR has no codex entry), so with a codex bin configured, host-cli calls from inside Claude Code run for real (verified 2026-09-27: hostCliJSON via codex.exe returned a real reply from inside a Claude Code session). Doctor therefore prints a false 'code-review: blocked by session' warning and advises running outside Claude Code. Fix direction: have the doctor check infer the family from the configured bin the same way host-cli-client's inferFamily does, and only report the session block for the claude family.
-
 ## rec-20261004-003 — check-audit-exceptions.mjs cannot run on Windows: spawnSync('corepack', {shell:false}) hits ENOENT on corepack's .cmd shim
 
 - status: candidate
@@ -1977,8 +1961,8 @@ GHSA-c859-jr93-m5j4 and GHSA-g3hv-75wg-m249 (minimatch <=11.0.7, medium) stay in
 
 ## rec-20260927-003 — bug: Windows-local full-suite runs fail subprocess-heavy core tests (timeouts, EBUSY) that pass in isolation
 
-- status: accepted
-- ready: ready-for-cadence-spec
+- status: candidate
+- ready: needs-evidence
 - priority: medium
 - leverage: 5/10
 - risk: 5/10
@@ -1996,6 +1980,9 @@ GHSA-c859-jr93-m5j4 and GHSA-g3hv-75wg-m249 (minimatch <=11.0.7, medium) stay in
 - evidence: as-20260927-003 benchmark (scratch git-bench.mjs; 'git status --porcelain' in 20-file repos; game closed, McAfee real-time off, Balanced plan): TEMP N=1 p50 154/p95 266/max 461 ms (30 calls, 5.0 s); N=4 p50 627/p95 957 ms (80 calls, 12.8 s); N=12 p50 1649/p95 3498/max 4248 ms (180 calls, 29.9 s); N=24 p50 3468/p95 7547 ms (240 calls, 41.1 s); OUTSIDE %TEMP% N=12 p50 1664/p95 3478 ms (identical). Throughput is flat at ~6 git processes/s from N=1 to N=24 on a 24-core box, so process creation is effectively serialized machine-wide (~160 ms per process), independent of %TEMP% and of test load. p95 at N=12 is 3.5 s, far over 1 s -> rejection test failed -> validated. Full-suite concurrency queues git calls behind this serialization, pushing observers past their 5 s caps (as-20260927-002).
 - evidence: boundary-scan 286-01/AC-2 alone (verbose): 12915 ms, file 13/13 in 34.3 s, far under its 90000 ms cap. Its full-suite timeouts are the same queuing effect (a git-heavy test waiting behind machine-wide serialized process creation), not an inherently over-budget test.
 - evidence: Root cause: as-20260927-003 + as-20260927-002. On this Windows 11 box, new-process creation is effectively serialized machine-wide (~6 git processes/s flat from 1 to 24 concurrent, ~160 ms each, not %TEMP%-specific, persisting with the game closed, McAfee real-time off and the Balanced plan). A full-suite run starts many git/node subprocesses concurrently, so individual git calls queue for 5-10 s. Best-effort observers (gitBestEffort 5000 ms, git-facts 5000/15000 ms) then get killed and silently return empty (occupancy, build-task-boundary, git-facts, resume sibling failures), and git-heavy tests (boundary-scan AC-2 12.9 s alone) exceed their 90 s cap. Not caused by phase 319. H1 (game/power plan) rejected as necessary cause, though load amplified it. Fix options, for a separate phase: (a) machine: find what serializes process creation (security/OEM kernel hooks still loaded, e.g. McAfee services remained running after 'disable'); (b) repo: lower vitest maxWorkers on win32 to shorten queues, and/or make best-effort git observer timeouts configurable via env for slow hosts. The 5 s caps are otherwise correct: observers must stay best-effort and never block.
+- evidence: Re-measured 2026-12-17 on main a4aaa3da: sequential spawn of 'git --version' 40x at concurrency 1 = 15.7/s, 80x at conc 8 = 65.1/s, 120x at conc 24 = 79.0/s. The 2026-09-27 diagnosis (~6/s regardless of concurrency) no longer holds on this box today; the machine-wide process-creation serialization is not present at this time.
+- evidence: Reproduction attempt 2026-12-17 on main a4aaa3da (fresh pnpm build): two consecutive full 'pnpm --filter @thomas-powers-jr/cadence-core test' runs both exit 0 -- 624 files passed, 1 skipped; 6247 tests passed, 16 skipped; 568 s and 488 s. No timeout, EBUSY or git-facts failure in either log. Symptom does not reproduce today.
+- evidence: Parked 2026-12-17 (operator decision): not reproducible on this box today (ev-20261217-001, ev-20261217-002). Status back to candidate / needs-evidence. Re-open with a fresh reproduction if Windows-local full-suite timeouts/EBUSY return.
 - next: cadence milestone propose
 
 On the Windows 11 dev box (24 cores, 63 GB), full pnpm test / turbo runs of packages/core fail 3-5 subprocess-heavy test files (settle-security-audit, zero-arg-dispatch, boundary-regression, boundary-scan, git-facts, build-task-boundary) with 20s/90s/120s timeouts, an EBUSY rmdir of a temp dir, and one git-facts fetched=false assertion. The same files pass when run alone (31/31). It blocks settle's build-test-must-pass gate locally (phase 319 settle refused 2026-09-27). Linux CI is canonical, so impact is local-only, but it makes local settle unusable on Windows.

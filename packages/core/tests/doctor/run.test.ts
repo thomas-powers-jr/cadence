@@ -559,6 +559,37 @@ describe('checkConductionReachability (phase 251)', () => {
     expect(check.detail).toContain('security-audit: reachable');
   });
 
+  it("380-01/AC-1: profile 'strict', code-review on host-cli, Claude Code session set, codex-family binary ('codex', 'codex.exe', '/opt/tools/Codex') — code-review is reachable, not session-blocked", () => {
+    const config = {
+      ...defaultConfig,
+      profile: 'strict' as const,
+      codeReview: { provider: 'host-cli' as const },
+    };
+    const env = { CLAUDECODE: '1' };
+
+    for (const bin of ['codex', 'codex.exe', '/opt/tools/Codex']) {
+      const check = checkConductionReachability(config, env, [], bin);
+
+      expect(check.detail, bin).toContain('code-review: reachable');
+      expect(check.detail, bin).not.toContain('code-review: blocked by session');
+    }
+  });
+
+  it("380-01/AC-2: profile 'strict', code-review on host-cli, Claude Code session set, claude binary (explicit and omitted) — code-review is session-blocked", () => {
+    const config = {
+      ...defaultConfig,
+      profile: 'strict' as const,
+      codeReview: { provider: 'host-cli' as const },
+    };
+    const env = { CLAUDECODE: '1' };
+
+    const explicit = checkConductionReachability(config, env, [], 'claude');
+    const omitted = checkConductionReachability(config, env);
+
+    expect(explicit.detail).toContain('code-review: blocked by session');
+    expect(omitted.detail).toContain('code-review: blocked by session');
+  });
+
   it("251-01/AC-3: profile 'strict', code-review on anthropic, Claude Code session set — code-review is reachable DESPITE the session env var, because the session axis only applies to a host-cli-provider gate", () => {
     const config = {
       ...defaultConfig,
