@@ -1550,6 +1550,11 @@ changeset (example/test-only change, no published-package surface).*
   program only on stderr (`node [arguments not shown]`), following
   dec-20261116-001 like settle's notices, so arguments that may hold secrets
   are no longer printed (rec-20261121-002).
+- **Phase 383** — a doc-content test scans every `.ts` file under
+  `packages/*/tests/` for a raw read of a specific `.changeset/*.md` with no
+  `existsSync` guard, so a test that
+  would break once the release consumes its changeset fails in CI first
+  (rec-20261008-007).
 
 
 

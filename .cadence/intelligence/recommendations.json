@@ -2126,34 +2126,6 @@
       "updatedAt": "2026-10-04T18:53:08.820Z"
     },
     {
-      "id": "rec-20261008-007",
-      "title": "Guard against tests that readFileSync a .changeset/*.md with no post-consumption fallback (phase 303 fixed the class, phase 324 reintroduced it)",
-      "summary": "changeset version deletes consumed changesets, so any test that reads .changeset/<name>.md directly goes red on the next release. Phase 303 fixed two (300/301) with changesetEvidencePresent; phase 324 added a third that blocked the v1.69.1 cut and needed phase 325. Candidate guard: a doc test that scans packages/*/tests for '.changeset' path joins and requires each to go through tests/support/changeset-evidence.ts (changesetEvidencePresent or synthesizeConsumedChangeset), or a DRAFT/review checklist line for phases that add a changeset test.",
-      "source": "manual",
-      "status": "candidate",
-      "readiness": "ready-for-cadence-spec",
-      "priority": "medium",
-      "leverageScore": 5,
-      "riskScore": 5,
-      "confidence": 0.7,
-      "decayState": "fresh",
-      "affectedAreas": [
-        "tests",
-        "release"
-      ],
-      "affectedFiles": [
-        "packages/core/tests/support/changeset-evidence.ts"
-      ],
-      "suggestedBackendAction": "cadence milestone propose",
-      "evidenceIds": [
-        "ev-20261008-007"
-      ],
-      "assumptionIds": [],
-      "decisionIds": [],
-      "createdAt": "2026-10-08T23:20:39.618Z",
-      "updatedAt": "2026-10-08T23:20:39.618Z"
-    },
-    {
       "id": "rec-20261009-002",
       "title": "docs/security/audit-exceptions.md still says 'Once both checks are actually registered as required' although security-success and codeql-success were registered on 2026-08-07",
       "summary": "Found by phase 326's independent docs review. audit-exceptions.md (the 'What blocks a merge' section, ~line 51) keeps a future-tense sentence: 'Once both checks are actually registered as required, a PR will still be able to merge with codeql-success green while CodeQL has open findings.' Both checks have been required since rec-20260807-002 (2026-08-07), which the same section states a few lines above. Phase 326 fixed the identical sentence in codeql.yml but its DRAFT Boundaries kept audit-exceptions.md untouched, because required-checks.test.ts parses the required-check list from it. Reword to present tense ('Even though codeql-success is required, a PR can still merge with codeql-success green while CodeQL has open findings') and keep the contexts line byte-stable so the 326 parse still matches exactly once.",
@@ -14195,10 +14167,42 @@
       "assumptionIds": [],
       "decisionIds": [],
       "convertedToPhaseId": "382-verify-phase-command-redaction",
-      "createdAt": "2026-11-21T19:34:55.364Z",
-      "updatedAt": "2026-12-17T20:38:14.558Z",
       "shippedRef": "phase 382 (382-01)",
       "archivedAt": "2026-12-17T20:38:14.558Z",
+      "archiveReason": "shipped",
+      "createdAt": "2026-11-21T19:34:55.364Z",
+      "updatedAt": "2026-12-17T20:38:14.558Z"
+    },
+    {
+      "id": "rec-20261008-007",
+      "title": "Guard against tests that readFileSync a .changeset/*.md with no post-consumption fallback (phase 303 fixed the class, phase 324 reintroduced it)",
+      "summary": "changeset version deletes consumed changesets, so any test that reads .changeset/<name>.md directly goes red on the next release. Phase 303 fixed two (300/301) with changesetEvidencePresent; phase 324 added a third that blocked the v1.69.1 cut and needed phase 325. Candidate guard: a doc test that scans packages/*/tests for '.changeset' path joins and requires each to go through tests/support/changeset-evidence.ts (changesetEvidencePresent or synthesizeConsumedChangeset), or a DRAFT/review checklist line for phases that add a changeset test.",
+      "source": "manual",
+      "status": "shipped",
+      "readiness": "ready-for-cadence-spec",
+      "priority": "medium",
+      "leverageScore": 5,
+      "riskScore": 5,
+      "confidence": 0.7,
+      "decayState": "fresh",
+      "affectedAreas": [
+        "tests",
+        "release"
+      ],
+      "affectedFiles": [
+        "packages/core/tests/support/changeset-evidence.ts"
+      ],
+      "suggestedBackendAction": "cadence milestone propose",
+      "evidenceIds": [
+        "ev-20261008-007"
+      ],
+      "assumptionIds": [],
+      "decisionIds": [],
+      "convertedToPhaseId": "383-changeset-read-guard",
+      "createdAt": "2026-10-08T23:20:39.618Z",
+      "updatedAt": "2026-12-17T21:42:25.078Z",
+      "shippedRef": "phase 383 (383-01): changeset-read-guard doc test",
+      "archivedAt": "2026-12-17T21:42:25.078Z",
       "archiveReason": "shipped"
     }
   ]

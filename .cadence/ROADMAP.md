@@ -5614,6 +5614,30 @@ by the 348-01 DRAFT review.
   by a bounded doc-content test.
 - Changeset: `@thomas-powers-jr/cadence-core` patch.
 
+### Phase 383 — guard tests against raw reads of consumable changesets (rec-20261008-007)
+
+**Objective.** `changeset version` deletes each `.changeset/*.md` it consumes
+at release, so a test that reads a specific changeset file with no fallback
+goes red on the next release branch. It happened three times: phase 303 fixed
+the 300 and 301 tests, and the phase 324 test threw `ENOENT` on
+`release/v1.69.1` and needed phase 325. Nothing stopped a fourth.
+
+**As built.**
+- `packages/core/tests/support/changeset-read-guard.ts` holds a pure scanner,
+  `findUnguardedChangesetReads(source)`. It finds `readFileSync`/`readFile`
+  calls whose path, or the `const`/`let`/`var` the path names (typed or
+  not), holds a specific changeset file other than the directory's
+  `README.md`, and wrapper calls handed the changeset segments directly.
+  A read counts as guarded when the same file calls `existsSync` on the same
+  argument in code, not in a comment or a string; reads through
+  `readChangesetOrConsumed` or `changesetEvidencePresent` are not raw reads.
+- `packages/core/tests/docs/changeset-read-guard.test.ts` checks the scanner
+  on named fixtures, including the phase 324 test as first committed
+  (`d6f5c5f6`), and scans every `.ts` file under `packages/*/tests/`: no
+  unguarded read, and at least the seven guarded reads that exist today.
+- Test-only: no existing test changed, nothing under `packages/*/src/`
+  changed, and no changeset, because no published package changes.
+
 ### Phase 237 — Invariant promotion from recurring findings *(sketch — contingent)*
 
 **Gate to entry.** Phase 236 settled and has produced enough routed findings for
