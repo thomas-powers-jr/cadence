@@ -1994,34 +1994,6 @@
       "updatedAt": "2026-09-26T16:03:04.725Z"
     },
     {
-      "id": "rec-20260927-001",
-      "title": "doctor conduction-reachability flags host-cli code-review as blocked-by-session even when the host bin is codex",
-      "summary": "packages/core/src/doctor/run.ts (~line 1818) pushes the 'session' blocked axis whenever provider === 'host-cli' && isClaudeCodeSession(env), regardless of which binary CADENCE_HOST_CLI_BIN names. The runtime self-invocation guard in packages/core/src/verify/host-cli-client.ts only applies to the claude family (SELF_INVOCATION_ENV_VAR has no codex entry), so with a codex bin configured, host-cli calls from inside Claude Code run for real (verified 2026-09-27: hostCliJSON via codex.exe returned a real reply from inside a Claude Code session). Doctor therefore prints a false 'code-review: blocked by session' warning and advises running outside Claude Code. Fix direction: have the doctor check infer the family from the configured bin the same way host-cli-client's inferFamily does, and only report the session block for the claude family.",
-      "source": "manual",
-      "status": "candidate",
-      "readiness": "ready-for-cadence-spec",
-      "priority": "medium",
-      "leverageScore": 5,
-      "riskScore": 5,
-      "confidence": 0.7,
-      "decayState": "fresh",
-      "affectedAreas": [
-        "doctor",
-        "host-cli"
-      ],
-      "affectedFiles": [
-        "packages/core/src/doctor/run.ts"
-      ],
-      "suggestedBackendAction": "cadence milestone propose",
-      "evidenceIds": [
-        "ev-20260927-001"
-      ],
-      "assumptionIds": [],
-      "decisionIds": [],
-      "createdAt": "2026-09-27T17:51:15.148Z",
-      "updatedAt": "2026-09-27T17:51:15.148Z"
-    },
-    {
       "id": "rec-20261004-003",
       "title": "check-audit-exceptions.mjs cannot run on Windows: spawnSync('corepack', {shell:false}) hits ENOENT on corepack's .cmd shim",
       "summary": "scripts/check-audit-exceptions.mjs runs pnpm audit via spawnSync('corepack', ...) without a shell. On Windows corepack is a .cmd shim (e.g. C:/nodejs/corepack.cmd), so the spawn fails 'spawnSync corepack ENOENT' and the script exits 1 before auditing. Linux CI is unaffected, but no Windows developer can run the security gate locally (observed 2026-10-04 in phase 321, reproduced by two reviewers). Same bug class phase 319 fixed for host-cli (win32 PATH/PATHEXT resolution, never shell:true).",
@@ -3564,8 +3536,8 @@
       "title": "bug: Windows-local full-suite runs fail subprocess-heavy core tests (timeouts, EBUSY) that pass in isolation",
       "summary": "On the Windows 11 dev box (24 cores, 63 GB), full pnpm test / turbo runs of packages/core fail 3-5 subprocess-heavy test files (settle-security-audit, zero-arg-dispatch, boundary-regression, boundary-scan, git-facts, build-task-boundary) with 20s/90s/120s timeouts, an EBUSY rmdir of a temp dir, and one git-facts fetched=false assertion. The same files pass when run alone (31/31). It blocks settle's build-test-must-pass gate locally (phase 319 settle refused 2026-09-27). Linux CI is canonical, so impact is local-only, but it makes local settle unusable on Windows.",
       "source": "manual",
-      "status": "accepted",
-      "readiness": "ready-for-cadence-spec",
+      "status": "candidate",
+      "readiness": "needs-evidence",
       "priority": "medium",
       "leverageScore": 5,
       "riskScore": 5,
@@ -3590,12 +3562,15 @@
         "ev-20260927-009",
         "ev-20260927-010",
         "ev-20260927-011",
-        "ev-20260927-012"
+        "ev-20260927-012",
+        "ev-20261217-001",
+        "ev-20261217-002",
+        "ev-20261217-003"
       ],
       "assumptionIds": [],
       "decisionIds": [],
       "createdAt": "2026-09-27T21:47:12.166Z",
-      "updatedAt": "2026-09-27T23:29:25.430Z"
+      "updatedAt": "2026-12-17T17:07:02.793Z"
     },
     {
       "id": "rec-20260927-004",
@@ -14150,6 +14125,39 @@
       "archiveReason": "shipped",
       "createdAt": "2026-12-16T18:45:48.281Z",
       "updatedAt": "2026-12-16T20:30:50.749Z"
+    },
+    {
+      "id": "rec-20260927-001",
+      "title": "doctor conduction-reachability flags host-cli code-review as blocked-by-session even when the host bin is codex",
+      "summary": "packages/core/src/doctor/run.ts (~line 1818) pushes the 'session' blocked axis whenever provider === 'host-cli' && isClaudeCodeSession(env), regardless of which binary CADENCE_HOST_CLI_BIN names. The runtime self-invocation guard in packages/core/src/verify/host-cli-client.ts only applies to the claude family (SELF_INVOCATION_ENV_VAR has no codex entry), so with a codex bin configured, host-cli calls from inside Claude Code run for real (verified 2026-09-27: hostCliJSON via codex.exe returned a real reply from inside a Claude Code session). Doctor therefore prints a false 'code-review: blocked by session' warning and advises running outside Claude Code. Fix direction: have the doctor check infer the family from the configured bin the same way host-cli-client's inferFamily does, and only report the session block for the claude family.",
+      "source": "manual",
+      "status": "shipped",
+      "readiness": "ready-for-cadence-spec",
+      "priority": "medium",
+      "leverageScore": 5,
+      "riskScore": 5,
+      "confidence": 0.7,
+      "decayState": "fresh",
+      "affectedAreas": [
+        "doctor",
+        "host-cli"
+      ],
+      "affectedFiles": [
+        "packages/core/src/doctor/run.ts"
+      ],
+      "suggestedBackendAction": "cadence milestone propose",
+      "evidenceIds": [
+        "ev-20260927-001",
+        "ev-20261217-004"
+      ],
+      "assumptionIds": [],
+      "decisionIds": [],
+      "convertedToPhaseId": "380-doctor-codex-session-axis",
+      "createdAt": "2026-09-27T17:51:15.148Z",
+      "updatedAt": "2026-12-17T17:48:53.192Z",
+      "shippedRef": "phase 380 (380-01)",
+      "archivedAt": "2026-12-17T17:48:53.192Z",
+      "archiveReason": "shipped"
     }
   ]
 }

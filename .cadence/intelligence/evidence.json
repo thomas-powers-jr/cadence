@@ -3768,6 +3768,34 @@
       "kind": "note",
       "summary": "2026-09-27: after cadence assumption add as-20260927-001, full core suite failed io.test.ts 'assumptions.json (absent in this repo)' with 'expected true to be false'.",
       "createdAt": "2026-09-27T23:29:36.771Z"
+    },
+    {
+      "id": "ev-20261217-001",
+      "recommendationId": "rec-20260927-003",
+      "kind": "note",
+      "summary": "Re-measured 2026-12-17 on main a4aaa3da: sequential spawn of 'git --version' 40x at concurrency 1 = 15.7/s, 80x at conc 8 = 65.1/s, 120x at conc 24 = 79.0/s. The 2026-09-27 diagnosis (~6/s regardless of concurrency) no longer holds on this box today; the machine-wide process-creation serialization is not present at this time.",
+      "createdAt": "2026-12-17T16:42:33.157Z"
+    },
+    {
+      "id": "ev-20261217-002",
+      "recommendationId": "rec-20260927-003",
+      "kind": "note",
+      "summary": "Reproduction attempt 2026-12-17 on main a4aaa3da (fresh pnpm build): two consecutive full 'pnpm --filter @thomas-powers-jr/cadence-core test' runs both exit 0 -- 624 files passed, 1 skipped; 6247 tests passed, 16 skipped; 568 s and 488 s. No timeout, EBUSY or git-facts failure in either log. Symptom does not reproduce today.",
+      "createdAt": "2026-12-17T17:00:25.487Z"
+    },
+    {
+      "id": "ev-20261217-003",
+      "recommendationId": "rec-20260927-003",
+      "kind": "note",
+      "summary": "Parked 2026-12-17 (operator decision): not reproducible on this box today (ev-20261217-001, ev-20261217-002). Status back to candidate / needs-evidence. Re-open with a fresh reproduction if Windows-local full-suite timeouts/EBUSY return.",
+      "createdAt": "2026-12-17T17:07:02.793Z"
+    },
+    {
+      "id": "ev-20261217-004",
+      "recommendationId": "rec-20260927-001",
+      "kind": "note",
+      "summary": "Reproduced 2026-12-17 on main a4aaa3da inside a Claude Code session (CLAUDECODE=1): 'CADENCE_HOST_CLI_BIN=codex cadence doctor' prints 'warning conduction-reachability: ... code-review: blocked by session' while verification-readiness on the same run reports host-cli with \"codex\" found. Cause: packages/core/src/doctor/run.ts assessGateReachability pushes 'session' on provider === 'host-cli' && isClaudeCodeSession(env) without inferring the host CLI family; the runtime guard (host-cli-client.ts SELF_INVOCATION_ENV_VAR) covers only the claude family.",
+      "createdAt": "2026-12-17T17:10:20.352Z"
     }
   ]
 }

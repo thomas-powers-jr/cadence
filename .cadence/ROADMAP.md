@@ -5536,6 +5536,27 @@ The website lockfile's vite 8.4.4 is outside the advisory.
   `^7.3.8` with a "superseded by 379-01" note; its 7.3.7 floor stays. No
   published package changes, so no changeset.
 
+### Phase 380 — doctor's session axis only for the claude host-CLI family (rec-20260927-001)
+
+**Objective.** `cadence doctor`'s `conduction-reachability` check reported
+`code-review: blocked by session` whenever the code-review seam was
+`host-cli` and `CLAUDECODE=1`, whichever host CLI binary was configured. The
+runtime self-invocation guard it mirrors (`host-cli-client.ts`) applies only
+to the `claude` family, so with `CADENCE_HOST_CLI_BIN=codex` the warning was
+false and its remediation ("run outside Claude Code") was wrong.
+
+**As built.**
+- `checkConductionReachability` takes a fourth argument `bin` (default
+  `'claude'`); the session axis fires only when `inferFamily(bin)` is
+  `'claude'`. `runDoctor` passes `hostCliBin(process.env, root)`, the
+  resolution `host-cli-isolation` already uses, so a binary set in the
+  project `.env` counts. Nothing under `packages/core/src/verify/` changes.
+- The `conduction-reachability` row in `docs/reference/commands.md` and the
+  session bullet and step 3 of the code-review procedure in
+  `docs/providers.md` state the `claude`-family condition, checked by a
+  bounded doc-content test.
+- Changeset: `@thomas-powers-jr/cadence-core` patch.
+
 ### Phase 237 — Invariant promotion from recurring findings *(sketch — contingent)*
 
 **Gate to entry.** Phase 236 settled and has produced enough routed findings for

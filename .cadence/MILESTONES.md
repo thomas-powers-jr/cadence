@@ -1536,6 +1536,11 @@ changeset (example/test-only change, no published-package surface).*
   the root override key that holds vitest's dev-only vite peer on 7.x is
   raised in place from `^7.3.7` to `^7.3.8`, and the root lockfile resolves
   vite 7.3.8 (rec-20261216-004).
+- **Phase 380** — `cadence doctor`'s `conduction-reachability` check reports
+  the session axis only when the configured host CLI binary
+  (`CADENCE_HOST_CLI_BIN`, from env or the project `.env`) is in the `claude`
+  family, so a `codex` binary inside a Claude Code session is no longer shown
+  as `blocked by session` (rec-20260927-001).
 
 
 

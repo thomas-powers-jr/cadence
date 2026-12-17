@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-10T22:15:58.435Z",
+  "generatedAt": "2026-12-17T16:41:21.654Z",
   "ranked": [
     {
-      "id": "rec-20261030-001",
-      "title": "--json output for the mutating loop commands (draft new/set-*/add-*/check/approve, build task, settle run, spec approve)",
-      "raw": 25.7,
-      "score": 73,
-      "status": "candidate",
+      "id": "rec-20260927-003",
+      "title": "bug: Windows-local full-suite runs fail subprocess-heavy core tests (timeouts, EBUSY) that pass in isolation",
+      "raw": 26.9,
+      "score": 74,
+      "status": "accepted",
       "readiness": "ready-for-cadence-spec",
-      "priority": "high",
+      "priority": "medium",
       "decayState": "fresh",
       "terms": [
         {
@@ -17,16 +17,16 @@
           "value": 5
         },
         {
-          "label": "conf 0.70",
-          "value": 4.2
+          "label": "conf 0.40",
+          "value": 2.4
         },
         {
           "label": "risk 5",
           "value": -2.5
         },
         {
-          "label": "status candidate",
-          "value": 0
+          "label": "status accepted",
+          "value": 6
         },
         {
           "label": "ready ready-for-cadence-spec",
@@ -37,16 +37,15 @@
           "value": 4
         },
         {
-          "label": "prio high",
-          "value": 5
+          "label": "prio medium",
+          "value": 2
         },
         {
           "label": "friction 0",
           "value": 0
         }
       ],
-      "suggestedBackendAction": "cadence milestone propose",
-      "scoutId": "scout-20261030-studio-intake"
+      "suggestedBackendAction": "cadence milestone propose"
     },
     {
       "id": "rec-20260806-007",
@@ -231,51 +230,6 @@
       "scoutId": "scout-20260821-0054"
     },
     {
-      "id": "rec-20260907-002",
-      "title": "packages/core/tsconfig.json includes only src/**/*, so no repo command ever typechecks tests/",
-      "raw": 22.7,
-      "score": 68,
-      "status": "candidate",
-      "readiness": "ready-for-cadence-spec",
-      "priority": "medium",
-      "decayState": "fresh",
-      "terms": [
-        {
-          "label": "lev 5",
-          "value": 5
-        },
-        {
-          "label": "conf 0.70",
-          "value": 4.2
-        },
-        {
-          "label": "risk 5",
-          "value": -2.5
-        },
-        {
-          "label": "status candidate",
-          "value": 0
-        },
-        {
-          "label": "ready ready-for-cadence-spec",
-          "value": 10
-        },
-        {
-          "label": "decay fresh",
-          "value": 4
-        },
-        {
-          "label": "prio medium",
-          "value": 2
-        },
-        {
-          "label": "friction 0",
-          "value": 0
-        }
-      ],
-      "suggestedBackendAction": "cadence milestone propose"
-    },
-    {
       "id": "rec-20260917-005",
       "title": "Bypass audit-trail residuals after phase 311: --allow-stale-draft and --allow-open-tasks still record nowhere, and the split gateBypasses[]/gates[].skipReason trail is undecided",
       "raw": 22.7,
@@ -324,6 +278,51 @@
     {
       "id": "rec-20260927-001",
       "title": "doctor conduction-reachability flags host-cli code-review as blocked-by-session even when the host bin is codex",
+      "raw": 22.7,
+      "score": 68,
+      "status": "candidate",
+      "readiness": "ready-for-cadence-spec",
+      "priority": "medium",
+      "decayState": "fresh",
+      "terms": [
+        {
+          "label": "lev 5",
+          "value": 5
+        },
+        {
+          "label": "conf 0.70",
+          "value": 4.2
+        },
+        {
+          "label": "risk 5",
+          "value": -2.5
+        },
+        {
+          "label": "status candidate",
+          "value": 0
+        },
+        {
+          "label": "ready ready-for-cadence-spec",
+          "value": 10
+        },
+        {
+          "label": "decay fresh",
+          "value": 4
+        },
+        {
+          "label": "prio medium",
+          "value": 2
+        },
+        {
+          "label": "friction 0",
+          "value": 0
+        }
+      ],
+      "suggestedBackendAction": "cadence milestone propose"
+    },
+    {
+      "id": "rec-20260927-004",
+      "title": "systematic-debugging skill creates .cadence/intelligence/assumptions.json, which io.test.ts asserts must not exist in this repo",
       "raw": 22.7,
       "score": 68,
       "status": "candidate",
@@ -549,278 +548,8 @@
       "suggestedBackendAction": "cadence milestone propose"
     },
     {
-      "id": "rec-20261203-001",
-      "title": "Checkpoint SessionStart reset drops an owed handoff silently: announce armed -> idle on compact/clear/startup",
-      "raw": 22.7,
-      "score": 68,
-      "status": "candidate",
-      "readiness": "ready-for-cadence-spec",
-      "priority": "medium",
-      "decayState": "fresh",
-      "terms": [
-        {
-          "label": "lev 5",
-          "value": 5
-        },
-        {
-          "label": "conf 0.70",
-          "value": 4.2
-        },
-        {
-          "label": "risk 5",
-          "value": -2.5
-        },
-        {
-          "label": "status candidate",
-          "value": 0
-        },
-        {
-          "label": "ready ready-for-cadence-spec",
-          "value": 10
-        },
-        {
-          "label": "decay fresh",
-          "value": 4
-        },
-        {
-          "label": "prio medium",
-          "value": 2
-        },
-        {
-          "label": "friction 0",
-          "value": 0
-        }
-      ],
-      "suggestedBackendAction": "cadence milestone propose"
-    },
-    {
-      "id": "rec-20261203-002",
-      "title": "Enforce the settle-location rule: warn when a gate-touching DRAFT declares a tier below complex, or settles without a real reviewer",
-      "raw": 22.7,
-      "score": 68,
-      "status": "candidate",
-      "readiness": "ready-for-cadence-spec",
-      "priority": "medium",
-      "decayState": "fresh",
-      "terms": [
-        {
-          "label": "lev 5",
-          "value": 5
-        },
-        {
-          "label": "conf 0.70",
-          "value": 4.2
-        },
-        {
-          "label": "risk 5",
-          "value": -2.5
-        },
-        {
-          "label": "status candidate",
-          "value": 0
-        },
-        {
-          "label": "ready ready-for-cadence-spec",
-          "value": 10
-        },
-        {
-          "label": "decay fresh",
-          "value": 4
-        },
-        {
-          "label": "prio medium",
-          "value": 2
-        },
-        {
-          "label": "friction 0",
-          "value": 0
-        }
-      ],
-      "suggestedBackendAction": "cadence milestone propose"
-    },
-    {
-      "id": "rec-20261203-006",
-      "title": "boundary-scan merge-base uses the ambiguous name origin/<ref>; a local branch of that name shadows the remote ref",
-      "raw": 22.7,
-      "score": 68,
-      "status": "candidate",
-      "readiness": "ready-for-cadence-spec",
-      "priority": "medium",
-      "decayState": "fresh",
-      "terms": [
-        {
-          "label": "lev 5",
-          "value": 5
-        },
-        {
-          "label": "conf 0.70",
-          "value": 4.2
-        },
-        {
-          "label": "risk 5",
-          "value": -2.5
-        },
-        {
-          "label": "status candidate",
-          "value": 0
-        },
-        {
-          "label": "ready ready-for-cadence-spec",
-          "value": 10
-        },
-        {
-          "label": "decay fresh",
-          "value": 4
-        },
-        {
-          "label": "prio medium",
-          "value": 2
-        },
-        {
-          "label": "friction 0",
-          "value": 0
-        }
-      ],
-      "suggestedBackendAction": "cadence milestone propose"
-    },
-    {
       "id": "rec-20261203-007",
       "title": "boundary-scan reads git's quoted paths literally: non-ASCII filenames never match the DRAFT and are recorded escaped",
-      "raw": 22.7,
-      "score": 68,
-      "status": "candidate",
-      "readiness": "ready-for-cadence-spec",
-      "priority": "medium",
-      "decayState": "fresh",
-      "terms": [
-        {
-          "label": "lev 5",
-          "value": 5
-        },
-        {
-          "label": "conf 0.70",
-          "value": 4.2
-        },
-        {
-          "label": "risk 5",
-          "value": -2.5
-        },
-        {
-          "label": "status candidate",
-          "value": 0
-        },
-        {
-          "label": "ready ready-for-cadence-spec",
-          "value": 10
-        },
-        {
-          "label": "decay fresh",
-          "value": 4
-        },
-        {
-          "label": "prio medium",
-          "value": 2
-        },
-        {
-          "label": "friction 0",
-          "value": 0
-        }
-      ],
-      "suggestedBackendAction": "cadence milestone propose"
-    },
-    {
-      "id": "rec-20261210-001",
-      "title": "host install --local writes unquoted backslash paths on Windows; Git Bash strips them and every Cadence hook fails",
-      "raw": 22.7,
-      "score": 68,
-      "status": "candidate",
-      "readiness": "ready-for-cadence-spec",
-      "priority": "medium",
-      "decayState": "fresh",
-      "terms": [
-        {
-          "label": "lev 5",
-          "value": 5
-        },
-        {
-          "label": "conf 0.70",
-          "value": 4.2
-        },
-        {
-          "label": "risk 5",
-          "value": -2.5
-        },
-        {
-          "label": "status candidate",
-          "value": 0
-        },
-        {
-          "label": "ready ready-for-cadence-spec",
-          "value": 10
-        },
-        {
-          "label": "decay fresh",
-          "value": 4
-        },
-        {
-          "label": "prio medium",
-          "value": 2
-        },
-        {
-          "label": "friction 0",
-          "value": 0
-        }
-      ],
-      "suggestedBackendAction": "cadence milestone propose"
-    },
-    {
-      "id": "rec-20261210-002",
-      "title": "SessionStart does not tell a new session about the freshest SESSION handoff: after /clear or compaction the handoff the checkpoint gate demanded goes unread",
-      "raw": 22.7,
-      "score": 68,
-      "status": "candidate",
-      "readiness": "ready-for-cadence-spec",
-      "priority": "medium",
-      "decayState": "fresh",
-      "terms": [
-        {
-          "label": "lev 5",
-          "value": 5
-        },
-        {
-          "label": "conf 0.70",
-          "value": 4.2
-        },
-        {
-          "label": "risk 5",
-          "value": -2.5
-        },
-        {
-          "label": "status candidate",
-          "value": 0
-        },
-        {
-          "label": "ready ready-for-cadence-spec",
-          "value": 10
-        },
-        {
-          "label": "decay fresh",
-          "value": 4
-        },
-        {
-          "label": "prio medium",
-          "value": 2
-        },
-        {
-          "label": "friction 0",
-          "value": 0
-        }
-      ],
-      "suggestedBackendAction": "cadence milestone propose"
-    },
-    {
-      "id": "rec-20261210-003",
-      "title": "Checkpoint Stop gate never reaches its ceiling when the invalid handoff doc is left unchanged: the stop passes silently and no force-release is recorded",
       "raw": 22.7,
       "score": 68,
       "status": "candidate",
@@ -1093,51 +822,6 @@
     {
       "id": "rec-20260823-003",
       "title": "Packs Slice 4: commands declaration checked by cadence doctor, never enforced",
-      "raw": 20.7,
-      "score": 65,
-      "status": "candidate",
-      "readiness": "ready-for-cadence-spec",
-      "priority": "low",
-      "decayState": "fresh",
-      "terms": [
-        {
-          "label": "lev 5",
-          "value": 5
-        },
-        {
-          "label": "conf 0.70",
-          "value": 4.2
-        },
-        {
-          "label": "risk 5",
-          "value": -2.5
-        },
-        {
-          "label": "status candidate",
-          "value": 0
-        },
-        {
-          "label": "ready ready-for-cadence-spec",
-          "value": 10
-        },
-        {
-          "label": "decay fresh",
-          "value": 4
-        },
-        {
-          "label": "prio low",
-          "value": 0
-        },
-        {
-          "label": "friction 0",
-          "value": 0
-        }
-      ],
-      "suggestedBackendAction": "cadence milestone propose"
-    },
-    {
-      "id": "rec-20261009-001",
-      "title": "cadence handoff truncates a branch name at its first '.' (release/v1.69.1 -> release/v1), so the SESSION doc's git_branch and State block name the wrong branch",
       "raw": 20.7,
       "score": 65,
       "status": "candidate",
@@ -3087,51 +2771,6 @@
       "suggestedBackendAction": "cadence milestone propose"
     },
     {
-      "id": "rec-20261210-004",
-      "title": "Ship the checkpoint package: publish it as a sixth package with opt-in hook install, and have doctor report whether its hooks are present",
-      "raw": 12.9,
-      "score": 54,
-      "status": "candidate",
-      "readiness": "needs-decision",
-      "priority": "medium",
-      "decayState": "fresh",
-      "terms": [
-        {
-          "label": "lev 5",
-          "value": 5
-        },
-        {
-          "label": "conf 0.40",
-          "value": 2.4
-        },
-        {
-          "label": "risk 5",
-          "value": -2.5
-        },
-        {
-          "label": "status candidate",
-          "value": 0
-        },
-        {
-          "label": "ready needs-decision",
-          "value": 2
-        },
-        {
-          "label": "decay fresh",
-          "value": 4
-        },
-        {
-          "label": "prio medium",
-          "value": 2
-        },
-        {
-          "label": "friction 0",
-          "value": 0
-        }
-      ],
-      "suggestedBackendAction": "cadence milestone propose"
-    },
-    {
       "id": "rec-20260712-009",
       "title": "Record a gate lifecycle-state taxonomy (requested/started/passed/refused/failed/timed-out) in SUMMARY",
       "raw": 12.7,
@@ -3405,6 +3044,51 @@
     {
       "id": "rec-20261203-008",
       "title": "A refused settle's SUMMARY omits bypasses that already happened (boundary-scan and others)",
+      "raw": 12.7,
+      "score": 53,
+      "status": "candidate",
+      "readiness": "needs-decision",
+      "priority": "low",
+      "decayState": "fresh",
+      "terms": [
+        {
+          "label": "lev 5",
+          "value": 5
+        },
+        {
+          "label": "conf 0.70",
+          "value": 4.2
+        },
+        {
+          "label": "risk 5",
+          "value": -2.5
+        },
+        {
+          "label": "status candidate",
+          "value": 0
+        },
+        {
+          "label": "ready needs-decision",
+          "value": 2
+        },
+        {
+          "label": "decay fresh",
+          "value": 4
+        },
+        {
+          "label": "prio low",
+          "value": 0
+        },
+        {
+          "label": "friction 0",
+          "value": 0
+        }
+      ],
+      "suggestedBackendAction": "cadence milestone propose"
+    },
+    {
+      "id": "rec-20261215-001",
+      "title": "DRAFT files: line still declares no files silently for a no-files-note prefix followed by paths, and for bare paths on a mixed backtick line",
       "raw": 12.7,
       "score": 53,
       "status": "candidate",
@@ -4671,6 +4355,51 @@
         }
       ],
       "suggestedBackendAction": "cadence milestone propose"
+    },
+    {
+      "id": "rec-20261216-002",
+      "title": "Website minimatch advisories dismissed until typedoc supports minimatch 11",
+      "raw": -1.3,
+      "score": 32,
+      "status": "candidate",
+      "readiness": "blocked",
+      "priority": "low",
+      "decayState": "fresh",
+      "terms": [
+        {
+          "label": "lev 5",
+          "value": 5
+        },
+        {
+          "label": "conf 0.70",
+          "value": 4.2
+        },
+        {
+          "label": "risk 5",
+          "value": -2.5
+        },
+        {
+          "label": "status candidate",
+          "value": 0
+        },
+        {
+          "label": "ready blocked",
+          "value": -12
+        },
+        {
+          "label": "decay fresh",
+          "value": 4
+        },
+        {
+          "label": "prio low",
+          "value": 0
+        },
+        {
+          "label": "friction 0",
+          "value": 0
+        }
+      ],
+      "suggestedBackendAction": "cadence milestone propose"
     }
   ],
   "parked": [
@@ -4837,8 +4566,8 @@
     "primary": "cadence spec new"
   },
   "totals": {
-    "total": 129,
-    "ranked": 103,
+    "total": 123,
+    "ranked": 97,
     "parked": 26,
     "needsAttention": 0,
     "excluded": 0
