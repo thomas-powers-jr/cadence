@@ -54,7 +54,7 @@
     "@thomas-powers-jr/cadence-core": "workspace:*",
     "@thomas-powers-jr/cadence-host-toolkit": "workspace:*",
     "@thomas-powers-jr/cadence-types": "workspace:*",
-    "commander": "^14.0.0"
+    "commander": "^15.1.0"
   },
   "devDependencies": {
     "@thomas-powers-jr/cadence-testkit": "workspace:*",
