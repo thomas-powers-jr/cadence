@@ -1555,6 +1555,10 @@ changeset (example/test-only change, no published-package surface).*
   `existsSync` guard, so a test that
   would break once the release consumes its changeset fails in CI first
   (rec-20261008-007).
+- **Phase 384** — `boundary-scan` and `build task` read git's file lists
+  with `-z`, so a file name with non-ASCII letters or spaces is matched
+  against the DRAFT and reported as written, not quoted and octal-escaped
+  (rec-20261203-007).
 
 
 

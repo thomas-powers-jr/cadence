@@ -1816,22 +1816,6 @@ cadence explain tiers says the coherence check verifies the declared tier agains
 
 docs/agents/domain.md (lines 9, 20, 31) describes a docs/adr/ layout; this repo keeps its decisions in DESIGN.md and the .cadence decision ledger. Phase 361 fixed AGENTS.md's pointer but left this generic guide out of scope.
 
-## rec-20261203-007 — boundary-scan reads git's quoted paths literally: non-ASCII filenames never match the DRAFT and are recorded escaped
-
-- status: candidate
-- ready: ready-for-cadence-spec
-- priority: medium
-- leverage: 5/10
-- risk: 5/10
-- confidence: 70%
-- decay: fresh
-- areas: boundary-scan, git
-- files: packages/core/src/git/boundary-diff.ts
-- evidence: Codex cross-model review of v1.77.0, 2026-12-03 (docs/handoffs/codex-review-1.77.0/)
-- next: cadence milestone propose
-
-Codex finding 352-2, reproduced: with git's default core.quotePath, git diff --name-only prints "caf\303\251.ts" and git status --porcelain prints ?? "na\303\257ve.ts". collectUnscopedTouchedFiles (packages/core/src/git/boundary-diff.ts) treats those as literal names, so a DRAFT declaring café.ts is refused as an offender and a bypass records the escaped string in gateBypasses. Pre-dates phase 352. Fix: use -z (diff --name-only -z, status --porcelain -z) and split on NUL; also check the build-task record-time path.
-
 ## rec-20261203-008 — A refused settle's SUMMARY omits bypasses that already happened (boundary-scan and others)
 
 - status: candidate

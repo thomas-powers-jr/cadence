@@ -3817,6 +3817,13 @@
       "kind": "note",
       "summary": "Phase 382 whole-branch review: init.ts:714 and plan.ts:652 interpolate testCommand raw into the init summary/plan text.",
       "createdAt": "2026-12-17T20:25:48.691Z"
+    },
+    {
+      "id": "ev-20261218-001",
+      "recommendationId": "rec-20261203-007",
+      "kind": "note",
+      "summary": "Reproduced 2026-12-18 on main 6e704c44 against built collectUnscopedTouchedFiles: committed café.ts and 'a b.ts', untracked naïve.ts and 'c d.ts' -> files [\"a b.ts\", \"\\\"caf\\\\303\\\\251.ts\\\"\", \"\\\"c d.ts\\\"\", \"\\\"na\\\\303\\\\257ve.ts\\\"\"]. git status --porcelain also quotes paths containing a space, so untracked/modified space-named files are recorded with literal quotes too (wider than the original finding).",
+      "createdAt": "2026-12-18T17:04:00.745Z"
     }
   ]
 }

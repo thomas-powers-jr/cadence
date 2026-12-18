@@ -52,16 +52,37 @@ export function filterCadenceSelfWrites(files: string[]): string[] {
 }
 
 /**
- * Parse one `git status --porcelain` line into its path. Strips the 2-char
- * status code + 1-space prefix; for a rename/copy line (`R  old -> new`),
- * takes only the destination path — matching `git diff --name-only`'s own
- * default (renames-on) behavior of reporting the destination.
+ * Parse `git diff --name-only -z` output into its paths. `-z` prints every
+ * path raw (no quoting, no octal escapes for non-ASCII bytes) and ends each
+ * one with NUL, so the fields are split on `\0`, empty fields are dropped and
+ * nothing is trimmed (phase 384).
  */
-function parsePorcelainPath(line: string): string | null {
-  if (line.length < 4) return null;
-  const rest = line.slice(3);
-  const arrow = rest.indexOf(' -> ');
-  return arrow === -1 ? rest : rest.slice(arrow + 4);
+export function parseNameOnlyZ(out: string): string[] {
+  return out.split('\0').filter((field) => field.length > 0);
+}
+
+/**
+ * Parse `git status --porcelain -z` output into its paths. Each record is a
+ * NUL-terminated `XY <path>` field with raw, unquoted paths; the 3-character
+ * `XY ` prefix is stripped. A rename or copy record (`R` or `C` in X or Y) is
+ * followed by one more field holding the source path, which is skipped so
+ * only the destination is kept — matching `git diff --name-only`'s own
+ * default (renames-on) behavior of reporting the destination. Nothing is
+ * trimmed (phase 384).
+ */
+export function parsePorcelainZ(out: string): string[] {
+  const fields = out.split('\0');
+  const paths: string[] = [];
+  for (let i = 0; i < fields.length; i++) {
+    const field = fields[i];
+    if (!field) continue;
+    const x = field[0];
+    const y = field[1];
+    const path = field.slice(3);
+    if (path) paths.push(path);
+    if (x === 'R' || x === 'C' || y === 'R' || y === 'C') i++;
+  }
+  return paths;
 }
 
 /**
@@ -101,11 +122,14 @@ export async function resolveMergeBase(
 
 /**
  * Enumerate every file touched by the current phase: the union of (a)
- * committed-since-divergence files (`git diff --name-only <merge-base>
+ * committed-since-divergence files (`git diff --name-only -z <merge-base>
  * HEAD`, only when a base ref resolves) and (b) working-tree
- * modified/added/untracked files (`git status --porcelain
- * --untracked-files=all`, always attempted). Never throws — every git call
- * goes through the best-effort `gitBestEffort` helper.
+ * modified/added/untracked files (`git status --porcelain -z
+ * --untracked-files=all`, always attempted). Both run with `-z` so paths
+ * come back raw — a non-ASCII or space-holding name is not quoted or
+ * octal-escaped — and are parsed by `parseNameOnlyZ` / `parsePorcelainZ`.
+ * Never throws — every git call goes through the best-effort `gitBestEffort`
+ * helper.
  */
 export async function collectUnscopedTouchedFiles(
   root: string,
@@ -116,19 +140,17 @@ export async function collectUnscopedTouchedFiles(
   const files = new Set<string>();
 
   if (mergeBase) {
-    const diff = await gitBestEffort(root, ['diff', '--name-only', mergeBase, 'HEAD']);
-    for (const line of diff.split('\n')) {
-      const trimmed = line.trim();
-      if (trimmed) files.add(trimmed);
-    }
+    const diff = await gitBestEffort(root, ['diff', '--name-only', '-z', mergeBase, 'HEAD']);
+    for (const path of parseNameOnlyZ(diff)) files.add(path);
   }
 
-  const status = await gitBestEffort(root, ['status', '--porcelain', '--untracked-files=all']);
-  for (const line of status.split('\n')) {
-    if (!line) continue;
-    const path = parsePorcelainPath(line);
-    if (path) files.add(path);
-  }
+  const status = await gitBestEffort(root, [
+    'status',
+    '--porcelain',
+    '-z',
+    '--untracked-files=all',
+  ]);
+  for (const path of parsePorcelainZ(status)) files.add(path);
 
   return {
     files: [...files],

@@ -608,4 +608,47 @@ describe('runBoundaryScanGate', () => {
 
     expect(res.outcome).toBe('pass');
   });
+
+  it('384-01/AC-4: declared non-ASCII files pass the gate', async () => {
+    const root = await makeRepo();
+    await writeFile(join(root, 'caf\u00e9.ts'), 'x\n');
+    await writeFile(join(root, 'na\u00efve.ts'), 'x\n');
+    const errs: string[] = [];
+
+    const res = await runBoundaryScanGate(
+      ctx({ cwd: root, boundaryEnforcement: 'block', declaredFiles: ['caf\u00e9.ts', 'na\u00efve.ts'], errs }),
+    );
+
+    expect(res.outcome).toBe('pass');
+  });
+
+  it('384-01/AC-5: an undeclared non-ASCII file is refused and recorded by its real name', async () => {
+    const root = await makeRepo();
+    await writeFile(join(root, 'caf\u00e9.ts'), 'x\n');
+    await writeFile(join(root, 'na\u00efve.ts'), 'x\n');
+
+    const refuseErrs: string[] = [];
+    const refused = await runBoundaryScanGate(
+      ctx({ cwd: root, boundaryEnforcement: 'block', declaredFiles: ['caf\u00e9.ts'], errs: refuseErrs }),
+    );
+    const refuseText = refuseErrs.join('');
+    expect(refused.outcome).toBe('refuse');
+    expect(refuseText).toContain('na\u00efve.ts');
+    expect(refuseText).not.toContain('\\303');
+    expect(refuseText).not.toContain('"');
+
+    const bypassed = await runBoundaryScanGate(
+      ctx({
+        cwd: root,
+        boundaryEnforcement: 'block',
+        declaredFiles: ['caf\u00e9.ts'],
+        allowBoundaryScanFailure: true,
+        errs: [],
+      }),
+    );
+    const patch = bypassed.summaryPatch as { boundaryScan?: { offenders?: string[] } } | undefined;
+    const flags = bypassed.flags as { boundaryScanBypass?: { offenders?: string[] } } | undefined;
+    expect(patch?.boundaryScan?.offenders).toStrictEqual(['na\u00efve.ts']);
+    expect(flags?.boundaryScanBypass?.offenders).toStrictEqual(['na\u00efve.ts']);
+  });
 });
