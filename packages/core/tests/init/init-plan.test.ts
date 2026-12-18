@@ -175,6 +175,66 @@ describe('planInit testCommand (phase 139, AC-4)', () => {
   });
 });
 
+describe('planInit --test-command / --test-glob (phase 385, AC-7)', () => {
+  async function monorepoFixture(): Promise<Fixture> {
+    const fx = await tempRepo();
+    await mkdir(join(fx.root, 'packages', 'a'), { recursive: true });
+    await writeFile(join(fx.root, 'packages', 'a', 'package.json'), JSON.stringify({ name: 'a' }));
+    return fx;
+  }
+
+  it('385-01/AC-7: flag values replace the derived ones and are marked flag; layout stays derived', async () => {
+    active = await monorepoFixture();
+    const plan = planInit(
+      active.root,
+      { testGlobs: ['e2e/*.test.ts'], testCommand: 'pnpm run test:unit' },
+      {},
+      false,
+    );
+    expect(plan.layout).toBe('monorepo');
+    expect(plan.testGlobs).toEqual(['e2e/*.test.ts']);
+    expect(plan.testGlobsSource).toBe('flag');
+    expect(plan.verification.testCommand).toBe('pnpm run test:unit');
+    expect(plan.verification.testCommandSource).toBe('flag');
+  });
+
+  it('385-01/AC-7: without the flags both values are marked derived', async () => {
+    active = await monorepoFixture();
+    const plan = planInit(active.root, {}, {}, false);
+    expect(plan.layout).toBe('monorepo');
+    expect(plan.testGlobs).toEqual(['packages/**/*.test.ts', 'packages/**/*.test.tsx']);
+    expect(plan.testGlobsSource).toBe('derived');
+    expect(plan.verification.testCommandSource).toBe('derived');
+  });
+
+  it('385-01/AC-7: renderInitPlan shows the flag command by program only and the flag globs', async () => {
+    active = await monorepoFixture();
+    const plan = planInit(
+      active.root,
+      { testGlobs: ['e2e/*.test.ts'], testCommand: 'pnpm run test:unit' },
+      {},
+      false,
+    );
+    const lines = renderInitPlan(plan).split('\n');
+    expect(lines).toContain('  test command  pnpm [arguments not shown]  (from --test-command)');
+    expect(lines).toContain('  test globs    e2e/*.test.ts  (from --test-glob)');
+    expect(lines.join('\n')).not.toContain('test:unit');
+  });
+
+  it('385-01/AC-7: a derived plan renders its test lines without a "(from" marker', async () => {
+    active = await monorepoFixture();
+    const plan = planInit(active.root, {}, {}, false);
+    const lines = renderInitPlan(plan).split('\n');
+    expect(lines).toContain('  test globs    packages/**/*.test.ts, packages/**/*.test.tsx');
+    expect(lines).toContain(
+      '  test command  (none derived — build-test-must-pass will not run)',
+    );
+    expect(lines.filter((l) => l.startsWith('  test ')).some((l) => l.includes('(from'))).toBe(
+      false,
+    );
+  });
+});
+
 describe('planInit host wire decision (AC-1)', () => {
   it('reports no-claude when no .claude/ workspace exists', async () => {
     active = await tempRepo();

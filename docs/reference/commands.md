@@ -194,7 +194,9 @@ Scaffold a new .cadence/ directory in the current working tree
 | `--activate` | — | When `ANTHROPIC_API_KEY` is present, turn on real verification (`verifier.provider=anthropic`, deep-verify seam) in the same step. The key is never stored; no live check runs (that stays in `cadence activate`) |
 | `--full` | — | One-command full setup: wire the host, seed the demo phase, and activate real verification when their preconditions are met (each still yields to an explicitly-passed flag, e.g. `--skip-host-wire`) |
 | `--verifier-provider <provider>` | — | `mock \| anthropic \| local \| host-cli` — explicit choice, wins over `--activate`/`--full` and over prompting |
-| `--dry-run` | — | **Fit-check.** Resolve everything init would (name, gate profile, layout, test globs, verification/provider status, host surface, and the exact files it would create) and print a preview **without touching the repo** — then exit 0. Honors the resolution flags above; safe to run inside a populated or already-initialized repo |
+| `--test-command <cmd>` | (derived) | Write this as `verification.testCommand` instead of the command derived from the repo. Stored as typed; the summary and the `--dry-run` preview show it by program only (for example `pnpm [arguments not shown]`). A blank value is refused (exit 2). Refused with `--claude-md`, `--agents-md` and `--ci`, which never write `config.json` |
+| `--test-glob <glob>` | (derived) | Write `verification.testGlobs` from these values instead of the derived globs. Repeat the flag for more than one glob; a value is never split on commas, so a brace glob such as `src/**/*.{test,spec}.ts` stays whole. The `layout` line still comes from the derived globs. A blank value is refused (exit 2). Refused with `--claude-md`, `--agents-md` and `--ci`, which never write `config.json` |
+| `--dry-run` | — | **Fit-check.** Resolve everything init would (name, gate profile, layout, test command, test globs, verification/provider status, host surface, and the exact files it would create) and print a preview **without touching the repo** — then exit 0. Honors the resolution flags above; safe to run inside a populated or already-initialized repo |
 | `--host <host>` | — | Wire a host during init: `claude \| codex`. `codex` runs the Codex host installer and writes managed `AGENTS.md` instructions |
 | `--wire-host` | — | When a `.claude/` workspace is present, run `cadence-host-claude-code install` in the same step (subprocess spawn; auto-run, no prompt) |
 | `--skip-host-wire` | — | Never wire the Claude Code host, even when `.claude/` is present |
@@ -211,7 +213,9 @@ stay untracked. (`local/` joined in phase 341; it holds `cadence state load`'s
 machine-local backup and sync marker. `.cadence/snapshots/` is deliberately not
 ignored: snapshots are committed.) Name and gate-profile derivation are still
 **zero-prompt**: init derives the project name and (via git history) the gate
-profile, asking nothing for either. The `--preset` flag selects a config preset;
+profile, asking nothing for either. `--test-command` and `--test-glob` override
+the derived `verification.testCommand` and `verification.testGlobs`. The
+`--preset` flag selects a config preset;
 `--gate-profile` sets which quality gates fire by default. (`--profile` is a
 deprecated alias for `--preset`, retained for back-compat — it was a misnomer,
 since it sets a preset, not a gate profile.)

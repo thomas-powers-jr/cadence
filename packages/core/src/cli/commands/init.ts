@@ -54,6 +54,7 @@ import {
   type Prompter,
 } from '../../verify/prompter.js';
 import type { VerifierProvider } from '../../verify/verifier-factory.js';
+import { displayCommand } from '../../verify/test-runner.js';
 import { addIntelligenceDecision } from '../../intelligence/store/decisions.js';
 
 /** Phase 265 (T3) — every value `--verifier-provider` and the init prompt admit. */
@@ -233,6 +234,15 @@ export function registerInitCommand(program: Command): void {
       'mock | anthropic | local | host-cli — explicit choice, wins over --activate/--full and over prompting',
     )
     .option(
+      '--test-command <cmd>',
+      'write this as verification.testCommand instead of the derived one (shown by program only)',
+    )
+    .option(
+      '--test-glob <glob>',
+      'write verification.testGlobs from these values instead of the derived ones; repeat for more than one (never split on commas)',
+      (value: string, previous: string[] | undefined) => [...(previous ?? []), value],
+    )
+    .option(
       '--dry-run',
       'preview what init would resolve and write (a fit-check) without touching the repo',
     )
@@ -255,6 +265,8 @@ export function registerInitCommand(program: Command): void {
         demo?: boolean;
         activate?: boolean;
         verifierProvider?: string;
+        testCommand?: string;
+        testGlob?: string[];
         dryRun?: boolean;
         full?: boolean;
       }) => {
@@ -318,19 +330,59 @@ export function registerInitCommand(program: Command): void {
           process.exit(2);
           return;
         }
+
+        // Phase 385 (rec-20261030-008) — validate --test-command/--test-glob
+        // ahead of --dry-run's early return and the single-artifact modes,
+        // mirroring --verifier-provider above. A blank value is refused
+        // rather than written; the stored value itself is never trimmed.
+        if (opts.testCommand !== undefined && opts.testCommand.trim().length === 0) {
+          console.error('--test-command must not be empty');
+          process.exit(2);
+          return;
+        }
+        if (opts.testGlob?.some((g) => g.trim().length === 0)) {
+          console.error('--test-glob must not be empty');
+          process.exit(2);
+          return;
+        }
+        // --claude-md, --agents-md and --ci never write config.json, so a
+        // test flag there would be silently dropped: refuse it instead.
+        if (opts.claudeMd || opts.agentsMd || opts.ci) {
+          const mode = opts.claudeMd ? '--claude-md' : opts.agentsMd ? '--agents-md' : '--ci';
+          const flag =
+            opts.testCommand !== undefined
+              ? '--test-command'
+              : opts.testGlob !== undefined
+                ? '--test-glob'
+                : null;
+          if (flag !== null) {
+            console.error(
+              `${flag} cannot be combined with ${mode}: that mode never writes .cadence/config.json`,
+            );
+            process.exit(2);
+            return;
+          }
+        }
+
         // InitPlanOptions-typed view of `opts`, narrowing verifierProvider
         // from the raw CLI string to the validated VerifierProvider union.
         // Shared by --dry-run's planInit call and the real
         // resolveProviderSelection call below so the two can never disagree
-        // about what was passed.
+        // about what was passed. The repeatable `--test-glob` collects into
+        // the singular `testGlob` key; it is mapped explicitly to the plural
+        // `testGlobs` option and kept out of the spread.
+        const { testGlob: flagTestGlobs, ...restOpts } = opts;
         const planOpts: InitPlanOptions = {
-          ...opts,
+          ...restOpts,
           verifierProvider: opts.verifierProvider as VerifierProvider | undefined,
+          testGlobs: flagTestGlobs,
         };
 
         // Phase 132 (rec-20260619-005) — --dry-run fit check. Resolve everything
         // init would resolve, print the preview, and write NOTHING. Takes
-        // precedence over --claude-md, and previews (never exit-2 refuses) on an
+        // precedence over --claude-md (but the phase 385 refusal of
+        // --test-command/--test-glob with --claude-md/--agents-md/--ci above
+        // fires first), and previews (never exit-2 refuses) on an
         // already-initialized repo so it stays a safe pre-flight check.
         if (opts.dryRun) {
           try {
@@ -454,11 +506,15 @@ export function registerInitCommand(program: Command): void {
         // Phase 166 (AC-1/AC-2) — one language sniff shared by testGlobs and
         // coverageMode, so the two never disagree about the detected language.
         const projectLanguage = detectProjectLanguage(cwd);
-        const testGlobs = detectTestGlobs(cwd, projectLanguage);
-        const testCommand = detectTestCommand(cwd);
+        // Phase 385 — a --test-glob / --test-command value replaces the
+        // derived one (stored verbatim); `layout` stays derived from the
+        // DETECTED globs, never from the flag values.
+        const detectedTestGlobs = detectTestGlobs(cwd, projectLanguage);
+        const testGlobs = flagTestGlobs ?? detectedTestGlobs;
+        const testCommand = opts.testCommand ?? detectTestCommand(cwd);
         const coverageMode = detectCoverageMode(cwd, projectLanguage);
         const layout =
-          testGlobs[0]?.startsWith('packages/') ?? false
+          detectedTestGlobs[0]?.startsWith('packages/') ?? false
             ? 'monorepo (packages/)'
             : 'single-package';
         // structuredClone so setPath below never mutates the shared `presets`
@@ -709,9 +765,19 @@ export function registerInitCommand(program: Command): void {
           `  gate profile  ${gateProfile}  (gate strictness: strict|standard|auto)`,
         );
         console.log(`  layout        ${layout}`);
-        console.log(`  test globs    ${testGlobs.join(', ')}`);
         console.log(
-          `  test command  ${testCommand ?? '(none derived — build-test-must-pass will not run)'}`,
+          `  test globs    ${testGlobs.join(', ')}${
+            flagTestGlobs !== undefined ? '  (from --test-glob)' : ''
+          }`,
+        );
+        // Phase 385 — an operator-typed command shows by program only
+        // (dec-20261116-001); a derived command prints as before.
+        console.log(
+          `  test command  ${
+            opts.testCommand !== undefined
+              ? `${displayCommand(opts.testCommand)}  (from --test-command)`
+              : (testCommand ?? '(none derived — build-test-must-pass will not run)')
+          }`,
         );
         console.log(`  scaffolded    config.json, state.json, PROJECT.md,`);
         console.log(`                ROADMAP.md, MILESTONES.md,`);
