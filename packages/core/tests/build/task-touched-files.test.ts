@@ -102,4 +102,13 @@ describe('deriveTaskTouchedFiles', () => {
     expect(result.delta).not.toContain('.cadence/phases/280-x/280-01-PROGRESS.json');
     expect(result.delta).toContain('src-real.ts');
   });
+
+  it("384-01/AC-6: build task's record-time delta names a non-ASCII file as written", async () => {
+    const root = await makeRepo();
+    await writeFile(join(root, 'caf\u00e9.ts'), 'x\n');
+
+    const result = await deriveTaskTouchedFiles(root, 'main', new Set());
+
+    expect(result.delta).toStrictEqual(['caf\u00e9.ts']);
+  });
 });

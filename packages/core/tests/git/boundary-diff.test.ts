@@ -3,7 +3,11 @@ import { execFileSync } from 'node:child_process';
 import { mkdtemp, writeFile, rm, realpath } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { collectUnscopedTouchedFiles } from '../../src/git/boundary-diff.js';
+import {
+  collectUnscopedTouchedFiles,
+  parseNameOnlyZ,
+  parsePorcelainZ,
+} from '../../src/git/boundary-diff.js';
 
 function git(cwd: string, args: string[]): string {
   return execFileSync('git', args, {
@@ -148,5 +152,58 @@ describe('collectUnscopedTouchedFiles', () => {
       baseSha: null,
       shallow: false,
     });
+  });
+
+  it('384-01/AC-3: committed and working-tree names come back as written, not quoted or escaped', async () => {
+    const root = await makeRoot();
+    await initRepo(root);
+    git(root, ['checkout', '-b', 'feature']);
+
+    await writeFile(join(root, 'caf\u00e9.ts'), 'committed\n');
+    await writeFile(join(root, 'a b.ts'), 'committed\n');
+    git(root, ['add', 'caf\u00e9.ts', 'a b.ts']);
+    git(root, ['commit', '-m', 'add non-ascii and space names']);
+
+    await writeFile(join(root, 'na\u00efve.ts'), 'untracked\n');
+    await writeFile(join(root, 'c d.ts'), 'untracked\n');
+
+    const result = await collectUnscopedTouchedFiles(root, 'main');
+
+    expect([...result.files].sort()).toStrictEqual(['a b.ts', 'c d.ts', 'caf\u00e9.ts', 'na\u00efve.ts']);
+  });
+});
+
+describe('parseNameOnlyZ', () => {
+  it('384-01/AC-1: splits NUL-separated name-only output into raw paths', () => {
+    expect(parseNameOnlyZ('caf\u00e9.ts\0a b.ts\0')).toStrictEqual(['caf\u00e9.ts', 'a b.ts']);
+  });
+});
+
+describe('parsePorcelainZ', () => {
+  it('384-01/AC-2: yields destination paths unquoted and skips rename sources', () => {
+    const out =
+      '?? na\u00efve.ts\0?? c d.ts\0 M m.txt\0R  b \u00e9.txt\0a.txt\0 R new.txt\0old.txt\0';
+    expect(parsePorcelainZ(out)).toStrictEqual([
+      'na\u00efve.ts',
+      'c d.ts',
+      'm.txt',
+      'b \u00e9.txt',
+      'new.txt',
+    ]);
+  });
+});
+
+describe('-z parsers: copies, short records and untrimmed names (384-01)', () => {
+  it('parsePorcelainZ keeps a copy destination and skips its source', () => {
+    expect(parsePorcelainZ('C  dst.txt\0src.txt\0?? z.txt\0')).toStrictEqual(['dst.txt', 'z.txt']);
+  });
+
+  it('parsePorcelainZ drops a record with no path but still skips its rename source', () => {
+    expect(parsePorcelainZ('R \0src.txt\0?? z.txt\0')).toStrictEqual(['z.txt']);
+  });
+
+  it('neither parser trims a name', () => {
+    expect(parseNameOnlyZ(' x.ts \0')).toStrictEqual([' x.ts ']);
+    expect(parsePorcelainZ('??  lead.ts\0')).toStrictEqual([' lead.ts']);
   });
 });

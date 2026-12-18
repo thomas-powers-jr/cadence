@@ -1,0 +1,27 @@
+{
+  "draftId": "384-01",
+  "tasks": {
+    "T1": {
+      "status": "DONE",
+      "notes": "",
+      "touchedFiles": [
+        "docs/concepts.md",
+        "packages/core/src/git/boundary-diff.ts",
+        "packages/core/tests/build/task-touched-files.test.ts",
+        "packages/core/tests/gates/boundary-scan.test.ts",
+        "packages/core/tests/git/boundary-diff.test.ts",
+        ".changeset/384-boundary-scan-raw-paths.md",
+        "packages/core/tests/docs/phase384-boundary-scan-raw-paths.test.ts"
+      ],
+      "updatedAt": "2026-12-18T17:28:50.960Z",
+      "hooksObserved": true
+    },
+    "T2": {
+      "status": "DONE",
+      "notes": "",
+      "touchedFiles": [],
+      "updatedAt": "2026-12-18T17:28:53.523Z",
+      "hooksObserved": true
+    }
+  }
+}

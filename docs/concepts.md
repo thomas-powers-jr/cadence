@@ -696,7 +696,7 @@ list (`settle run --dry-run` prints it).
 
 | Gate | What it checks | Bypass flag |
 |---|---|---|
-| `boundary-scan` | When `boundaryEnforcement` resolves to `block`, settle diffs the phase's changes against the merge-base with `origin/<integrationRef>` (falling back to the local ref with a stderr line) and refuses on files outside the DRAFT's declared `files:`; it also refuses when `origin/<integrationRef>` resolves but its merge-base cannot be computed, naming a shallow clone when that is the cause. A bypass prints a line naming the flag, emits an error-severity `boundary-scan-bypassed` anomaly per cause and is recorded in `SUMMARY.json.gateBypasses`, which caps `assurance.overall` at `mixed` (phase 352) | `--allow-boundary-scan-failure` or `--force` (on `settle run`); sealable in `gates.sealed` |
+| `boundary-scan` | When `boundaryEnforcement` resolves to `block`, settle diffs the phase's changes against the merge-base with `origin/<integrationRef>` (falling back to the local ref with a stderr line) and refuses on files outside the DRAFT's declared `files:` (git's file lists are read with `-z`, so a path holding non-ASCII letters or spaces is matched and reported as written rather than quoted and escaped, phase 384); it also refuses when `origin/<integrationRef>` resolves but its merge-base cannot be computed, naming a shallow clone when that is the cause. A bypass prints a line naming the flag, emits an error-severity `boundary-scan-bypassed` anomaly per cause and is recorded in `SUMMARY.json.gateBypasses`, which caps `assurance.overall` at `mixed` (phase 352) | `--allow-boundary-scan-failure` or `--force` (on `settle run`); sealable in `gates.sealed` |
 
 ### Stage-scoped gates (outside the profile × tier matrix)
 

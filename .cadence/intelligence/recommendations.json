@@ -3276,34 +3276,6 @@
       "updatedAt": "2026-12-01T18:15:28.787Z"
     },
     {
-      "id": "rec-20261203-007",
-      "title": "boundary-scan reads git's quoted paths literally: non-ASCII filenames never match the DRAFT and are recorded escaped",
-      "summary": "Codex finding 352-2, reproduced: with git's default core.quotePath, git diff --name-only prints \"caf\\303\\251.ts\" and git status --porcelain prints ?? \"na\\303\\257ve.ts\". collectUnscopedTouchedFiles (packages/core/src/git/boundary-diff.ts) treats those as literal names, so a DRAFT declaring café.ts is refused as an offender and a bypass records the escaped string in gateBypasses. Pre-dates phase 352. Fix: use -z (diff --name-only -z, status --porcelain -z) and split on NUL; also check the build-task record-time path.",
-      "source": "manual",
-      "status": "candidate",
-      "readiness": "ready-for-cadence-spec",
-      "priority": "medium",
-      "leverageScore": 5,
-      "riskScore": 5,
-      "confidence": 0.7,
-      "decayState": "fresh",
-      "affectedAreas": [
-        "boundary-scan",
-        "git"
-      ],
-      "affectedFiles": [
-        "packages/core/src/git/boundary-diff.ts"
-      ],
-      "suggestedBackendAction": "cadence milestone propose",
-      "evidenceIds": [
-        "ev-20261203-007"
-      ],
-      "assumptionIds": [],
-      "decisionIds": [],
-      "createdAt": "2026-12-03T18:34:47.263Z",
-      "updatedAt": "2026-12-03T18:34:47.263Z"
-    },
-    {
       "id": "rec-20261203-008",
       "title": "A refused settle's SUMMARY omits bypasses that already happened (boundary-scan and others)",
       "summary": "Codex finding 352-1, confirmed and documented: writeRefusedSettleSummary is never handed gateBypasses (settle.ts ~2402, 'The refused SUMMARY records no gateBypasses (Boundaries)'), so when --allow-boundary-scan-failure lets an offender through and build-test-must-pass then refuses, the refused SUMMARY has no boundary-scan entry naming the offender. A deliberate boundary from an earlier phase, applying to every gate; decide whether refused SUMMARYs should carry the bypasses accumulated before the refusal.",
@@ -14199,10 +14171,43 @@
       "assumptionIds": [],
       "decisionIds": [],
       "convertedToPhaseId": "383-changeset-read-guard",
-      "createdAt": "2026-10-08T23:20:39.618Z",
-      "updatedAt": "2026-12-17T21:42:25.078Z",
       "shippedRef": "phase 383 (383-01): changeset-read-guard doc test",
       "archivedAt": "2026-12-17T21:42:25.078Z",
+      "archiveReason": "shipped",
+      "createdAt": "2026-10-08T23:20:39.618Z",
+      "updatedAt": "2026-12-17T21:42:25.078Z"
+    },
+    {
+      "id": "rec-20261203-007",
+      "title": "boundary-scan reads git's quoted paths literally: non-ASCII filenames never match the DRAFT and are recorded escaped",
+      "summary": "Codex finding 352-2, reproduced: with git's default core.quotePath, git diff --name-only prints \"caf\\303\\251.ts\" and git status --porcelain prints ?? \"na\\303\\257ve.ts\". collectUnscopedTouchedFiles (packages/core/src/git/boundary-diff.ts) treats those as literal names, so a DRAFT declaring café.ts is refused as an offender and a bypass records the escaped string in gateBypasses. Pre-dates phase 352. Fix: use -z (diff --name-only -z, status --porcelain -z) and split on NUL; also check the build-task record-time path.",
+      "source": "manual",
+      "status": "shipped",
+      "readiness": "ready-for-cadence-spec",
+      "priority": "medium",
+      "leverageScore": 5,
+      "riskScore": 5,
+      "confidence": 0.7,
+      "decayState": "fresh",
+      "affectedAreas": [
+        "boundary-scan",
+        "git"
+      ],
+      "affectedFiles": [
+        "packages/core/src/git/boundary-diff.ts"
+      ],
+      "suggestedBackendAction": "cadence milestone propose",
+      "evidenceIds": [
+        "ev-20261203-007",
+        "ev-20261218-001"
+      ],
+      "assumptionIds": [],
+      "decisionIds": [],
+      "convertedToPhaseId": "384-boundary-scan-quoted-paths",
+      "createdAt": "2026-12-03T18:34:47.263Z",
+      "updatedAt": "2026-12-18T17:43:31.089Z",
+      "shippedRef": "phase 384 (384-01): boundary-scan reads git paths with -z",
+      "archivedAt": "2026-12-18T17:43:31.089Z",
       "archiveReason": "shipped"
     }
   ]

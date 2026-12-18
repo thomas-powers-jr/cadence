@@ -5638,6 +5638,31 @@ the 300 and 301 tests, and the phase 324 test threw `ENOENT` on
 - Test-only: no existing test changed, nothing under `packages/*/src/`
   changed, and no changeset, because no published package changes.
 
+### Phase 384 — boundary-scan reads git paths unquoted (rec-20261203-007)
+
+**Objective.** `collectUnscopedTouchedFiles` listed a phase's touched files
+from `git diff --name-only` and `git status --porcelain`, split on newlines.
+With git's default `core.quotePath`, both commands wrap a path holding a
+non-ASCII byte in quotes and print those bytes as octal escapes (`café.ts`
+became `"caf\303\251.ts"`), and `git status --porcelain` also quotes a path
+holding a space. Under `boundaryEnforcement: block` a DRAFT declaring
+`café.ts` was refused with the escaped name as an offender, and a bypass
+recorded the escaped name (Codex finding 352-2).
+
+**As built.**
+- `packages/core/src/git/boundary-diff.ts` runs both commands with `-z` and
+  parses the NUL-separated output with two new exported pure functions,
+  `parseNameOnlyZ` and `parsePorcelainZ`. A rename or copy record in porcelain
+  `-z` output is `XY <destination>\0<source>\0`, with `R` in X when staged and
+  in Y for a working-tree rename; the parser keeps the destination and skips
+  the source field.
+- Settle's `boundary-scan` gate and `build task`'s record-time check both read
+  through this function, so both now match and report names as written;
+  tests cover the gate's refusal text, its bypass records and the build-task
+  delta.
+- The `boundary-scan` row in `docs/concepts.md` says paths are read with `-z`.
+- Changeset: `@thomas-powers-jr/cadence-core` patch.
+
 ### Phase 237 — Invariant promotion from recurring findings *(sketch — contingent)*
 
 **Gate to entry.** Phase 236 settled and has produced enough routed findings for
