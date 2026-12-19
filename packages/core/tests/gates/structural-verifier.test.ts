@@ -78,14 +78,17 @@ describe('runStructuralVerifierGate', () => {
     expect(errs).toEqual([]);
   });
 
-  // AC-2: --allow-open-tasks bypasses, no stderr
+  // AC-2: --allow-open-tasks bypasses (phase 386 pair fix: no longer silent,
+  // it now prints one stderr line naming the flag and the open tasks)
   it('passes an open task under --allow-open-tasks', async () => {
     const errs: string[] = [];
     const res = await runStructuralVerifierGate(
       ctx({ tasks: { t: task('IN_PROGRESS') }, allowOpenTasks: true, errs }),
     );
     expect(res.outcome).toBe('pass');
-    expect(errs).toEqual([]);
+    expect(errs).toEqual([
+      'settle: --allow-open-tasks set; proceeding past structural-verifier gate (1 task(s) not terminal: t IN_PROGRESS).\n',
+    ]);
   });
 
   // AC-2: --force also bypasses
@@ -100,5 +103,59 @@ describe('runStructuralVerifierGate', () => {
   it('passes when there are no tasks', async () => {
     const res = await runStructuralVerifierGate(ctx({ tasks: {} }));
     expect(res.outcome).toBe('pass');
+  });
+});
+
+describe('runStructuralVerifierGate bypass record (phase 386)', () => {
+  it('386-01/AC-3: --allow-open-tasks reports openTasksBypass and prints one stderr line', async () => {
+    const errs: string[] = [];
+    const res = await runStructuralVerifierGate(
+      ctx({
+        tasks: { T1: task('DONE'), T2: task('IN_PROGRESS'), T3: task('PENDING') },
+        allowOpenTasks: true,
+        errs,
+      }),
+    );
+    expect(res).toEqual({
+      outcome: 'pass',
+      flags: {
+        openTasksBypass: {
+          flag: '--allow-open-tasks',
+          reason: '2 task(s) not terminal: T2 IN_PROGRESS, T3 PENDING',
+        },
+      },
+    });
+    expect(errs).toEqual([
+      'settle: --allow-open-tasks set; proceeding past structural-verifier gate (2 task(s) not terminal: T2 IN_PROGRESS, T3 PENDING).\n',
+    ]);
+  });
+
+  it('386-01/AC-4: bare --force names --force in the flag and the stderr line', async () => {
+    const errs: string[] = [];
+    const res = await runStructuralVerifierGate(
+      ctx({ tasks: { T2: task('IN_PROGRESS') }, force: true, errs }),
+    );
+    expect(res.outcome).toBe('pass');
+    expect(res.flags?.openTasksBypass?.flag).toBe('--force');
+    expect(errs).toHaveLength(1);
+    expect(errs[0]?.startsWith('settle: --force set; proceeding past structural-verifier gate')).toBe(true);
+  });
+
+  it('386-01/AC-4: with both --allow-open-tasks and --force the flag is --allow-open-tasks', async () => {
+    const res = await runStructuralVerifierGate(
+      ctx({ tasks: { T2: task('IN_PROGRESS') }, allowOpenTasks: true, force: true }),
+    );
+    expect(res.outcome).toBe('pass');
+    expect(res.flags?.openTasksBypass?.flag).toBe('--allow-open-tasks');
+  });
+
+  it('386-01/AC-5: every task terminal under --allow-open-tasks sets no flags and writes no stderr', async () => {
+    const errs: string[] = [];
+    const res = await runStructuralVerifierGate(
+      ctx({ tasks: { T1: task('DONE'), T2: task('BLOCKED') }, allowOpenTasks: true, errs }),
+    );
+    expect(res.outcome).toBe('pass');
+    expect('flags' in res).toBe(false);
+    expect(errs).toEqual([]);
   });
 });

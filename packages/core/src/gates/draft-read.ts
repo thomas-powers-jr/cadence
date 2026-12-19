@@ -35,14 +35,20 @@ export const runDraftReadGate: GateImpl = async (ctx): Promise<GateResult> => {
       );
       return { outcome: 'pass' };
     }
+    const edited = `DRAFT.md was edited after approve (mtime ${new Date(mtimeMs).toISOString()} > draftReadAt ${ctx.state.draftReadAt})`;
     if (!ctx.opts.allowStaleDraft) {
-      const reason = `settle run refused: DRAFT.md was edited after approve (mtime ${new Date(mtimeMs).toISOString()} > draftReadAt ${ctx.state.draftReadAt}). Re-read it then re-approve, or pass --allow-stale-draft to override.`;
+      const reason = `settle run refused: ${edited}. Re-read it then re-approve, or pass --allow-stale-draft to override.`;
       ctx.io.err(`${reason}\n`);
       return { outcome: 'refuse', reason };
     }
     ctx.io.err(
       'settle: --allow-stale-draft set; proceeding past draft-read gate (DRAFT.md mtime newer than draftReadAt).\n',
     );
+    // Phase 386: report the bypass so settle can record it in gateBypasses.
+    return {
+      outcome: 'pass',
+      flags: { staleDraftBypass: { flag: '--allow-stale-draft', reason: edited } },
+    };
   }
   return { outcome: 'pass' };
 };

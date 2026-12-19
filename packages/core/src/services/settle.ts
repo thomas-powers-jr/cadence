@@ -1547,6 +1547,13 @@ async function runAnomalyAndSkillAuditChecks(
   verifierFailure: SettleAccumulator['flags']['verifierFailure'],
   buildTestBypass: SettleAccumulator['flags']['buildTestBypass'],
   boundaryScanBypass: SettleAccumulator['flags']['boundaryScanBypass'],
+  /** Phase 386 (386-01, T2): the draft-read gate's `--allow-stale-draft`
+   *  bypass report, read off the merged gate flags (no other gate sets it). */
+  staleDraftBypass: SettleAccumulator['flags']['staleDraftBypass'],
+  /** Phase 386 (386-01, T2): the structural-verifier gate's
+   *  `--allow-open-tasks` / `--force` bypass report, read off the merged gate
+   *  flags (no other gate sets it). */
+  openTasksBypass: SettleAccumulator['flags']['openTasksBypass'],
   /** Phase 371 (371-01, T3): this settle's `gates[]` provenance (with the
    *  prepended `per-task-verify` entries), read for the gate-change review
    *  gaps. */
@@ -1656,6 +1663,33 @@ async function runAnomalyAndSkillAuditChecks(
   );
   for (const bypass of gateBypasses) {
     io.err(`settle bypass [${bypass.severity}] ${bypass.gate}: ${bypass.reason} (${bypass.flag})\n`);
+  }
+  // Phase 386 (386-01, T2; rec-20260917-005): the draft-read and
+  // structural-verifier bypasses are recorded the way `pack-resolution` is
+  // below — a direct `GateBypass` push, NOT via `anomalyToGateBypass`. No
+  // anomaly type carries either bypass, so the anomaly-derived path could not
+  // record them. No second stderr line is emitted here: each gate already
+  // printed its own `settle: <flag> set; proceeding past ...` line, and this
+  // push happens after the generic bypass-echo loop above. draft-read is
+  // `warn` (settle still verified the DRAFT text it parsed, it was just never
+  // re-approved); structural-verifier is `error`, which caps
+  // `assurance.overall` at `mixed` (dec-20260816-006): an unfinished task is
+  // a completion gap, not a process slip.
+  if (staleDraftBypass) {
+    gateBypasses.push({
+      gate: 'draft-read',
+      flag: staleDraftBypass.flag,
+      reason: staleDraftBypass.reason,
+      severity: 'warn',
+    });
+  }
+  if (openTasksBypass) {
+    gateBypasses.push({
+      gate: 'structural-verifier',
+      flag: openTasksBypass.flag,
+      reason: openTasksBypass.reason,
+      severity: 'error',
+    });
   }
 
   if (gateSet.gates.includes('anomaly-notify')) {
@@ -2538,6 +2572,8 @@ export async function settleService(
       verifierFailure,
       acc.flags.buildTestBypass,
       acc.flags.boundaryScanBypass,
+      acc.flags.staleDraftBypass,
+      acc.flags.openTasksBypass,
       gates,
       io,
       dryRun ? dryRunNotifier(dryRun.recorder) : undefined,

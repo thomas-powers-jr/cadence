@@ -5691,6 +5691,31 @@ project sat briefly without the test command `build-test-must-pass` needs.
 - Docs: the `commands.md` init options table and zero-prompt prose. Changeset:
   `@thomas-powers-jr/cadence-core` minor.
 
+### Phase 386 — Record --allow-stale-draft and --allow-open-tasks bypasses (rec-20260917-005)
+
+**Objective.** Two settle bypasses left no record in the durable artifact.
+`--allow-stale-draft` made `draft-read` return a plain pass after its stderr
+line, and `--allow-open-tasks` (or bare `--force`) made `structural-verifier`
+pass with no stderr line at all, so a settled SUMMARY could not tell a bypassed
+gate from one that passed. Scope as narrowed by dec-20261030-034.
+
+**As built.**
+- Both gates report their bypass through new `GateFlags` fields,
+  `staleDraftBypass` and `openTasksBypass`, set only when the gate actually
+  let something through.
+- A structural-verifier bypass now prints
+  `settle: <flag> set; proceeding past structural-verifier gate (<n> task(s) not terminal: ...)`.
+  The flag named is `--allow-open-tasks` whenever it is set, else `--force`.
+- Settle pushes a `warn`-severity `draft-read` entry and an `error`-severity
+  `structural-verifier` entry into `SUMMARY.json.gateBypasses`, directly, as it
+  already did for `pack-resolution` and `skill-audit`. The error entry caps
+  `assurance.overall` at `mixed` (dec-20260816-006).
+- Out of scope, per the decision: unifying `gateBypasses` with
+  `gates[].skipReason`, either gate's `gates[]` entry, the `--dry-run` report,
+  and the skill-audit unenforceable path.
+- Docs: `commands.md`, `concepts.md` and `cli.md` rows for both flags.
+  Changeset: `@thomas-powers-jr/cadence-core` minor.
+
 ### Phase 237 — Invariant promotion from recurring findings *(sketch — contingent)*
 
 **Gate to entry.** Phase 236 settled and has produced enough routed findings for

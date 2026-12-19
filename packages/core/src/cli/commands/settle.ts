@@ -104,11 +104,11 @@ export function registerSettleCommand(program: Command): void {
     )
     .option(
       '--allow-stale-draft',
-      "skip the draft-read gate even if DRAFT.md's content changed after approve",
+      "skip the draft-read gate even if DRAFT.md's content changed after approve. A bypass of an edited DRAFT is recorded as a warn-severity SUMMARY.json.gateBypasses entry (recorded since Phase 386)",
     )
     .option(
       '--allow-open-tasks',
-      'skip the structural-verifier gate even if a task is still PENDING / IN_PROGRESS (Phase 39.2)',
+      'skip the structural-verifier gate even if a task is still PENDING / IN_PROGRESS. The bypass (by this flag or --force) prints one stderr line naming the open tasks and is recorded as an error-severity SUMMARY.json.gateBypasses entry, which caps assurance.overall at mixed, never strong (Phase 39.2; recorded since Phase 386)',
     )
     .option(
       '--allow-failing-build',
