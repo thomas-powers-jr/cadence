@@ -1,0 +1,211 @@
+{
+  "schemaVersion": 2,
+  "draftId": "386-01",
+  "completedAt": "2026-12-19T01:40:39.268Z",
+  "acResults": [
+    {
+      "id": "AC-1",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-2",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-3",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-4",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-5",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-6",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-7",
+      "pass": true,
+      "evidence": "ai-verified"
+    },
+    {
+      "id": "AC-8",
+      "pass": true,
+      "evidence": "ai-verified"
+    }
+  ],
+  "gates": [
+    {
+      "gate": "draft-read",
+      "status": "ran"
+    },
+    {
+      "gate": "structural-verifier",
+      "status": "ran"
+    },
+    {
+      "gate": "boundary-scan",
+      "status": "skipped",
+      "skipReason": "boundaryEnforcement is not \"block\""
+    },
+    {
+      "gate": "task-verify-required",
+      "status": "ran"
+    },
+    {
+      "gate": "build-test-must-pass",
+      "status": "ran"
+    },
+    {
+      "gate": "test-coverage",
+      "status": "ran"
+    },
+    {
+      "gate": "interactive-verdict",
+      "status": "skipped",
+      "skipReason": "not requested (no --deep / --interactive, not in gate set)"
+    },
+    {
+      "gate": "deep-verify",
+      "status": "ran",
+      "observedProvider": "host-cli",
+      "hostCliIsolation": [
+        "--ignore-user-config"
+      ]
+    },
+    {
+      "gate": "code-review",
+      "status": "ran",
+      "provider": "host-cli",
+      "providerSelection": "configured",
+      "hostCliIsolation": [
+        "--ignore-user-config"
+      ]
+    },
+    {
+      "gate": "security-audit",
+      "status": "skipped",
+      "skipReason": "not in the active tier × profile gate set"
+    }
+  ],
+  "taskResults": [
+    {
+      "id": "T1",
+      "status": "DONE",
+      "notes": "gates report staleDraftBypass/openTasksBypass; structural-verifier bypass stderr line; review clean; re-verified 31/31 + typecheck + lint"
+    },
+    {
+      "id": "T2",
+      "status": "DONE",
+      "notes": "settle pushes draft-read (warn) and structural-verifier (error) gateBypasses; review clean; full core suite 6305 pass, typecheck + lint clean"
+    },
+    {
+      "id": "T3",
+      "status": "DONE",
+      "notes": "docs (commands/concepts/cli + settle --help), AC-8 doc test, phase340 pair fix, changeset; whole-branch review ready-to-merge, minors fixed; docs 618 pass"
+    }
+  ],
+  "decisions": [],
+  "deferred": [],
+  "skillAudit": {
+    "required": [
+      "phase-build"
+    ],
+    "invoked": [
+      "phase-build"
+    ],
+    "provenance": [
+      {
+        "skill": "phase-build",
+        "source": "pack:cadence/core-skills"
+      }
+    ]
+  },
+  "coverageScheme": "phase-qualified",
+  "coverageMode": "assertion",
+  "deepVerify": {
+    "AC-1": {
+      "pass": true,
+      "reason": "draft-read returns the exact staleDraftBypass reason and preserves stderr; the AC-1 test asserts both.",
+      "provider": "host-cli"
+    },
+    "AC-2": {
+      "pass": true,
+      "reason": "Unchanged mtime and matching-hash paths return before bypass flags are added; both AC-2 tests assert pass with no flags key.",
+      "provider": "host-cli"
+    },
+    "AC-3": {
+      "pass": true,
+      "reason": "structural-verifier formats the two open tasks into the bypass reason and one stderr line; the AC-3 test asserts exact values.",
+      "provider": "host-cli"
+    },
+    "AC-4": {
+      "pass": true,
+      "reason": "Flag selection prefers --allow-open-tasks over --force; both AC-4 tests cover bare force and precedence, including the force stderr prefix.",
+      "provider": "host-cli"
+    },
+    "AC-5": {
+      "pass": true,
+      "reason": "Terminal tasks avoid the bypass branch; the AC-5 test verifies DONE/BLOCKED returns pass without flags or stderr.",
+      "provider": "host-cli"
+    },
+    "AC-6": {
+      "pass": true,
+      "reason": "settle converts staleDraftBypass into a warn draft-read entry; the CLI test edits the approved draft and verifies exit 0, one matching entry, flag and reason prefix.",
+      "provider": "host-cli"
+    },
+    "AC-7": {
+      "pass": true,
+      "reason": "settle records openTasksBypass as error severity; CLI tests verify the PENDING task entry and absence of both entries when neither bypass is needed.",
+      "provider": "host-cli"
+    },
+    "AC-8": {
+      "pass": true,
+      "reason": "All required documentation and help substrings are present; phase386 tests check each specified table row and both option help texts.",
+      "provider": "host-cli"
+    }
+  },
+  "deepVerifyMeta": {
+    "diffProvided": true,
+    "diffBytes": 39534,
+    "truncated": false,
+    "filesCount": 15,
+    "provider": "host-cli"
+  },
+  "codeReview": {},
+  "stateAtSettle": {
+    "loopPositionBeforeSettle": "BUILD",
+    "revision": 73,
+    "sessionSubagentSpawns": 40
+  },
+  "assurance": {
+    "verifierRollup": [
+      {
+        "provider": "host-cli",
+        "gateCount": 1
+      }
+    ],
+    "evidenceTally": {
+      "ai-verified": 8,
+      "executed": 0,
+      "assertion": 0,
+      "mention": 0,
+      "unverified": 0
+    },
+    "overall": "strong"
+  },
+  "contentHash": {
+    "algorithm": "sha256",
+    "value": "37e3863793768566faadb97ab04ec21b9ebe05a3308a9f316223abf74346e851"
+  }
+}

@@ -147,8 +147,16 @@ describe('runDraftReadGate content check (phase 340)', () => {
         errs,
       }),
     );
-    // 340-01/AC-3
-    expect(res).toEqual({ outcome: 'pass' });
+    // 340-01/AC-3 (phase 386 pair fix: the bypass now reports itself in flags)
+    expect(res).toEqual({
+      outcome: 'pass',
+      flags: {
+        staleDraftBypass: {
+          flag: '--allow-stale-draft',
+          reason: `DRAFT.md was edited after approve (mtime ${new Date(NEWER).toISOString()} > draftReadAt ${BASELINE})`,
+        },
+      },
+    });
     expect(errs.join('')).toBe(BYPASS);
   });
 
@@ -201,5 +209,48 @@ describe('runDraftReadGate content check (phase 340)', () => {
     expect(res).toEqual({ outcome: 'pass' });
     expect(errs).toEqual([]);
     expect(hashCalls.n).toBe(0);
+  });
+});
+
+describe('runDraftReadGate bypass record (phase 386)', () => {
+  const APPROVED = '2026-01-01T00:00:00.000Z';
+  const EDITED = '2026-01-02T00:00:00.000Z';
+
+  it('386-01/AC-1: --allow-stale-draft past a newer mtime reports staleDraftBypass and keeps the stderr line', async () => {
+    const errs: string[] = [];
+    const res = await runDraftReadGate(
+      ctx({ draftReadAt: APPROVED, mtimeMs: Date.parse(EDITED), allowStaleDraft: true, errs }),
+    );
+    expect(res.outcome).toBe('pass');
+    expect(res.flags?.staleDraftBypass).toEqual({
+      flag: '--allow-stale-draft',
+      reason:
+        'DRAFT.md was edited after approve (mtime 2026-01-02T00:00:00.000Z > draftReadAt 2026-01-01T00:00:00.000Z)',
+    });
+    expect(errs.join('')).toBe(
+      'settle: --allow-stale-draft set; proceeding past draft-read gate (DRAFT.md mtime newer than draftReadAt).\n',
+    );
+  });
+
+  it('386-01/AC-2: --allow-stale-draft with an mtime not newer than draftReadAt sets no flags', async () => {
+    const res = await runDraftReadGate(
+      ctx({ draftReadAt: APPROVED, mtimeMs: Date.parse(APPROVED), allowStaleDraft: true }),
+    );
+    expect(res.outcome).toBe('pass');
+    expect('flags' in res).toBe(false);
+  });
+
+  it('386-01/AC-2: --allow-stale-draft with a matching content hash sets no flags', async () => {
+    const res = await runDraftReadGate(
+      ctx({
+        draftReadAt: APPROVED,
+        mtimeMs: Date.parse(EDITED),
+        draftReadHash: 'h1',
+        contentHash: 'h1',
+        allowStaleDraft: true,
+      }),
+    );
+    expect(res.outcome).toBe('pass');
+    expect('flags' in res).toBe(false);
   });
 });

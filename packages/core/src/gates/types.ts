@@ -364,6 +364,27 @@ export interface GateFlags {
     readonly causes: readonly ('merge-base' | 'offenders')[];
     readonly offenders: readonly string[];
   };
+  /** Phase 386 (386-01): set only when draft-read passed because
+   *  `--allow-stale-draft` let a DRAFT.md edited after approve through (the
+   *  mtime is newer than `draftReadAt` and the content check did not clear it:
+   *  no stamp, an unavailable hash, or a different hash). `reason` names the same mtime and draftReadAt values the refusal
+   *  names. Settle turns it into a warn-severity `draft-read` `GateBypass`.
+   *  Absent on every other pass. */
+  staleDraftBypass?: {
+    readonly flag: '--allow-stale-draft';
+    readonly reason: string;
+  };
+  /** Phase 386 (386-01): set only when structural-verifier passed because
+   *  `--allow-open-tasks` or `--force` let non-terminal PROGRESS.json tasks
+   *  through. `flag` is `--allow-open-tasks` whenever it is set, else
+   *  `--force`; `reason` is the text the gate's stderr line puts in
+   *  parentheses (`<n> task(s) not terminal: <id> <status>, ...`). Settle
+   *  turns it into an error-severity `structural-verifier` `GateBypass`.
+   *  Absent when every task is terminal. */
+  openTasksBypass?: {
+    readonly flag: '--allow-open-tasks' | '--force';
+    readonly reason: string;
+  };
   verifierFailure?: { message: string; provider?: string };
   /** Phase 248 (T1): set iff a *review* verifier (code-review or
    *  security-audit — never deep-verify) failed to run and the gate

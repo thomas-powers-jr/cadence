@@ -1,0 +1,44 @@
+{
+  "draftId": "386-01",
+  "tasks": {
+    "T1": {
+      "status": "DONE",
+      "notes": "gates report staleDraftBypass/openTasksBypass; structural-verifier bypass stderr line; review clean; re-verified 31/31 + typecheck + lint",
+      "touchedFiles": [
+        "packages/core/src/gates/draft-read.ts",
+        "packages/core/src/gates/structural-verifier.ts",
+        "packages/core/src/gates/types.ts",
+        "packages/core/tests/cli/settle-enum-gates.test.ts",
+        "packages/core/tests/gates/draft-read.test.ts",
+        "packages/core/tests/gates/structural-verifier.test.ts"
+      ],
+      "updatedAt": "2026-12-19T01:05:19.387Z",
+      "hooksObserved": true
+    },
+    "T2": {
+      "status": "DONE",
+      "notes": "settle pushes draft-read (warn) and structural-verifier (error) gateBypasses; review clean; full core suite 6305 pass, typecheck + lint clean",
+      "touchedFiles": [
+        "packages/core/src/services/settle.ts",
+        "packages/core/tests/cli/settle-gate-bypass-record.test.ts"
+      ],
+      "updatedAt": "2026-12-19T01:21:40.259Z",
+      "hooksObserved": true
+    },
+    "T3": {
+      "status": "DONE",
+      "notes": "docs (commands/concepts/cli + settle --help), AC-8 doc test, phase340 pair fix, changeset; whole-branch review ready-to-merge, minors fixed; docs 618 pass",
+      "touchedFiles": [
+        ".changeset/386-bypass-record-draft-read-open-tasks.md",
+        "docs/cli.md",
+        "docs/concepts.md",
+        "docs/reference/commands.md",
+        "packages/core/src/cli/commands/settle.ts",
+        "packages/core/tests/docs/phase340-draft-read-content-hash-docs.test.ts",
+        "packages/core/tests/docs/phase386-bypass-record-docs.test.ts"
+      ],
+      "updatedAt": "2026-12-19T01:28:09.543Z",
+      "hooksObserved": true
+    }
+  }
+}

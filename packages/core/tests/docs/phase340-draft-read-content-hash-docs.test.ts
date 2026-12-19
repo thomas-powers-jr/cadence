@@ -40,8 +40,10 @@ describe('phase 340 draft-read content-check docs', () => {
     const help = read('packages', 'core', 'src', 'cli', 'commands', 'settle.ts');
     const commands = read('docs', 'reference', 'commands.md');
     expect(help).toContain("skip the draft-read gate even if DRAFT.md's content changed after approve");
+    // Phase 386 appended a recording sentence to this row, so the closing
+    // ` |` is no longer right after phase 340's wording; pin the wording only.
     expect(commands).toContain(
-      "| `--allow-stale-draft` | Skip the draft-read gate even if DRAFT.md's content changed after approve |",
+      "| `--allow-stale-draft` | Skip the draft-read gate even if DRAFT.md's content changed after approve",
     );
     expect(help).not.toMatch(/DRAFT-read mtime gate/);
     expect(commands).not.toMatch(/DRAFT-read mtime gate/);

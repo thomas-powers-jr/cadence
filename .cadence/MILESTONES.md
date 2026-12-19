@@ -1563,6 +1563,10 @@ changeset (example/test-only change, no published-package surface).*
   repeatable `--test-glob <glob>`, which replace the derived
   `verification.testCommand` and `verification.testGlobs` in init's one config
   write; a flag command is shown by program only (rec-20261030-008).
+- **Phase 386** — `--allow-stale-draft` and `--allow-open-tasks` (or bare
+  `--force` over open tasks) are now recorded in `SUMMARY.json.gateBypasses`,
+  as `warn` and `error` entries; the open-tasks bypass also prints a stderr
+  line and caps `assurance.overall` at `mixed` (rec-20260917-005).
 
 
 

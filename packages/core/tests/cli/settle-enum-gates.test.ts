@@ -104,7 +104,10 @@ describe('structural-verifier gate at settle (Phase 39.2, AC-8)', () => {
       active.root,
     );
     expect(r.code).toBe(0);
-    expect(r.stderr).not.toMatch(/structural-verifier/);
+    // Phase 386 pair fix: the bypass is no longer silent.
+    expect(r.stderr).toMatch(
+      /settle: --allow-open-tasks set; proceeding past structural-verifier gate \(1 task\(s\) not terminal: T1 IN_PROGRESS\)\./,
+    );
     expect(await loopPosition(active.root)).toBe('IDLE');
   });
 });

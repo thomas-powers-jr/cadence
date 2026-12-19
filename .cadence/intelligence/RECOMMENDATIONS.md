@@ -1007,24 +1007,6 @@ Phase 305 fixed issue #500 by moving handleUserPrompt's tokenUtilization bump on
 
 D-BH of the expansion-arc-1 handoff asks whether a pack can declare a skill it distributes without requiring it on every phase. It cannot. PackManifestZ (packages/types/src/pack.ts) is .strict() with exactly six keys: id, version, integrity, skillAudit.required, gates, commands. dec-20260822-023 locks the payload allowlist to skillAudit.required + gates[].add + declared commands, and dec-20260822-022 locks packs to declaring skills by name only (never shipping skill bodies). So the only way to name a skill in a manifest is skillAudit.required, which is non-conditional (dec/phase 294 D-AW) and therefore refuses any phase that did not invoke it. commands[] is for slash commands, and skills are not commands. A pack that wants to distribute an optional skill (the systematic-debugging case) has no expressible form: it must either require it on every phase or reference it only from prose documentation. This is a mechanism gap to design deliberately, not to build inline during an expansion phase.
 
-## rec-20260917-005 — Bypass audit-trail residuals after phase 311: --allow-stale-draft and --allow-open-tasks still record nowhere, and the split gateBypasses[]/gates[].skipReason trail is undecided
-
-- status: candidate
-- ready: ready-for-cadence-spec
-- priority: medium
-- leverage: 5/10
-- risk: 5/10
-- confidence: 70%
-- decay: fresh
-- areas: gates, settle, audit-trail
-- files: packages/core/src/gates/draft-read.ts, packages/core/src/gates/structural-verifier.ts, packages/core/src/checks/skill-audit.ts, packages/core/src/services/settle.ts
-- decisions: dec-20261030-034 (active)
-- evidence: Successor to rec-20260917-004, which phase 311 converts and will retire on settle via runAdvanceConvertedToSettlePendingForPhase (intelligence/store/recommendations.ts:634-636, exact-matches status=converted && convertedToPhaseId). Verified 2026-09-17 that rec-20260917-004 was the ONLY open ledger item naming these residuals, so without this rec they would survive only as an evidence note on a shipped record. Corpus basis unchanged from rec-20260917-004: 322 SUMMARY.json records, zero occurrences of these flags in either gateBypasses[] or gates[].skipReason.
-- evidence: COMPLETENESS: a fourth unrecorded skill-audit path, missed in the original residual list. When config is null (loadConfig failed), checks/skill-audit.ts:113 skips enforcement wholesale — the effective required set is still computed so SUMMARY stays truthful, but nothing records that enforcement did not run. Same shape as the telemetry-off path and correct to leave out of gateBypasses for the same reason (no operator flag was passed), but it belongs in whatever representation the unenforceable/skipped paths eventually get. Identified by independent review of phase 311, 2026-09-17.
-- next: cadence milestone propose
-
-Phase 311 closed only the --allow-skill-audit-miss third of rec-20260917-004. This rec carries the remainder forward as a live item so it does not retire with that rec when phase 311 settles. Remaining: (1) --allow-stale-draft (gates/draft-read.ts:16) returns {outcome:'pass'} with no flags on bypass, so the gate records as an ordinary pass, indistinguishable from one that genuinely passed. (2) --allow-open-tasks (gates/structural-verifier.ts:20) does the same AND emits no stderr line at all — the only fully silent bypass in the codebase. Mitigating fact, so this is not overread: a SUMMARY's taskResults still shows non-terminal statuses, so the condition stays inferable even though the bypass is not recorded. (3) The skill-audit unenforceable path (telemetry.skillInvocations false) remains absent from the durable artifact; phase 311 deliberately did NOT record a bypass there because naming --allow-skill-audit-miss would cite a flag the operator never passed, so that path needs its own representation rather than reuse of the bypass record. (4) The design question underneath all of it: the bypass trail is split across SUMMARY.gateBypasses[] and SUMMARY.gates[].skipReason with no single field to read, which is why these gaps stayed invisible. Deciding whether to unify them, and how, is the real work — the per-flag pushes are the symptom.
-
 ## rec-20260918-001 — cadence assumption validate|reject cannot record the observation that justified the transition — the hypothesis ledger keeps the verdict but loses the evidence for it
 
 - status: deferred

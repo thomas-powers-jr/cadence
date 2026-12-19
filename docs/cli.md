@@ -258,8 +258,8 @@ gate when the active profile would normally enforce it.
 |---|---|---|
 | `--auto` | — | Derive verdicts from task statuses instead of providing them manually |
 | `--force` | `deep-verify`, `interactive-verdict`, `code-review`, `security-audit` (all) | Force settle past any gate failure |
-| `--allow-stale-draft` | `draft-read` | DRAFT.md was edited after approve |
-| `--allow-open-tasks` | `structural-verifier` | A task is still PENDING / IN_PROGRESS |
+| `--allow-stale-draft` | `draft-read` | DRAFT.md was edited after approve; recorded as a `warn` gate bypass in `SUMMARY.gateBypasses` |
+| `--allow-open-tasks` | `structural-verifier` | A task is still PENDING / IN_PROGRESS; the bypass (by this flag or `--force`) prints a stderr line naming the open tasks and is recorded as an `error` gate bypass in `SUMMARY.gateBypasses`, capping assurance at `mixed` |
 | `--allow-failing-build` | `verification.testCommand` exit | Settle past a non-zero build/test exit; recorded as an `error` gate bypass (the output tail is shown on stderr, never recorded), capping assurance at `mixed`. Tail redaction is best-effort; the tail is shown unless `verification.buildTestOutputTail` is `"hide"` |
 | `--allow-missing-coverage` | `test-coverage` | AC token not found in any test file |
 | `--allow-verifier-failure` | `deep-verify` transport errors | Record failure but don't refuse |
