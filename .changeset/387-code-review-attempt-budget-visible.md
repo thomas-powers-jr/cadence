@@ -1,0 +1,5 @@
+---
+"@thomas-powers-jr/cadence-core": minor
+---
+
+The settle-time `code-review` gate now shows its convergence budget. On every failing review it prints one stderr line, `code-review: convergence attempt N of M for draft <id>, counted in <id>-CODE-REVIEW.json across settle runs (a bypassed failing review counts too)`, ending with which failing attempt escalates, or, at or past the limit, that a failing review is refused unless `--allow-code-review-failure` or `--force` is set. A passing review prints no such line. `settle run --dry-run` prints the line for the attempt it would have been and still writes nothing. How attempts are counted does not change: a new `settle run` never resets the count, and a bypassed failing review still spends an attempt. The docs now say so: the `convergence.maxAttempts` row of `docs/reference/config.md` names `code-review` alongside `spec-review` and `plan-review`, `docs/concepts.md` extends its code-review convergence-budget note, and the `--allow-code-review-failure` rows in `docs/reference/commands.md` and `docs/cli.md` and its `settle run --help` text say a bypassed failing review still spends a convergence attempt.

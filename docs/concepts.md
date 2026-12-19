@@ -651,7 +651,7 @@ These run on every phase regardless of profile or tier.
 > **The code-review convergence budget, and a dry run that spends none
 > (phase 347).** Each failing `code-review` run at settle spends one of the
 > draft's convergence attempts, counted in its `<id>-CODE-REVIEW.json`
-> sidecar, and refuses settle; the `convergence.maxAttempts`-th failing
+> sidecar, and, unless bypassed, refuses settle; the `convergence.maxAttempts`-th failing
 > attempt (default `3`) escalates and needs a human decision. A passing or
 > abstained review spends none. `cadence settle run --dry-run` runs the same gates
 > with the same providers and prints the reviewer's findings, the attempt
@@ -659,6 +659,18 @@ These run on every phase regardless of profile or tier.
 > but cadence writes no sidecar, so it spends no convergence attempt. It
 > also writes no SUMMARY or state and notifies nothing. See
 > [`settle run`](reference/commands.md#settle-run).
+>
+> The count is kept across settle runs (phase 387): a new `settle run`
+> reads the sidecar back and never resets it, and a failing review bypassed
+> with `--allow-code-review-failure` or `--force` still spends an attempt,
+> so a bypassed failing review counts too. The count can pass the limit
+> (one draft reached attempt 7 of 3). Each failing review prints one
+> stderr line, `code-review: convergence attempt N of M for draft <id>`,
+> naming the sidecar and what happens next: below the limit it says which
+> failing attempt escalates; at or past the limit it says a failing review
+> is refused unless `--allow-code-review-failure` or `--force` is set. A
+> dry run prints that line for the attempt it would have been, while
+> writing nothing.
 
 #### Expensive
 

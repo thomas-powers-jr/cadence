@@ -236,11 +236,11 @@ A miss names the tasks recorded without live host hooks (phase 349). `cadence bu
 
 ## convergence
 
-Bounds the convergent review loops (spec-review and plan-review).
+Bounds the convergent review loops (spec-review, ui-spec-review, plan-review and code-review).
 
 | Field | Type | Constraints | Default | Description |
 |---|---|---|---|---|
-| `convergence.maxAttempts` | `integer` (positive) | — | `3` | Maximum review attempts before a convergent gate (`spec-review`, `plan-review`) gives up and requires a human decision. After `maxAttempts` non-passing attempts, the gate refuses unless the relevant `--allow-*-failure` flag is set. |
+| `convergence.maxAttempts` | `integer` (positive) | — | `3` | Maximum review attempts before a convergent gate (`spec-review`, `ui-spec-review`, `plan-review`, `code-review`) gives up and requires a human decision. Every non-passing attempt refuses; from the `maxAttempts`-th attempt on, the refusal escalates to a human decision. The gate's `--allow-*-failure` flag (for `code-review`, also `--force`) proceeds past either. For `code-review` the count is kept in the draft's `<id>-CODE-REVIEW.json` sidecar across settle runs: a new `settle run` never resets it, a failing review bypassed with `--allow-code-review-failure` or `--force` still spends an attempt, and a passing review spends none (an unreadable sidecar reads back as 0). Each failing code review prints a `convergence attempt N of M` line on stderr. |
 
 
 ### Verification fallback

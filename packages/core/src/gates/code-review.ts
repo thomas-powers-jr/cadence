@@ -99,6 +99,33 @@ export function collectHighFindings(
 }
 
 /**
+ * Phase 387 (387-01, T1, rec-20260806-007) — the one stderr line a failing
+ * code-review prints to show how much of the `convergence.maxAttempts`
+ * budget the draft has spent. Pure; `runCodeReviewGate` prints it once on
+ * each failing path (bypass, reloop, escalate). `attempt` is the attempt this
+ * review spent (`nv.attempt`) and may exceed `maxAttempts`, since the count
+ * is never capped or reset. The gate does not know the sidecar path, so the
+ * `${draftId}-CODE-REVIEW.json` file name here is a second copy of the
+ * naming rule in `services/settle.ts`; keep the two in step.
+ */
+export function formatConvergenceBudgetLine(
+  draftId: string,
+  attempt: number,
+  maxAttempts: number,
+): string {
+  const tail =
+    attempt < maxAttempts
+      ? `failing attempt ${maxAttempts} escalates and needs a human decision.`
+      : 'the limit is reached, so a failing review is refused unless ' +
+        '--allow-code-review-failure or --force is set.';
+  return (
+    `code-review: convergence attempt ${attempt} of ${maxAttempts} for draft ${draftId}, ` +
+    `counted in ${draftId}-CODE-REVIEW.json across settle runs ` +
+    `(a bypassed failing review counts too); ${tail}\n`
+  );
+}
+
+/**
  * Code-review verifier gate (Phase 24.3) + bounded convergence (Phase 37.1).
  * Extracted from settle.ts verbatim (Phase 39.4). Fires on membership
  * ('code-review'). Runs the reviewer over the touched-file diff; "no HIGH
@@ -221,10 +248,19 @@ export const runCodeReviewGate: GateImpl = async (ctx): Promise<GateResult> => {
           `code-review: ${h.file}${h.line !== undefined ? `:${h.line}` : ''} high — ${h.message}\n`,
         );
       }
+      // Phase 387: printed once on every failing path, after the HIGH lines
+      // and the bypass line, and before any anomaly emit and the refusal
+      // reason line.
+      const budgetLine = formatConvergenceBudgetLine(
+        ctx.state.activeDraft as string,
+        nv.attempt,
+        maxAttempts,
+      );
       if (bypassed) {
         ctx.io.err(
           `code-review: ${findingsBypassFlag} set; proceeding past ${highs.length} HIGH finding(s).\n`,
         );
+        ctx.io.err(budgetLine);
         if (ctx.gateSet.gates.includes('anomaly-notify')) {
           await ctx.emit.codeReviewHigh(verifyResult.findings, {
             provider: verifyResult.provider,
@@ -244,6 +280,7 @@ export const runCodeReviewGate: GateImpl = async (ctx): Promise<GateResult> => {
         }
         // fall through → SUMMARY.codeReview recorded downstream.
       } else if (nv.verdict === 'reloop') {
+        ctx.io.err(budgetLine);
         if (ctx.gateSet.gates.includes('anomaly-notify')) {
           await ctx.emit.codeReviewHigh(verifyResult.findings, {
             provider: verifyResult.provider,
@@ -267,6 +304,7 @@ export const runCodeReviewGate: GateImpl = async (ctx): Promise<GateResult> => {
         }
       } else {
         // nv.verdict === 'escalate', no bypass flag → hard refuse.
+        ctx.io.err(budgetLine);
         if (ctx.gateSet.gates.includes('anomaly-notify')) {
           await ctx.emit.codeReviewHigh(verifyResult.findings, {
             provider: verifyResult.provider,

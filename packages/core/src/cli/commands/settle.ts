@@ -116,7 +116,7 @@ export function registerSettleCommand(program: Command): void {
     )
     .option(
       '--allow-code-review-failure',
-      'do not refuse on HIGH-severity code-review findings; record them in SUMMARY and emit anomalies anyway. The bypass (by this flag or --force) is recorded as an error-severity SUMMARY.json.gateBypasses entry, which caps assurance.overall at mixed, never strong (Phase 24.3; recorded since Phase 332)',
+      'do not refuse on HIGH-severity code-review findings; record them in SUMMARY and emit anomalies anyway. The bypass (by this flag or --force) is recorded as an error-severity SUMMARY.json.gateBypasses entry, which caps assurance.overall at mixed, never strong (Phase 24.3; recorded since Phase 332). A bypassed failing review still spends a convergence attempt, counted in <id>-CODE-REVIEW.json across settle runs (Phase 387)',
     )
     .option(
       '--allow-security-audit-failure',
