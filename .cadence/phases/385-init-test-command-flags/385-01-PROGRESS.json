@@ -1,0 +1,36 @@
+{
+  "draftId": "385-01",
+  "tasks": {
+    "T1": {
+      "status": "DONE",
+      "notes": "",
+      "touchedFiles": [
+        "packages/core/src/init/plan.ts",
+        "packages/core/tests/init/init-plan.test.ts"
+      ],
+      "updatedAt": "2026-12-18T20:28:09.003Z",
+      "hooksObserved": true
+    },
+    "T2": {
+      "status": "DONE",
+      "notes": "",
+      "touchedFiles": [
+        "docs/reference/commands.md",
+        "packages/core/src/cli/commands/init.ts",
+        "packages/core/tests/cli/init-test-flags.test.ts"
+      ],
+      "updatedAt": "2026-12-18T20:34:39.071Z",
+      "hooksObserved": true
+    },
+    "T3": {
+      "status": "DONE",
+      "notes": "",
+      "touchedFiles": [
+        ".changeset/385-init-test-command-flags.md",
+        "packages/core/tests/docs/phase385-init-test-flags-docs.test.ts"
+      ],
+      "updatedAt": "2026-12-18T20:37:52.317Z",
+      "hooksObserved": true
+    }
+  }
+}

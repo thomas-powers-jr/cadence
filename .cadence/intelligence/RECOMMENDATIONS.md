@@ -1530,21 +1530,6 @@ The host-cli binary is chosen only by the CADENCE_HOST_CLI_BIN environment varia
 
 An operator who deliberately parks one AC today must --force or bypass, which caps the assurance grade and reads as a failure. Ask: a first-class verdict for an explicitly deferred AC, recorded with a reason, kept out of gateBypasses, and listable later. Needs a decision on what grade a settle with a parked AC may earn, so the verdict cannot launder a failing AC. Adjacent, not the same: rec-20261016-005 (per-finding code-review bypass) and the unobservable-AC verdict class from dec-20260812-004.
 
-## rec-20261030-008 — Non-interactive init/onboard flags for verification.testCommand and testGlobs
-
-- status: candidate
-- ready: ready-for-cadence-spec
-- priority: medium
-- leverage: 5/10
-- risk: 5/10
-- confidence: 70%
-- decay: fresh
-- areas: studio-upstream, init, onboard
-- evidence: cadence-studio docs/roadmap/2026-10-26-poc-roadmap.md §3 item 8; cadence init --help and onboard --help list no test flags on 1.73.0
-- next: cadence milestone propose
-
-cadence init and onboard take no flag for verification.testCommand or testGlobs (checked on 1.73.0), so an automated scaffold has to follow init with config set calls, and a project is briefly configured without a test command, the case build-test-must-pass prints its loud notice for. Ask: --test-command and --test-globs on init and onboard, written in the same config write.
-
 ## rec-20261030-009 — Amend an approved DRAFT under an explicit recorded reason, or a documented split-into-a-new-phase recipe
 
 - status: candidate

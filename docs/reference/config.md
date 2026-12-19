@@ -4,7 +4,7 @@
 
 This page documents every field in the CADENCE configuration file. For conceptual explanations of profiles, gates, tiers, and providers, see [docs/concepts.md](../concepts.md). For provider setup (env vars, fallback behavior), see [docs/providers.md](../providers.md).
 
-`cadence init` writes an initial `config.json` from the chosen preset and then overlays several detected values: `profile` (from `--gate-profile` or git-history suggestion), `verification.testGlobs` (from repo layout and detected project language), and `verification.coverageMode` (from detected project language). It also writes `verification.coverageScheme: "phase-qualified"` unconditionally — not detected, always this value regardless of language or preset (Phase 239) — see [cadence init behavior](#cadence-init-behavior).
+`cadence init` writes an initial `config.json` from the chosen preset and then overlays several detected values: `profile` (from `--gate-profile` or git-history suggestion), `verification.testGlobs` (from repo layout and detected project language), and `verification.coverageMode` (from detected project language). The `--test-command <cmd>` and repeatable `--test-glob <glob>` flags replace the derived `verification.testCommand` and `verification.testGlobs` (Phase 385). It also writes `verification.coverageScheme: "phase-qualified"` unconditionally — not detected, always this value regardless of language or preset (Phase 239) — see [cadence init behavior](#cadence-init-behavior).
 
 > **Unsure what your config actually does?** Don't read this whole page — run [`cadence config explain`](#reading-your-config--cadence-config-explain). It renders your *active* configuration in plain language: which gates fire for each tier, which provider backs each gate, and any config-semantic foot-guns (e.g. a real provider set with no API key).
 
@@ -982,7 +982,7 @@ The suggestion is derived from git history: a repo with **20 or more commits** g
 
 ### `verification.testGlobs`
 
-Detected from the repo layout and the detected project language at init time:
+Detected from the repo layout and the detected project language at init time, unless `cadence init --test-glob <glob>` is given: then the flag values are written as typed, in order, and never split on commas (repeat the flag for more than one glob; Phase 385). The detected values:
 
 | Language / layout condition | Written value |
 |---|---|
@@ -998,7 +998,7 @@ The scanner prunes `node_modules/`, `dist/`, `.git/`, and `.turbo/`, so the broa
 
 ### `verification.testCommand` (Phase 139)
 
-Derived from the target repo's `package.json#scripts.test`, prefixed with the detected package manager:
+Derived from the target repo's `package.json#scripts.test`, prefixed with the detected package manager, unless `cadence init --test-command <cmd>` is given: then that value is written as typed, and init's summary and `--dry-run` preview show it by program only (Phase 385). The derivation:
 
 | Condition | Written `testCommand` |
 |---|---|

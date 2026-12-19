@@ -5,6 +5,7 @@ import { presets, type Profile } from '@thomas-powers-jr/cadence-types';
 import { derivePhaseTaskId } from '../phases/id.js';
 import type { VerifierProvider } from '../verify/verifier-factory.js';
 import type { ActivationScope } from '../activate/plan.js';
+import { displayCommand } from '../verify/test-runner.js';
 
 const GATE_PROFILES: readonly Profile[] = ['strict', 'standard', 'auto'];
 
@@ -302,7 +303,16 @@ export interface InitPlanOptions {
   demo?: boolean | undefined;
   wireHost?: boolean | undefined;
   skipHostWire?: boolean | undefined;
+  /** Phase 385 — `--test-command <cmd>`: replaces the derived
+   *  `verification.testCommand`. */
+  testCommand?: string | undefined;
+  /** Phase 385 — repeatable `--test-glob <glob>`: replaces the derived
+   *  `verification.testGlobs`. `layout` stays derived from the repo. */
+  testGlobs?: string[] | undefined;
 }
+
+/** Where a test command or test globs value came from (phase 385). */
+export type TestValueSource = 'flag' | 'derived';
 
 /** Where a resolved verifier-provider selection came from (phase 265, T1). */
 export type ProviderSelectionSource = 'flag' | 'activate' | 'full';
@@ -385,9 +395,13 @@ export interface InitPlanVerification {
    *  to mock. Dry-run reports this without ever prompting or writing a
    *  decision. */
   selection: ProviderSelectionResult;
-  /** Phase 139: derived `verification.testCommand`, or `null` when nothing
-   *  could be derived (no `package.json` / no `scripts.test`). */
+  /** The `--test-command` value when given (`testCommandSource: 'flag'`,
+   *  phase 385), else the derived `verification.testCommand` (phase 139), or
+   *  `null` when nothing could be derived (no `package.json` / no
+   *  `scripts.test`). */
   testCommand: string | null;
+  /** Phase 385 — `'flag'` when `--test-command` supplied `testCommand`. */
+  testCommandSource: TestValueSource;
 }
 
 export interface InitPlanHost {
@@ -415,6 +429,8 @@ export interface InitPlan {
   gateProfileSource: 'flag' | 'git-suggested';
   layout: 'monorepo' | 'single-package';
   testGlobs: string[];
+  /** Phase 385 — `'flag'` when `--test-glob` supplied `testGlobs`. */
+  testGlobsSource: TestValueSource;
   verification: InitPlanVerification;
   host: InitPlanHost;
   demo: boolean;
@@ -471,8 +487,11 @@ export function planInit(
   const gateProfile = resolveGateProfile(opts.gateProfile, suggestGateProfile(cwd));
   const gateProfileSource = opts.gateProfile !== undefined ? 'flag' : 'git-suggested';
 
-  const testGlobs = detectTestGlobs(cwd);
-  const layout = testGlobs[0]?.startsWith('packages/') ? 'monorepo' : 'single-package';
+  // Layout always comes from the repo's own shape, never from flag globs.
+  const derivedGlobs = detectTestGlobs(cwd);
+  const layout = derivedGlobs[0]?.startsWith('packages/') ? 'monorepo' : 'single-package';
+  const testGlobs = opts.testGlobs ?? derivedGlobs;
+  const testGlobsSource: TestValueSource = opts.testGlobs !== undefined ? 'flag' : 'derived';
 
   const verification = planVerification(cwd, preset, opts, env, isTTY);
   const host = planHost(cwd, opts, env, isTTY);
@@ -490,6 +509,7 @@ export function planInit(
     gateProfileSource,
     layout,
     testGlobs,
+    testGlobsSource,
     verification,
     host,
     demo,
@@ -531,7 +551,8 @@ function planVerification(
   }
 
   return {
-    testCommand: detectTestCommand(cwd),
+    testCommand: opts.testCommand ?? detectTestCommand(cwd),
+    testCommandSource: opts.testCommand !== undefined ? 'flag' : 'derived',
     provider,
     realVerificationOn: provider !== 'mock',
     activateRequested: activate,
@@ -593,6 +614,18 @@ function verificationLine(v: InitPlanVerification): string {
   return `${v.provider}  (real verification on — deep-verify)`;
 }
 
+/**
+ * Phase 385 — the dry-run's test-command value. An operator-typed
+ * `--test-command` shows by program only (`displayCommand`,
+ * dec-20261116-001); a derived command prints as before.
+ */
+function testCommandLine(v: InitPlanVerification): string {
+  if (v.testCommandSource === 'flag' && v.testCommand !== null) {
+    return `${displayCommand(v.testCommand)}  (from --test-command)`;
+  }
+  return v.testCommand ?? '(none derived — build-test-must-pass will not run)';
+}
+
 const PROVIDER_SELECTION_SOURCE_FLAG: Record<ProviderSelectionSource, string> = {
   flag: '--verifier-provider',
   activate: '--activate',
@@ -647,10 +680,12 @@ export function renderInitPlan(plan: InitPlan): string {
     })`,
   );
   lines.push(`  layout        ${plan.layout}`);
-  lines.push(`  test globs    ${plan.testGlobs.join(', ')}`);
   lines.push(
-    `  test command  ${plan.verification.testCommand ?? '(none derived — build-test-must-pass will not run)'}`,
+    `  test globs    ${plan.testGlobs.join(', ')}${
+      plan.testGlobsSource === 'flag' ? '  (from --test-glob)' : ''
+    }`,
   );
+  lines.push(`  test command  ${testCommandLine(plan.verification)}`);
   lines.push(`  verification  ${verificationLine(plan.verification)}`);
   lines.push(`  provider      ${providerSelectionLine(plan.verification.selection)}`);
   lines.push(`  host          ${hostLine(plan.host)}`);

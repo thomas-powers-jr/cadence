@@ -5663,6 +5663,34 @@ recorded the escaped name (Codex finding 352-2).
 - The `boundary-scan` row in `docs/concepts.md` says paths are read with `-z`.
 - Changeset: `@thomas-powers-jr/cadence-core` patch.
 
+### Phase 385 — init --test-command and --test-glob flags (rec-20261030-008)
+
+**Objective.** `cadence init` derived `verification.testCommand` and
+`verification.testGlobs` from the repo and took no flag for either, so an
+automated scaffold had to follow init with `cadence config set` calls, and the
+project sat briefly without the test command `build-test-must-pass` needs.
+
+**As built.**
+- `init --test-command <cmd>` replaces the derived command, and a repeatable
+  `init --test-glob <glob>` replaces the derived globs. Both go into init's one
+  `config.json` write, stored as typed. The glob flag never splits on commas,
+  so a brace glob such as `src/**/*.{test,spec}.ts` stays whole.
+- The summary and the `--dry-run` preview mark flag values `(from --test-command)`
+  / `(from --test-glob)`, and show a flag command by program only through
+  `displayCommand` (dec-20261116-001). A derived command still prints in full
+  (rec-20261217-001 stays open). The layout line still comes from the derived
+  globs.
+- A blank value, or either flag with `--claude-md`, `--agents-md` or `--ci`
+  (modes that never write `config.json`), is refused with exit 2 before
+  anything is written.
+- `planInit` takes both values as options and records `testGlobsSource` /
+  `testCommandSource`.
+- The onboard half of the rec is dropped, not deferred: onboard's contract is
+  that it never writes `config.json`, and `cadence config set` already sets
+  both fields.
+- Docs: the `commands.md` init options table and zero-prompt prose. Changeset:
+  `@thomas-powers-jr/cadence-core` minor.
+
 ### Phase 237 — Invariant promotion from recurring findings *(sketch — contingent)*
 
 **Gate to entry.** Phase 236 settled and has produced enough routed findings for

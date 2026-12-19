@@ -2755,34 +2755,6 @@
       "updatedAt": "2026-10-30T19:47:59.973Z"
     },
     {
-      "id": "rec-20261030-008",
-      "title": "Non-interactive init/onboard flags for verification.testCommand and testGlobs",
-      "summary": "cadence init and onboard take no flag for verification.testCommand or testGlobs (checked on 1.73.0), so an automated scaffold has to follow init with config set calls, and a project is briefly configured without a test command, the case build-test-must-pass prints its loud notice for. Ask: --test-command and --test-globs on init and onboard, written in the same config write.",
-      "source": "manual",
-      "status": "candidate",
-      "readiness": "ready-for-cadence-spec",
-      "priority": "medium",
-      "leverageScore": 5,
-      "riskScore": 5,
-      "confidence": 0.7,
-      "decayState": "fresh",
-      "affectedAreas": [
-        "studio-upstream",
-        "init",
-        "onboard"
-      ],
-      "affectedFiles": [],
-      "suggestedBackendAction": "cadence milestone propose",
-      "evidenceIds": [
-        "ev-20261030-008"
-      ],
-      "assumptionIds": [],
-      "decisionIds": [],
-      "scoutId": "scout-20261030-studio-intake",
-      "createdAt": "2026-10-30T19:28:26.426Z",
-      "updatedAt": "2026-10-30T19:28:26.426Z"
-    },
-    {
       "id": "rec-20261030-009",
       "title": "Amend an approved DRAFT under an explicit recorded reason, or a documented split-into-a-new-phase recipe",
       "summary": "Studio's clarification flow needs to change a PENDING task or AC of an already-approved DRAFT. Today the options are hand-editing (which the content-hash draft-read gate from phase 340 now catches) or abandoning the slice. Ask: a mutator that amends an approved DRAFT under a recorded reason and re-stamps the hash, or a documented split recipe. Needs a decision on how an amended AC re-reaches deep-verify; that is rec-20260820-001's gap, and the two should be decided together.",
@@ -14204,10 +14176,42 @@
       "assumptionIds": [],
       "decisionIds": [],
       "convertedToPhaseId": "384-boundary-scan-quoted-paths",
-      "createdAt": "2026-12-03T18:34:47.263Z",
-      "updatedAt": "2026-12-18T17:43:31.089Z",
       "shippedRef": "phase 384 (384-01): boundary-scan reads git paths with -z",
       "archivedAt": "2026-12-18T17:43:31.089Z",
+      "archiveReason": "shipped",
+      "createdAt": "2026-12-03T18:34:47.263Z",
+      "updatedAt": "2026-12-18T17:43:31.089Z"
+    },
+    {
+      "id": "rec-20261030-008",
+      "title": "Non-interactive init/onboard flags for verification.testCommand and testGlobs",
+      "summary": "cadence init and onboard take no flag for verification.testCommand or testGlobs (checked on 1.73.0), so an automated scaffold has to follow init with config set calls, and a project is briefly configured without a test command, the case build-test-must-pass prints its loud notice for. Ask: --test-command and --test-globs on init and onboard, written in the same config write.",
+      "source": "manual",
+      "status": "shipped",
+      "readiness": "ready-for-cadence-spec",
+      "priority": "medium",
+      "leverageScore": 5,
+      "riskScore": 5,
+      "confidence": 0.7,
+      "decayState": "fresh",
+      "affectedAreas": [
+        "studio-upstream",
+        "init",
+        "onboard"
+      ],
+      "affectedFiles": [],
+      "suggestedBackendAction": "cadence milestone propose",
+      "evidenceIds": [
+        "ev-20261030-008"
+      ],
+      "assumptionIds": [],
+      "decisionIds": [],
+      "convertedToPhaseId": "385-init-test-command-flags",
+      "scoutId": "scout-20261030-studio-intake",
+      "createdAt": "2026-10-30T19:28:26.426Z",
+      "updatedAt": "2026-12-18T21:04:06.559Z",
+      "shippedRef": "phase 385 (385-01): init --test-command/--test-glob; onboard half dropped, not deferred (onboard never writes config.json; config set covers it)",
+      "archivedAt": "2026-12-18T21:04:06.559Z",
       "archiveReason": "shipped"
     }
   ]
