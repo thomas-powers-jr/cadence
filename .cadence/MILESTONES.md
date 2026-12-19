@@ -1567,6 +1567,11 @@ changeset (example/test-only change, no published-package surface).*
   `--force` over open tasks) are now recorded in `SUMMARY.json.gateBypasses`,
   as `warn` and `error` entries; the open-tasks bypass also prints a stderr
   line and caps `assurance.overall` at `mixed` (rec-20260917-005).
+- **Phase 387** — each failing `code-review` now prints a
+  `convergence attempt N of M` stderr line naming the draft's
+  `<id>-CODE-REVIEW.json` budget, which persists across settle runs and counts
+  bypassed reviews; `config.md`, `concepts.md` and the
+  `--allow-code-review-failure` docs say so (rec-20260806-007).
 
 
 

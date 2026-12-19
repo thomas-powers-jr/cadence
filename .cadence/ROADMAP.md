@@ -5716,6 +5716,33 @@ gate from one that passed. Scope as narrowed by dec-20261030-034.
 - Docs: `commands.md`, `concepts.md` and `cli.md` rows for both flags.
   Changeset: `@thomas-powers-jr/cadence-core` minor.
 
+### Phase 387 — code-review attempt budget visible (rec-20260806-007)
+
+**Objective.** The `code-review` gate spends one convergence attempt per
+failing review and keeps the count in the draft's `<id>-CODE-REVIEW.json`
+sidecar, which every later `settle run` reads back, so the count is never
+reset and a bypassed failing review spends an attempt too. None of this was
+visible or documented: the bypass notice printed no count, the escalate
+refusal said "after 3 attempts" when the sidecar held 7 (331-01), and
+`config.md` described `convergence.maxAttempts` as bounding `spec-review` and
+`plan-review` only. dec-20261030-018 left the counting choice to this phase.
+
+**As built.**
+- Counting is unchanged: bypassed failing reviews still count, because a
+  bypass is a recorded human decision and the sidecar count is the only trail
+  of how many failing reviews a draft went through.
+- Each failing review prints one stderr line,
+  `code-review: convergence attempt N of M for draft <id>, counted in <id>-CODE-REVIEW.json across settle runs (a bypassed failing review counts too); ...`,
+  ending with which failing attempt escalates (below the limit) or that the
+  limit is reached (at or past it). A passing review and a verifier throw
+  print none; every existing stderr line and refusal reason is unchanged.
+- The gate cannot tell a dry run from a real one, so `settle run --dry-run`
+  prints the line for the attempt it would have been while writing nothing.
+- Docs: the `convergence.maxAttempts` row of `config.md` now names all four
+  convergent gates, the `concepts.md` budget note, and the
+  `--allow-code-review-failure` rows of `commands.md`, `cli.md` and
+  `settle run --help`. Changeset: `@thomas-powers-jr/cadence-core` minor.
+
 ### Phase 237 — Invariant promotion from recurring findings *(sketch — contingent)*
 
 **Gate to entry.** Phase 236 settled and has produced enough routed findings for
