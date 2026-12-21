@@ -1339,11 +1339,21 @@ followed by `**Last phase in this checkout:** <activePhase or (none)>`, and the
 SessionStart hook banner reads `Active phase: (none — loop is IDLE)` plus
 `Latest settled phase: <phase>` when one is found, else
 `Last phase in this checkout: <activePhase>`. The MCP `cadence_status` tool
-and `cadence://state` resource follow `status` and STATE.md. Not yet
-relabelled: `cadence handoff`'s pre-filled `active_phase:`, `cadence resume`,
-the MCP `cadence://state.json` resource (the raw file), `cadence inspect`, and
-the intelligence context packet still carry the raw `activePhase` (the MCP
-`cadence_handoff` and `cadence_resume` tools follow their CLI counterparts).
+and `cadence://state` resource follow `status` and STATE.md. *(Phase 388)*
+`cadence handoff`, `cadence inspect` and the intelligence context packet
+(`cadence context`) are relabelled the same way on `IDLE` — see their own
+sections — and the MCP `cadence_handoff` and `cadence_resume` tools follow
+their CLI counterparts. `cadence resume` replays a handoff doc as it was
+written, so a doc written before phase 388 keeps its old loop line. When
+`resume` recomputes the live packet (`--full`, or automatically when the loop
+position moved since the doc was written; the MCP `cadence_resume` tool
+with `mode: "full"`), its `--json` output carries that packet, whose
+`context.loop` holds `lastSettledPhase`; brief mode carries no live
+packet. Still showing the raw
+`activePhase` on `IDLE`: the MCP `cadence://state.json` resource (it serves
+the raw file), `cadence quickstart`'s header and the pre-compaction record
+(`.cadence/local/precompact/`), plus the handoff doc's `active_phase:`
+front-matter key, which stays raw by design.
 
 #### status anomalies
 
@@ -1814,6 +1824,16 @@ With `--json`, the inspection object is emitted to stdout instead of the
 rendered text. This command is distinct from `cadence status`/`progress`,
 which report execution-loop position; `inspect` is the strategic layer.
 
+**IDLE checkouts** *(phase 388)* — on `IDLE`, `state.activePhase` is only the
+checkout-local last phase (see `status`), so the rendered CADENCE backend
+section prints `- active phase: (none — loop is IDLE)` followed by
+`- last settled phase: <phase>` (the latest settled phase in the working tree,
+found the same way as `status`'s `last settled:`), or
+`- last phase in this checkout: <activePhase>` when no settled phase is found.
+Other loop positions print `- active phase: <activePhase>` as before. With
+`--json`, `backend.activePhase` keeps the raw value and `backend` adds
+`lastSettledPhase` (string or `null`).
+
 **Exit codes** — exits non-zero only on a genuine failure (e.g. artifact
 write error). A missing git repo or missing `.cadence/` backend degrades
 gracefully and still exits 0.
@@ -2009,6 +2029,15 @@ Writes:
 With `--json`, the packet object is emitted to stdout instead of the
 rendered Markdown. An unknown scope exits 2 with a clean message.
 
+**IDLE checkouts** *(phase 388)* — on `IDLE` the Markdown loop block prints
+`- active: phase (none — loop is IDLE) · draft … · spec … · tier …`, then
+`- last settled: <phase>` (the latest settled phase in the working tree, found
+the same way as `status`'s `last settled:`), or
+`- last phase in this checkout: <activePhase>` when no settled phase is found.
+Other loop positions print the active phase as before. With `--json`,
+`loop.activePhase` keeps the raw value and `loop` adds `lastSettledPhase`
+(string or `null`).
+
 **Exit codes** — exits 2 for an invalid scope; exits 1 only on a genuine
 failure (e.g. artifact write error). An empty ledger, a missing git repo,
 or a missing `.cadence/` backend degrades gracefully and still exits 0.
@@ -2057,6 +2086,14 @@ command still succeeds — git facts are best-effort, never a hard dependency.
 By default the git facts read runs a best-effort `git fetch` first, so the
 recorded ahead/behind counts reflect origin's current state rather than
 whatever was last fetched; `--no-fetch` skips it for a fully offline write.
+
+**IDLE checkouts** *(phase 388)* — on `IDLE`, the "State on handoff" loop line
+reads `- Loop: IDLE · phase (none — loop is IDLE) · last settled <phase> · tier …`
+(the latest settled phase in the working tree), or names
+`last phase in this checkout <activePhase>` when no settled phase is found. The
+front matter's `active_phase:` key keeps the raw checkout-local value, because
+`cadence milestone status` reads it to find a phase's owning worktree; a new
+`last_settled_phase:` key, written at every loop position, sits next to it.
 
 **`--check`** — a completion gate, not a scaffold: skips writing a new doc
 and instead re-reads the freshest existing SESSION doc for unfilled

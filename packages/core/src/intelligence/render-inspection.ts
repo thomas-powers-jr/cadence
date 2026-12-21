@@ -37,7 +37,15 @@ export function renderStrategyMd(inspection: Inspection): string {
     lines.push(`- state error: ${backend.stateError}`);
   } else {
     lines.push(`- loop: ${backend.loopPosition ?? '(unknown)'}`);
-    lines.push(`- active phase: ${backend.activePhase ?? '(none)'}`);
+    if (backend.loopPosition === 'IDLE') {
+      // Phase 388 (rec-20261004-007): on IDLE, `activePhase` is only the last
+      // phase settled in this checkout; name the latest settled phase instead.
+      lines.push('- active phase: (none — loop is IDLE)');
+      if (backend.lastSettledPhase) lines.push(`- last settled phase: ${backend.lastSettledPhase}`);
+      else if (backend.activePhase) lines.push(`- last phase in this checkout: ${backend.activePhase}`);
+    } else {
+      lines.push(`- active phase: ${backend.activePhase ?? '(none)'}`);
+    }
     lines.push(`- active draft: ${backend.activeDraft ?? '(none)'}`);
     lines.push(`- tier: ${backend.tier ?? '(none)'}`);
     if (backend.artifacts) {

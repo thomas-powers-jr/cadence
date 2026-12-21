@@ -16,9 +16,19 @@ export function renderContextMd(packet: ContextPacket): string {
     lines.push('- no CADENCE backend detected (ledger-only packet)');
   } else {
     lines.push(`- position: ${packet.loop.loopPosition ?? '—'}`);
+    // Phase 388 (rec-20261004-007): on IDLE, `activePhase` is only the last
+    // phase settled in this checkout, so the line does not present it as the
+    // active phase; the latest settled phase follows on its own line.
+    const idle = packet.loop.loopPosition === 'IDLE';
+    const phase = idle ? '(none — loop is IDLE)' : (packet.loop.activePhase ?? '—');
     lines.push(
-      `- active: phase ${packet.loop.activePhase ?? '—'} · draft ${packet.loop.activeDraft ?? '—'} · spec ${packet.loop.activeSpec ?? '—'} · tier ${packet.loop.tier ?? '—'}`,
+      `- active: phase ${phase} · draft ${packet.loop.activeDraft ?? '—'} · spec ${packet.loop.activeSpec ?? '—'} · tier ${packet.loop.tier ?? '—'}`,
     );
+    if (idle) {
+      if (packet.loop.lastSettledPhase) lines.push(`- last settled: ${packet.loop.lastSettledPhase}`);
+      else if (packet.loop.activePhase)
+        lines.push(`- last phase in this checkout: ${packet.loop.activePhase}`);
+    }
     if (packet.scope !== 'agent' && packet.loop.nextAction)
       lines.push(`- next action: ${packet.loop.nextAction}`);
     if (packet.scope !== 'agent' && packet.loop.stateError)

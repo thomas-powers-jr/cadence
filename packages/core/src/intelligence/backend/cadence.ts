@@ -9,6 +9,7 @@ import type {
 import { SimpleStateBackend } from '../../state/simple.js';
 import { nextAction, type NextActionHints } from '../../progress.js';
 import { resolveNextFreePhase } from '../../phases/next-free.js';
+import { findLatestSettledPhase } from '../../phases/latest-settled.js';
 
 export type BackendDetection = { present: boolean; kind: 'cadence' | null };
 export type BackendArtifacts = {
@@ -72,6 +73,9 @@ export const cadenceBackend: PraxisBackend = {
         activeDraft: state.activeDraft,
         activeSpec: state.activeSpec,
         tier: state.tier,
+        // Phase 388: the repo-wide latest settled phase, at every loop
+        // position. Best-effort — findLatestSettledPhase never throws.
+        lastSettledPhase: await findLatestSettledPhase(root),
         legalActions: [nextAction(state, hints).command],
         artifacts: await this.readArtifacts(root),
       };

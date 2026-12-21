@@ -1136,24 +1136,6 @@ Inferred risk, not yet reproduced (diagnosis 2026-10-04, rec-20261004-002 eviden
 
 progressService passes only nextPhaseNumber to nextAction in IDLE, never the ledger hints (milestoneNextPhase, topRecommendation) that services/next.ts resolves. So progress always prints a bare 'draft new' even when a milestone is mid-flight or a recommendation is ready to promote, while 'cadence next' ranks those first. Possibly what users perceive as /cadence-progress being stale. Raised 2026-10-04 during the rec-20261004-002 diagnosis; the operator was asked and has not yet said whether this matches the staleness they saw.
 
-## rec-20261004-007 — cadence handoff / resume / MCP / context packet still surface a checkout-local stale activePhase while IDLE
-
-- status: candidate
-- ready: ready-for-cadence-spec
-- priority: medium
-- leverage: 5/10
-- risk: 5/10
-- confidence: 40%
-- decay: fresh
-- areas: state
-- files: packages/core/src/handoff/render-session.ts
-- evidence: Scope correction (2026-10-04, phase 322 T3 code read): 'the MCP surface' is narrower than the summary says. The MCP cadence_status tool calls statusService, so its text output is relabelled and its json output carries lastSettledPhase alongside the raw activePhase; the cadence://state resource serves STATE.md, so it is relabelled too. Only the cadence://state.json resource (the raw file) still shows the raw value. Still raw: handoff/render-session.ts:21,83 (active_phase pre-fill), intelligence/render-context.ts:20, handoff/candidates.ts. Additional surface: 'cadence milestone status' picks a phase's owning worktree by its live activePhase via gatherHandoffCandidates (docs/reference/commands.md ~1587), so an IDLE checkout holding a stale value can look like the owner.
-- evidence: Correction to the earlier scope note (whole-branch review of phase 322, 2026-10-04): 'only the cadence://state.json resource still shows the raw value' is too narrow. The MCP cadence_handoff tool (mcp/tools.ts:405) calls handoffService, so it stamps the raw active_phase pre-fill exactly like the CLI; the MCP cadence_resume tool (mcp/tools.ts:429) calls resumeService, which replays the doc and live context with the raw value. Both belong in this rec's fix scope alongside cadence://state.json.
-- evidence: Additional raw surface (whole-branch review of phase 322, 2026-10-04): 'cadence inspect' prints '- active phase: <activePhase>' from the CADENCE backend (intelligence/render-inspection.ts:40) with no IDLE treatment, so an IDLE primary checkout shows the stale checkout-local phase there too.
-- next: cadence milestone propose
-
-Phase 322 fixed only status, STATE.md and the SessionStart banner. settle never clears state.activePhase and state.json is per-checkout, so in a primary checkout whose phases settle in worktrees, 'cadence handoff' pre-fills active_phase with the last phase settled locally (render-session.ts), and resume, the MCP surface and the intelligence context packet (render-context.ts, backend/cadence.ts) report the same stale value. Candidate fix: apply the same IDLE treatment (label as checkout-local; derive the latest settled phase via findLatestSettledPhase) to each surface, without changing activePhase's semantics or JSON contracts.
-
 ## rec-20261009-002 — docs/security/audit-exceptions.md still says 'Once both checks are actually registered as required' although security-success and codeql-success were registered on 2026-08-07
 
 - status: candidate
@@ -1889,3 +1871,51 @@ On the Windows 11 dev box (24 cores, 63 GB), full pnpm test / turbo runs of pack
 - next: cadence milestone propose
 
 cadence init's summary (packages/core/src/cli/commands/init.ts:714) and its plan preview (packages/core/src/init/plan.ts:652) print '  test command  <full command>'. dec-20261116-001 says every notice names the test command by its program only (displayCommand), because its arguments can hold secrets. Here the command is the one init derived from package.json#scripts.test, not one the operator typed into config, so the risk is lower; the open question is whether the rule should cover init's own preview of what it is about to write. Found by the phase 382 whole-branch review (2026-12-17).
+
+## rec-20261221-001 — cadence quickstart header still names the checkout-local activePhase while IDLE
+
+- status: candidate
+- ready: ready-for-cadence-spec
+- priority: low
+- leverage: 5/10
+- risk: 5/10
+- confidence: 70%
+- decay: fresh
+- areas: state
+- files: packages/core/src/quickstart/build.ts
+- evidence: Found by phase 388's literal DRAFT review (2026-12-21): build.ts:78 phaseSuffix uses state.activePhase unconditionally.
+- next: cadence milestone propose
+
+quickstart/build.ts prints 'CADENCE — initialized · loop: IDLE (phase <activePhase>)' at every loop position. On an IDLE primary checkout that is the last phase settled in this checkout, possibly many phases behind sibling worktrees (same root cause as rec-20261004-002/-007). Candidate fix: on IDLE omit the phase suffix or show the latest settled phase via findLatestSettledPhase, as phases 322 and 388 did for status/STATE.md/banner/context/inspect/handoff.
+
+## rec-20261221-002 — Pre-compaction record writes the checkout-local activePhase as active_phase while IDLE
+
+- status: candidate
+- ready: ready-for-cadence-spec
+- priority: low
+- leverage: 5/10
+- risk: 5/10
+- confidence: 70%
+- decay: fresh
+- areas: state, handoff
+- files: packages/core/src/handoff/precompact.ts
+- evidence: Found by phase 388's literal DRAFT review (2026-12-21): precompact.ts:126 writes active_phase raw.
+- next: cadence milestone propose
+
+handoff/precompact.ts writes 'active_phase: <state.activePhase>' into .cadence/local/precompact/PRECOMPACT-*.md at every loop position, and the SessionStart banner after a compaction points the next session at that record. On an IDLE checkout the value is only the last phase settled locally. Candidate fix: mirror phase 388's handoff treatment (keep the raw key if anything parses it, add last_settled_phase, relabel any human-facing line). Check consumers of the record first.
+
+## rec-20261221-003 — milestone status can pick an IDLE checkout as a phase's owner via a stale handoff active_phase
+
+- status: candidate
+- ready: needs-decision
+- priority: low
+- leverage: 5/10
+- risk: 5/10
+- confidence: 70%
+- decay: fresh
+- areas: handoff, milestones
+- files: packages/core/src/intelligence/milestone.ts, packages/core/src/handoff/candidates.ts
+- evidence: ev-20261004-009 (phase 322 T3 code read) first noted it; phase 388 kept active_phase raw because this logic reads it.
+- next: cadence milestone propose
+
+runMilestoneStatus (intelligence/milestone.ts) maps phases to owning worktrees through gatherHandoffCandidates, keyed on each handoff doc's active_phase front-matter value, and reports settled = liveLoopPosition === IDLE. An IDLE primary checkout's handoff keeps the last phase settled locally in active_phase (kept raw by phase 388 on purpose), so that checkout can look like the owner of an old phase. Needs a decision: key ownership on something other than active_phase, or ignore IDLE candidates whose active_phase is not the latest settled phase.
