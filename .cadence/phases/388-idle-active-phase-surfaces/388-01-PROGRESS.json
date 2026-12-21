@@ -1,0 +1,49 @@
+{
+  "draftId": "388-01",
+  "tasks": {
+    "T1": {
+      "status": "DONE",
+      "notes": "re-verified in main thread: tests/intelligence 588 passed/5 skipped; types+core typecheck clean; independent review clean",
+      "touchedFiles": [
+        "packages/core/src/intelligence/backend/cadence.ts",
+        "packages/core/src/intelligence/context.ts",
+        "packages/types/src/intelligence.ts",
+        "packages/core/tests/intelligence/idle-last-settled.test.ts",
+        "packages/core/tests/intelligence/idle-render.test.ts"
+      ],
+      "updatedAt": "2026-12-21T21:29:04.831Z",
+      "hooksObserved": true
+    },
+    "T2": {
+      "status": "DONE",
+      "notes": "re-verified: T2 vitest set 817 passed/5 skipped, checkpoint 467 passed, core typecheck+lint clean; independent review clean (2 test nits fixed)",
+      "touchedFiles": [
+        "docs/reference/commands.md",
+        "packages/core/src/handoff/render-session.ts",
+        "packages/core/src/intelligence/render-context.ts",
+        "packages/core/src/intelligence/render-inspection.ts",
+        "packages/core/tests/cli/inspect.test.ts",
+        ".changeset/388-idle-active-phase-surfaces.md",
+        "packages/core/tests/docs/idle-surfaces-docs.test.ts",
+        "packages/core/tests/handoff/render-session-idle.test.ts",
+        "packages/core/tests/mcp/idle-last-settled.test.ts"
+      ],
+      "updatedAt": "2026-12-21T21:39:09.814Z",
+      "hooksObserved": true
+    },
+    "T3": {
+      "status": "DONE",
+      "notes": "test-only; re-verified tests/mcp 86 passed",
+      "touchedFiles": [],
+      "updatedAt": "2026-12-21T21:39:11.343Z",
+      "hooksObserved": true
+    },
+    "T4": {
+      "status": "DONE",
+      "notes": "docs+doc test (tests/docs 600 passed), ROADMAP/MILESTONES entries, changeset",
+      "touchedFiles": [],
+      "updatedAt": "2026-12-21T21:39:12.856Z",
+      "hooksObserved": true
+    }
+  }
+}

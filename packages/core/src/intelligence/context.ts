@@ -196,6 +196,7 @@ export function synthesizeContextPacket(
   if (b.activeDraft !== undefined) loop.activeDraft = b.activeDraft;
   if (b.activeSpec !== undefined) loop.activeSpec = b.activeSpec;
   if (b.tier !== undefined) loop.tier = b.tier;
+  if (b.lastSettledPhase !== undefined) loop.lastSettledPhase = b.lastSettledPhase;
   const firstAction = b.legalActions[0];
   if (firstAction !== undefined) loop.nextAction = firstAction;
   if (b.stateError !== undefined) loop.stateError = b.stateError;

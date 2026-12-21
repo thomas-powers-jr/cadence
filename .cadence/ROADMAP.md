@@ -5743,6 +5743,41 @@ refusal said "after 3 attempts" when the sidecar held 7 (331-01), and
   `--allow-code-review-failure` rows of `commands.md`, `cli.md` and
   `settle run --help`. Changeset: `@thomas-powers-jr/cadence-core` minor.
 
+### Phase 388 — IDLE surfaces name the latest settled phase (rec-20261004-007)
+
+**Objective.** Finish what phase 322 started. `settle` returns the loop to
+IDLE but leaves `state.activePhase` set, and `state.json` is per-checkout, so
+on an IDLE primary checkout whose phases settle in worktrees that value is
+only the last phase settled locally. Phase 322 relabelled `cadence status`,
+STATE.md and the SessionStart banner; the context packet, `cadence inspect`
+and the `cadence handoff` doc (and the MCP `cadence_handoff` and
+`cadence_resume` tools) still presented it as the active phase.
+
+**As built.**
+- The CADENCE intelligence backend computes the latest settled phase once,
+  best-effort, through phase 322's `findLatestSettledPhase`, and carries it
+  as a new optional `lastSettledPhase` on `BackendStatus` and the context
+  packet's `loop`, at every loop position.
+- On IDLE, the context packet Markdown prints
+  `- active: phase (none — loop is IDLE) · …` then `- last settled: <phase>`;
+  `inspect` prints `- active phase: (none — loop is IDLE)` then
+  `- last settled phase: <phase>`; the handoff doc's loop line reads
+  `- Loop: IDLE · phase (none — loop is IDLE) · last settled <phase> · tier …`.
+  Each falls back to naming the last phase in this checkout when no settled
+  phase is found. Other loop positions keep the same lines; a packet with no
+  loop position (no CADENCE backend) renders the handoff loop line as IDLE,
+  as its front matter already did.
+- The handoff front matter keeps `active_phase:` raw, because
+  `cadence milestone status` reads it to find a phase's owning worktree, and
+  gains a `last_settled_phase:` key. JSON outputs keep `activePhase` raw and
+  add `lastSettledPhase`.
+- Still raw on IDLE, filed as follow-ups: `cadence quickstart`'s header
+  (rec-20261221-001), the pre-compaction record (rec-20261221-002) and
+  milestone-status ownership (rec-20261221-003). The MCP
+  `cadence://state.json` resource serves the raw file by design.
+- Changeset: `@thomas-powers-jr/cadence-types` and
+  `@thomas-powers-jr/cadence-core` minor.
+
 ### Phase 389 — Clear GHSA-wp8c-jm64-5g84 from the website lockfile
 
 **Objective.** A new high advisory, GHSA-wp8c-jm64-5g84 (parse5

@@ -233,6 +233,13 @@ export const BackendStatusZ = z.object({
   activeSpec: z.string().nullable().optional(),
   profile: z.string().optional(),
   tier: z.string().nullable().optional(),
+  /**
+   * Phase 388 (rec-20261004-007): the latest settled phase in the repository
+   * (`findLatestSettledPhase`), computed at every loop position. `activePhase`
+   * is checkout-local and survives settle; this is the repo-wide fact. Null
+   * when none is found; absent on the `stateError` path and in pre-388 data.
+   */
+  lastSettledPhase: z.string().nullable().optional(),
   legalActions: z.array(z.string()),
   artifacts: z
     .object({
@@ -411,6 +418,8 @@ export const ContextPacketZ = z.object({
     activeDraft: z.string().nullable().optional(),
     activeSpec: z.string().nullable().optional(),
     tier: z.string().nullable().optional(),
+    /** Phase 388: mirrors `BackendStatus.lastSettledPhase`. */
+    lastSettledPhase: z.string().nullable().optional(),
     nextAction: z.string().optional(),
     stateError: z.string().optional(),
   }),

@@ -1572,6 +1572,11 @@ changeset (example/test-only change, no published-package surface).*
   `<id>-CODE-REVIEW.json` budget, which persists across settle runs and counts
   bypassed reviews; `config.md`, `concepts.md` and the
   `--allow-code-review-failure` docs say so (rec-20260806-007).
+- **Phase 388** — on an IDLE checkout, the context packet, `cadence inspect`
+  and the `cadence handoff` doc (and the MCP handoff and resume tools) name
+  the latest settled phase instead of the checkout-local `activePhase`; JSON
+  adds `lastSettledPhase`, and the handoff `active_phase:` key stays raw
+  (rec-20261004-007).
 - **Phase 389** — the website lockfile resolves parse5 8.1.1 through two
   dependent floors (`hast-util-raw` ^9.2.2, `hast-util-from-html` ^2.1.0),
   clearing GHSA-wp8c-jm64-5g84 (high), which had turned `security-success`

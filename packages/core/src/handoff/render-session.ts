@@ -18,7 +18,10 @@ function fm(input: SessionRenderInput): string {
     `generated_at: ${input.generatedAt}`,
     `label: ${input.label ?? ''}`,
     `loop_position: ${loop.loopPosition ?? 'IDLE'}`,
+    // Raw and checkout-local on purpose: parseHandoffMeta and milestone status
+    // read it to find a phase's owning worktree (phase 388).
     `active_phase: ${loop.activePhase ?? ''}`,
+    `last_settled_phase: ${loop.lastSettledPhase ?? ''}`,
     `active_draft: ${loop.activeDraft ?? ''}`,
     `tier: ${loop.tier ?? ''}`,
     `git_branch: ${git.available ? git.branch : 'unavailable'}`,
@@ -30,6 +33,22 @@ function fm(input: SessionRenderInput): string {
     '---',
   ];
   return lines.join('\n');
+}
+
+/** The "State on handoff" loop line. Phase 388 (rec-20261004-007): on IDLE
+ *  (an absent position renders as IDLE, as the front matter labels it),
+ *  `activePhase` is only the last phase settled in this checkout, so the line
+ *  names the latest settled phase instead, falling back to the checkout-local
+ *  value when none is known. */
+function loopLine(loop: ContextPacket['loop']): string {
+  const position = loop.loopPosition ?? 'IDLE';
+  const tier = `tier ${loop.tier ?? '(none)'}`;
+  if (position !== 'IDLE') return `- Loop: ${position} · phase ${loop.activePhase ?? '(none)'} · ${tier}`;
+  const parts = [`- Loop: ${position}`, 'phase (none — loop is IDLE)'];
+  if (loop.lastSettledPhase) parts.push(`last settled ${loop.lastSettledPhase}`);
+  else if (loop.activePhase) parts.push(`last phase in this checkout ${loop.activePhase}`);
+  parts.push(tier);
+  return parts.join(' · ');
 }
 
 function gitBlock(git: GitFacts): string {
@@ -80,7 +99,7 @@ export function renderSession(input: SessionRenderInput): string {
     '',
     "## State on handoff   ·  pre-filled — verify, don't retype",
     gitBlock(git),
-    `- Loop: ${loop.loopPosition ?? 'IDLE'} · phase ${loop.activePhase ?? '(none)'} · tier ${loop.tier ?? '(none)'}`,
+    loopLine(loop),
     '',
     '## CADENCE context   ·  pre-filled from `cadence context handoff`',
     contextBlock(packet),

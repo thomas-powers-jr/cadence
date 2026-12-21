@@ -3824,6 +3824,27 @@
       "kind": "note",
       "summary": "Reproduced 2026-12-18 on main 6e704c44 against built collectUnscopedTouchedFiles: committed café.ts and 'a b.ts', untracked naïve.ts and 'c d.ts' -> files [\"a b.ts\", \"\\\"caf\\\\303\\\\251.ts\\\"\", \"\\\"c d.ts\\\"\", \"\\\"na\\\\303\\\\257ve.ts\\\"\"]. git status --porcelain also quotes paths containing a space, so untracked/modified space-named files are recorded with literal quotes too (wider than the original finding).",
       "createdAt": "2026-12-18T17:04:00.745Z"
+    },
+    {
+      "id": "ev-20261221-001",
+      "recommendationId": "rec-20261221-001",
+      "kind": "note",
+      "summary": "Found by phase 388's literal DRAFT review (2026-12-21): build.ts:78 phaseSuffix uses state.activePhase unconditionally.",
+      "createdAt": "2026-12-21T21:21:34.172Z"
+    },
+    {
+      "id": "ev-20261221-002",
+      "recommendationId": "rec-20261221-002",
+      "kind": "note",
+      "summary": "Found by phase 388's literal DRAFT review (2026-12-21): precompact.ts:126 writes active_phase raw.",
+      "createdAt": "2026-12-21T21:21:35.442Z"
+    },
+    {
+      "id": "ev-20261221-003",
+      "recommendationId": "rec-20261221-003",
+      "kind": "note",
+      "summary": "ev-20261004-009 (phase 322 T3 code read) first noted it; phase 388 kept active_phase raw because this logic reads it.",
+      "createdAt": "2026-12-21T21:21:36.681Z"
     }
   ]
 }
