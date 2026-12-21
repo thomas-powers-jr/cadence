@@ -5743,6 +5743,28 @@ refusal said "after 3 attempts" when the sidecar held 7 (331-01), and
   `--allow-code-review-failure` rows of `commands.md`, `cli.md` and
   `settle run --help`. Changeset: `@thomas-powers-jr/cadence-core` minor.
 
+### Phase 389 — Clear GHSA-wp8c-jm64-5g84 from the website lockfile
+
+**Objective.** A new high advisory, GHSA-wp8c-jm64-5g84 (parse5
+`>= 7.0.0, < 8.1.1`, denial of service, fixed in 8.1.1), made the security
+workflow's `audit` job fail its website pass, so the required
+`security-success` check was red on every PR (first seen on PR #700). The
+website lockfile resolved parse5 7.3.0 through `hast-util-from-html` 2.0.3
+and `hast-util-raw` 9.1.0.
+
+**As built.**
+- Two dependent-scoped floors in `website/package.json`'s `pnpm.overrides`,
+  `hast-util-raw@^9.0.0: ^9.2.2` and `hast-util-from-html@^2.0.0: ^2.1.0`,
+  whose releases depend on parse5 `^8.1.0` and `^8.0.0`. No parse5 override
+  (it would cross a major under packages still asking for ^7) and no
+  audit-exceptions row.
+- The regenerated website lockfile moves exactly four packages: parse5
+  7.3.0 → 8.1.1, hast-util-raw 9.1.0 → 9.2.2, hast-util-from-html
+  2.0.3 → 2.1.0 and entities 6.0.1 → 9.0.0. The website test and build pass.
+- `phase389-parse5-advisory.test.ts` pins the floors and the resolved
+  versions. No published package changes, so no changeset (as in phases 377
+  and 379).
+
 ### Phase 237 — Invariant promotion from recurring findings *(sketch — contingent)*
 
 **Gate to entry.** Phase 236 settled and has produced enough routed findings for

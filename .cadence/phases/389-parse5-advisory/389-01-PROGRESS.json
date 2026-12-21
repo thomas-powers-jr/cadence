@@ -1,0 +1,30 @@
+{
+  "draftId": "389-01",
+  "tasks": {
+    "T1": {
+      "status": "DONE",
+      "notes": "test written first; failed on AC-1/2/3 before the fix",
+      "touchedFiles": [
+        "website/package.json",
+        "website/pnpm-lock.yaml",
+        "packages/core/tests/docs/phase389-parse5-advisory.test.ts"
+      ],
+      "updatedAt": "2026-12-21T22:16:06.543Z",
+      "hooksObserved": true
+    },
+    "T2": {
+      "status": "DONE",
+      "notes": "re-verified: exactly 4 packages moved (parse5 8.1.1, hast-util-raw 9.2.2, hast-util-from-html 2.1.0, entities 9.0.0); doc tests 36 passed; check-lockfile-overrides website+root ok; website test 13 passed, build 242 pages; pnpm@11 audit website: 0 high/critical",
+      "touchedFiles": [],
+      "updatedAt": "2026-12-21T22:16:07.802Z",
+      "hooksObserved": true
+    },
+    "T3": {
+      "status": "DONE",
+      "notes": "full turbo lint/typecheck/test/build --force: 28/28 (core 6326 passed/16 skipped); website lockfile stray vite peer line restored after whole-branch review",
+      "touchedFiles": [],
+      "updatedAt": "2026-12-21T22:22:33.119Z",
+      "hooksObserved": true
+    }
+  }
+}
