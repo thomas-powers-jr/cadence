@@ -251,9 +251,11 @@ start, runs `npx -y @thomas-powers-jr/cadence-host-codex install`, and prints th
 "approve hooks then start a new Codex session" next step. The plain Codex host
 installer is adapter-only; use it for already-initialized repos, paired with
 `cadence init --agents-md` if `AGENTS.md` is missing. `--demo` seeds a
-ready-to-approve demo phase so the very next commands are `draft approve
-01-demo 01` → `done T1` → `settle run --ac AC-1=pass`. `--activate` flips on
-real verification when a key is already in the environment.
+ready-to-approve demo phase and prints the commands that finish it: approve the
+DRAFT, write `cadence-demo.txt`, `cadence done T1`, then
+`cadence settle run --ac AC-1=pass --evidence-floor-bypass "AC-1:demo has no test, checked by hand"`.
+The demo has no test, so that last command accepts AC-1 by hand; the SUMMARY
+records the bypass. `--activate` flips on real verification when a key is already in the environment.
 
 `--ci` (phase 204, rec-20260709-003) writes `.github/workflows/cadence-verify.yml`
 — a workflow that runs `npx cadence verify phase --changed --base "${{

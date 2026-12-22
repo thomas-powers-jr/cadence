@@ -1587,6 +1587,9 @@ changeset (example/test-only change, no published-package surface).*
   declare `stop:` conditions so CADENCE no longer warns about its own
   template, and the docs and CLI text say that a non-TTY `draft approve`
   auto-passes unless `CADENCE_REQUIRE_TTY=1` is set.
+- **Phase 391** — the quickstart walkthrough, the `cadence init --demo` route
+  and the README's first real phase settle under init's defaults instead of
+  ending in a refusal, and tests run the docs' own commands.
 
 
 

@@ -3571,34 +3571,6 @@
       "updatedAt": "2026-12-21T23:47:09.759Z"
     },
     {
-      "id": "rec-20261221-008",
-      "title": "docs/quickstart.md's walkthrough does not match the CLI at draft check and settle",
-      "summary": "Following Steps 1-7 with the guide's own DRAFT and files, draft check prints two STOP_CONDITION_MISSING warnings instead of coherence: OK, and the final settle is refused by evidence-floor (ACs unverified) instead of printing Settled 01-01. The team preset's executed evidence floor needs a test command the walkthrough never sets up. A new user following the guide cannot finish it.",
-      "source": "manual",
-      "status": "candidate",
-      "readiness": "ready-for-cadence-spec",
-      "priority": "high",
-      "leverageScore": 5,
-      "riskScore": 5,
-      "confidence": 0.7,
-      "decayState": "fresh",
-      "affectedAreas": [
-        "docs",
-        "onboarding"
-      ],
-      "affectedFiles": [
-        "docs/quickstart.md"
-      ],
-      "suggestedBackendAction": "cadence milestone propose",
-      "evidenceIds": [
-        "ev-20261221-008"
-      ],
-      "assumptionIds": [],
-      "decisionIds": [],
-      "createdAt": "2026-12-21T23:47:10.347Z",
-      "updatedAt": "2026-12-21T23:47:10.347Z"
-    },
-    {
       "id": "rec-20261221-009",
       "title": "npm init -y's placeholder test script makes init derive a test command that always fails",
       "summary": "npm init -y writes a scripts.test that prints 'no test specified' and exits 1. detectTestCommand sees the entry and writes testCommand: npm test, so settle is refused by build-test-must-pass even when the AC has a qualifying test. Treat the npm placeholder as no test script, and say so in init's output.",
@@ -3651,6 +3623,68 @@
       "decisionIds": [],
       "createdAt": "2026-12-21T23:47:11.555Z",
       "updatedAt": "2026-12-21T23:47:11.555Z"
+    },
+    {
+      "id": "rec-20261222-001",
+      "title": "CLI hints and the agent prompt do not say what a default settle needs",
+      "summary": "init's Your first loop block and the agent prompt (agent-prompt/render.ts) never say a test title must carry the phase-qualified id such as 01-01/AC-1; the agent prompt says only that a test must reference the tag AC-1. The status NEXT line, the /cadence-settle argument hint and docs/cli.md show settle run --ac AC-1=pass, which init's default executed evidence floor refuses when the AC has no executed test. Update the texts and pin them with tests. routing.ts changes need host package changesets.",
+      "source": "manual",
+      "status": "candidate",
+      "readiness": "ready-for-cadence-spec",
+      "priority": "medium",
+      "leverageScore": 5,
+      "riskScore": 5,
+      "confidence": 0.7,
+      "decayState": "fresh",
+      "affectedAreas": [
+        "docs",
+        "onboarding",
+        "init"
+      ],
+      "affectedFiles": [
+        "packages/core/src/agent-prompt/render.ts",
+        "packages/core/src/cli/commands/init.ts",
+        "packages/core/src/progress.ts",
+        "packages/host-toolkit/src/routing.ts",
+        "docs/cli.md"
+      ],
+      "suggestedBackendAction": "cadence milestone propose",
+      "evidenceIds": [
+        "ev-20261222-001"
+      ],
+      "assumptionIds": [],
+      "decisionIds": [],
+      "createdAt": "2026-12-22T01:13:50.412Z",
+      "updatedAt": "2026-12-22T01:13:50.412Z"
+    },
+    {
+      "id": "rec-20261222-002",
+      "title": "draft check prints coherence: OK for a DRAFT with no acceptance criteria",
+      "summary": "coherenceCheck has no rule for a missing or malformed AC heading: a DRAFT with its AC section emptied, and one whose heading reads AC 1 instead of AC-1:, both print coherence: OK and exit 0. docs/cli.md still says the check validates tier vs task/file counts, AC format and loop position; it checks none of the three. Decide whether to add the checks (block or warn) and correct cli.md either way.",
+      "source": "manual",
+      "status": "candidate",
+      "readiness": "needs-decision",
+      "priority": "medium",
+      "leverageScore": 5,
+      "riskScore": 5,
+      "confidence": 0.7,
+      "decayState": "fresh",
+      "affectedAreas": [
+        "coherence",
+        "docs"
+      ],
+      "affectedFiles": [
+        "packages/core/src/coherence/check.ts",
+        "docs/cli.md"
+      ],
+      "suggestedBackendAction": "cadence milestone propose",
+      "evidenceIds": [
+        "ev-20261222-002"
+      ],
+      "assumptionIds": [],
+      "decisionIds": [],
+      "createdAt": "2026-12-22T19:23:31.658Z",
+      "updatedAt": "2026-12-22T19:23:31.658Z"
     }
   ],
   "archived": [
@@ -14509,6 +14543,38 @@
       "archiveReason": "shipped",
       "createdAt": "2026-10-04T17:31:34.618Z",
       "updatedAt": "2026-12-21T21:53:10.963Z"
+    },
+    {
+      "id": "rec-20261221-008",
+      "title": "docs/quickstart.md's walkthrough does not match the CLI at draft check and settle",
+      "summary": "Following Steps 1-7 with the guide's own DRAFT and files, draft check prints two STOP_CONDITION_MISSING warnings instead of coherence: OK, and the final settle is refused by evidence-floor (ACs unverified) instead of printing Settled 01-01. The team preset's executed evidence floor needs a test command the walkthrough never sets up. A new user following the guide cannot finish it.",
+      "source": "manual",
+      "status": "shipped",
+      "readiness": "ready-for-cadence-spec",
+      "priority": "high",
+      "leverageScore": 5,
+      "riskScore": 5,
+      "confidence": 0.7,
+      "decayState": "fresh",
+      "affectedAreas": [
+        "docs",
+        "onboarding"
+      ],
+      "affectedFiles": [
+        "docs/quickstart.md"
+      ],
+      "suggestedBackendAction": "cadence milestone propose",
+      "evidenceIds": [
+        "ev-20261221-008"
+      ],
+      "assumptionIds": [],
+      "decisionIds": [],
+      "convertedToPhaseId": "391-quickstart-walkthrough",
+      "createdAt": "2026-12-21T23:47:10.347Z",
+      "updatedAt": "2026-12-22T19:41:35.991Z",
+      "shippedRef": "phase 391 (391-01)",
+      "archivedAt": "2026-12-22T19:41:35.991Z",
+      "archiveReason": "shipped"
     }
   ]
 }

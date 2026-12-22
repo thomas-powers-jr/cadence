@@ -5839,6 +5839,38 @@ changing what a gate checks.
   `@thomas-powers-jr/cadence-host-claude-code` and
   `@thomas-powers-jr/cadence-host-codex` patch.
 
+### Phase 391 — The documented first loops finish
+
+**Objective.** The three hands-on routes the docs offer a new user (the
+quickstart walkthrough, `cadence init --demo`, the README's first real phase)
+each ended in a settle refusal under init's defaults. Make them end in
+`Settled` without changing what a gate checks. Source: rec-20261221-008,
+widened from the walkthrough to the other two routes.
+
+**As built.**
+- The walkthrough creates a git repository and a `package.json` whose `test`
+  script is `node --test`, uses two behavior ACs, gives its tasks `stop:`
+  lines, and titles its tests `01-01/AC-1` and `01-01/AC-2`. Its sample
+  outputs match the CLI.
+- `init --demo` prints commands that finish: they write the
+  `cadence-demo.txt` the demo task asks for (renamed from `hello.txt`, which a
+  user's repo may already hold), then settle with a named `--evidence-floor-bypass`,
+  because the demo has no test. Decision: a recorded per-AC bypass, not a
+  seeded test, which would write language-specific files into the user's repo.
+- Both READMEs' first real phase records its three tasks, shows the refusal,
+  says to write a test per criterion, and settles again. They no longer say
+  `cadence init` asks nothing.
+- `packages/core/tests/support/doc-blocks.ts` reads a guide's fenced blocks
+  and runs their commands, so a documented route that stops working fails a
+  test. A line it does not know is an error. `init-demo.test.ts` no longer relaxes the
+  evidence floor, which had hidden the demo's refusal.
+- Filed while drafting: init's "Your first loop" block, the agent prompt, the
+  `status` hint and the `/cadence-settle` hint do not say what a default
+  settle needs (rec-20261222-001). Found in review: `draft check` prints
+  `coherence: OK` for a DRAFT with no AC, and `docs/cli.md` says otherwise
+  (rec-20261222-002).
+- Changeset: `@thomas-powers-jr/cadence-core` patch.
+
 ### Phase 237 — Invariant promotion from recurring findings *(sketch — contingent)*
 
 **Gate to entry.** Phase 236 settled and has produced enough routed findings for

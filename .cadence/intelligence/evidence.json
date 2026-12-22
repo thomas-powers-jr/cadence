@@ -3894,6 +3894,20 @@
       "kind": "note",
       "summary": "The literal DRAFT review of 390-01 scanned a repo with a gutted src/greet.test.ts and an old build/greet.test.js: two globs found nothing, six globs returned the build copy as qualifying",
       "createdAt": "2026-12-21T23:47:11.555Z"
+    },
+    {
+      "id": "ev-20261222-001",
+      "recommendationId": "rec-20261222-001",
+      "kind": "note",
+      "summary": "Found by the literal review of DRAFT 391-01 on 2026-12-21 and confirmed by reading the sources",
+      "createdAt": "2026-12-22T01:13:50.412Z"
+    },
+    {
+      "id": "ev-20261222-002",
+      "recommendationId": "rec-20261222-002",
+      "kind": "note",
+      "summary": "Reproduced on 2026-12-22 while reviewing phase 391's quickstart text",
+      "createdAt": "2026-12-22T19:23:31.658Z"
     }
   ]
 }

@@ -39,11 +39,18 @@ cadence draft new --title "Fix login timeout" --template bugfix
 # edit the generated DRAFT: templates are scaffolds, not proof
 cadence draft approve 01-fix-login-timeout 01
 cadence build task T1 --status=DONE
+cadence build task T2 --status=DONE
+cadence build task T3 --status=DONE
 cadence settle run --auto
-# ^ Cadence refuses: AC-1 has no test. That's the point — it won't settle
-#   unverified work. As the operator, you can verdict the criterion yourself:
-cadence settle run --ac AC-1=pass
+# ^ Cadence refuses: no test proves the criteria. That's the point — it won't
+#   settle unverified work. Write a test for each one, with its id in the test's
+#   title (01-01/AC-1, 01-01/AC-2, 01-01/AC-3), then settle again:
+cadence settle run --auto
 ```
+
+Settle needs a test command: `cadence init` picks one up from your project (for
+example `scripts.test` in `package.json`), or you can pass it with
+`cadence init --test-command`.
 
 > **Heads-up on the default verifier.** Out of the box every gate uses `mock`, a deterministic offline **placeholder** that only checks each acceptance criterion links to a test — it is **not real verification**. Run [`cadence activate`](https://github.com/thomas-powers-jr/cadence/blob/main/docs/providers.md) to turn on a real AI verifier (Anthropic, a local model, or your host CLI); `cadence doctor` tells you whether real verification is actually wired.
 
@@ -61,11 +68,14 @@ cadence settle run --ac AC-1=pass
   mkdir my-app && cd my-app
   cadence init --demo        # name + gate profile are derived; a TTY may still ask for a verifier provider
   cadence draft approve 01-demo 01
+  echo "Hello, loop" > cadence-demo.txt
   cadence done T1
-  cadence settle run --ac AC-1=pass
+  cadence settle run --ac AC-1=pass --evidence-floor-bypass "AC-1:demo has no test, checked by hand"
   ```
 
-  `cadence init` asks nothing — it derives the project name (from `package.json` or the directory) and the gate profile (from git history). Already have an `ANTHROPIC_API_KEY`? Add `--activate` to turn on real verification in the same step (the key is never stored). Or run `cadence init --full` for host wiring + demo + activation in one command.
+  The demo has no test, so the last command accepts AC-1 by hand: a bypass, recorded in the SUMMARY. In real work, a test proves each criterion.
+
+  `cadence init` derives the project name (from `package.json` or the directory) and the gate profile (from git history). In a terminal it asks which verifier provider and gates to use; press Enter at both prompts to keep `mock`. Already have an `ANTHROPIC_API_KEY`? Add `--activate` to turn on real verification in the same step (the key is never stored). Or run `cadence init --full` for host wiring + demo + activation in one command.
 
 ## Why this exists
 

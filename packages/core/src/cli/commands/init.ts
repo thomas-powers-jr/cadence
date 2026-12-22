@@ -39,7 +39,7 @@ import {
   type MergeMode,
 } from '../../init/claude-md-template.js';
 import { writeContributingMd } from '../../init/contributing-md-template.js';
-import { renderDemoDraft } from '../../init/demo-draft.js';
+import { demoCommands, renderDemoDraft } from '../../init/demo-draft.js';
 import { autoFlipNotice } from '../../init/gate-profile-notice.js';
 import { ensureGitignoreEntries } from '../../init/gitignore.js';
 import { maybeWireHost, hostWireDisplay } from '../../init/host-wire.js';
@@ -695,7 +695,7 @@ export function registerInitCommand(program: Command): void {
         await writeContributingMd(cwd, { projectName: name });
 
         // Phase 109 — `--demo`: seed a ready-to-approve demo phase into this
-        // real repo (objective + AC-1 + T1) using the shared toy template, so
+        // real repo (objective + AC-1 + T1), so
         // the user can run a full loop here with no hand-edit. Leaves the loop
         // in DRAFT. Best-effort: a failure leaves the scaffold intact.
         const DEMO_PHASE = '01-demo';
@@ -823,9 +823,13 @@ export function registerInitCommand(program: Command): void {
           console.log(
             `  Seeded ${DEMO_PHASE} (objective + AC-1 + T1) — run the whole loop now:`,
           );
-          console.log(`    cadence draft approve ${DEMO_PHASE} ${DEMO_NUM}`);
-          console.log(`    cadence done T1`);
-          console.log(`    cadence settle run --ac AC-1=pass`);
+          for (const command of demoCommands(DEMO_PHASE, DEMO_NUM)) {
+            console.log(`    ${command}`);
+          }
+          console.log(
+            `  The demo has no test, so the last command accepts AC-1 by hand: a bypass,`,
+          );
+          console.log(`  recorded in the SUMMARY. In real work, a test proves each AC.`);
         }
         console.log('');
         if (resolvedProvider !== 'mock') {
