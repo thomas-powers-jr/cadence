@@ -5,6 +5,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tempRepo, type Fixture } from '@thomas-powers-jr/cadence-testkit';
 import { renderDemoDraft } from '../../src/init/demo-draft.js';
+import { DocShell, shellSteps } from '../support/doc-blocks.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const CADENCE_CLI = join(__dirname, '../../dist/cli/index.js');
@@ -23,7 +24,7 @@ function run(
     let stderr = '';
     p.stdout.on('data', (d) => (stdout += d.toString()));
     p.stderr.on('data', (d) => (stderr += d.toString()));
-    p.on('exit', (code) => resolve({ stdout, stderr, code: code ?? 0 }));
+    p.on('close', (code) => resolve({ stdout, stderr, code: code ?? 0 }));
   });
 }
 
@@ -91,33 +92,95 @@ describe('cadence init --demo (phase 109, rec-20260617-002)', () => {
     const init = await run(['init', '--name=demo', '--demo'], active.root);
     expect(init.code).toBe(0);
 
-    // Phase 214 (T4): the default init preset's gates.evidenceFloor
-    // ('executed'/'assertion' depending on preset) refuses an explicit
-    // --ac pass with no real coverage (--allow-missing-coverage doesn't
-    // touch evidence, only the test-coverage gate) — relax it to
-    // 'unverified' so this end-to-end settle assertion isn't newly refused
-    // by the unrelated evidence-floor gate.
-    {
-      const cfgPath = join(active.root, '.cadence/config.json');
-      const cfg = JSON.parse(readFileSync(cfgPath, 'utf8'));
-      cfg.gates = { ...(cfg.gates ?? {}), evidenceFloor: 'unverified' };
-      writeFileSync(cfgPath, JSON.stringify(cfg, null, 2));
+    // Phase 391: run exactly what init printed, on the config init wrote. This
+    // test used to relax gates.evidenceFloor first, which hid that the printed
+    // settle command was refused for a real user.
+    const shell = new DocShell(active.root);
+    for (const step of shellSteps(printedDemoCommands(init.stdout).join('\n'))) {
+      const r = await shell.step(step);
+      if (r !== null) expect(r).toMatchObject({ code: 0 });
     }
-
-    const approve = await run(['draft', 'approve', '01-demo', '01'], active.root);
-    expect(approve.code).toBe(0);
-
-    const done = await run(['done', 'T1'], active.root);
-    expect(done.code).toBe(0);
-
-    const settle = await run(
-      ['settle', 'run', '--ac', 'AC-1=pass', '--allow-missing-coverage'],
-      active.root,
-    );
-    expect(settle.code).toBe(0);
     expect(
       existsSync(join(active.root, '.cadence/phases/01-demo/01-01-SUMMARY.md')),
     ).toBe(true);
+  });
+});
+
+/** The indented command lines under init's "Demo phase ready" heading. */
+function printedDemoCommands(stdout: string): string[] {
+  const lines = stdout.split(/\r?\n/);
+  const start = lines.findIndex((l) => l.trim() === 'Demo phase ready');
+  const end = lines.findIndex((l, i) => i > start && l.trim() === '');
+  return lines.slice(start, end).filter((l) => l.startsWith('    ')).map((l) => l.trim());
+}
+
+describe('cadence init --demo settles with init defaults (391-01)', () => {
+  const BYPASS_REASON = 'demo has no test, checked by hand';
+
+  it('391-01/AC-4: the printed commands are the four demo steps and they settle', async () => {
+    active = await tempRepo();
+    const shell = new DocShell(active.root);
+    writeFileSync(join(active.root, 'hello.txt'), 'mine\n'); // a file the user already had
+    expect((await shell.run('git', ['init'])).code).toBe(0);
+    const init = await shell.run('cadence', ['init', '--demo']);
+    expect(init.code).toBe(0);
+
+    const commands = printedDemoCommands(init.stdout);
+    expect(commands).toEqual([
+      'cadence draft approve 01-demo 01',
+      'echo "Hello, loop" > cadence-demo.txt',
+      'cadence done T1',
+      `cadence settle run --ac AC-1=pass --evidence-floor-bypass "AC-1:${BYPASS_REASON}"`,
+    ]);
+
+    let last = '';
+    for (const step of shellSteps(commands.join('\n'))) {
+      const r = await shell.step(step);
+      if (r === null) continue;
+      expect(r).toMatchObject({ code: 0 });
+      expect(r.stderr).not.toContain('coherence-warn'); // 391-01/AC-5
+      last = r.stdout;
+    }
+    expect(last).toContain('Settled 01-01');
+    expect(readFileSync(join(active.root, 'cadence-demo.txt'), 'utf8')).toBe('Hello, loop\n');
+    expect(readFileSync(join(active.root, 'hello.txt'), 'utf8')).toBe('mine\n');
+
+    const summary = JSON.parse(
+      readFileSync(join(active.root, '.cadence/phases/01-demo/01-01-SUMMARY.json'), 'utf8'),
+    ) as { gateBypasses: { gate: string; reason: string }[] };
+    expect(summary.gateBypasses).toEqual([
+      expect.objectContaining({ gate: 'evidence-floor:AC-1', reason: BYPASS_REASON }),
+    ]);
+  });
+
+  it('391-01/AC-4: the printed block says the demo has no test and the bypass is recorded', async () => {
+    active = await tempRepo();
+    const r = await run(['init', '--name=demo', '--demo'], active.root);
+    const block = r.stdout.slice(r.stdout.indexOf('Demo phase ready')).split(/\r?\n\s*\r?\n/)[0] ?? '';
+    const text = block.replace(/\s+/g, ' ');
+    expect(text).toMatch(/demo has no test/i);
+    expect(text).toMatch(/bypass[^.]*recorded/);
+  });
+
+  it('391-01/AC-5: the seeded DRAFT passes draft check, has a stop: line and asks for cadence-demo.txt', async () => {
+    active = await tempRepo();
+    expect((await run(['init', '--name=demo', '--demo'], active.root)).code).toBe(0);
+    const check = await run(['draft', 'check', DEMO_DRAFT], active.root);
+    expect(check).toMatchObject({ code: 0, stderr: '' });
+    expect(check.stdout.trim()).toBe('coherence: OK');
+
+    const draft = readFileSync(join(active.root, DEMO_DRAFT), 'utf8');
+    expect(draft).toMatch(/### T1:[\s\S]*\n- stop: \S/);
+    expect(/### AC-1:[\s\S]*?\nThen ([^\n]+)/.exec(draft)?.[1]).toContain('cadence-demo.txt');
+    expect(draft).not.toMatch(/tutorial/i);
+  });
+
+  it('391-01/AC-5: approving the seeded DRAFT prints no coherence-warn', async () => {
+    active = await tempRepo();
+    expect((await run(['init', '--name=demo', '--demo'], active.root)).code).toBe(0);
+    const approve = await run(['draft', 'approve', '01-demo', '01'], active.root);
+    expect(approve.code).toBe(0);
+    expect(approve.stderr).not.toContain('coherence-warn');
   });
 });
 

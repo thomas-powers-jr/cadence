@@ -127,14 +127,22 @@ cadence draft new --title "Fix login timeout" --template bugfix
 cadence draft approve 01-fix-login-timeout 01
 # ^ standard/strict in a non-TTY (CI/agents)? the gate auto-passes with a notice; --no-approve skips it
 cadence build task T1 --status=DONE
+cadence build task T2 --status=DONE
+cadence build task T3 --status=DONE
 cadence settle run --auto
-# ^ Cadence refuses: AC-1 has no test. That's the point — it won't settle
-#   unverified work. As the operator, you can verdict the criterion yourself:
-cadence settle run --ac AC-1=pass
+# ^ Cadence refuses: no test proves the criteria. That's the point — it won't
+#   settle unverified work. Write a test for each one, with its id in the test's
+#   title (01-01/AC-1, 01-01/AC-2, 01-01/AC-3), then settle again:
+cadence settle run --auto
 ```
 
-`cadence init` asks nothing — it derives the project name (from `package.json`
-or the directory) and the gate profile (from git history). Already have an
+Settle needs a test command: `cadence init` picks one up from your project (for
+example `scripts.test` in `package.json`), or you can pass it with
+`cadence init --test-command`.
+
+`cadence init` derives the project name (from `package.json` or the directory)
+and the gate profile (from git history). In a terminal it asks which verifier
+provider and gates to use; press Enter at both prompts to keep `mock`. Already have an
 `ANTHROPIC_API_KEY`? Add `--activate` to turn on real verification in the same
 step (the key is never stored). In a Claude Code workspace (`.claude/` present),
 add `--wire-host` to install the adapter in the same step too. For Codex, run
@@ -176,9 +184,13 @@ Want the demo seeded into your own repo instead of a throwaway sandbox?
 mkdir my-app && cd my-app
 cadence init --demo        # name + gate profile are derived; a TTY may still ask for a verifier provider
 cadence draft approve 01-demo 01
+echo "Hello, loop" > cadence-demo.txt
 cadence done T1
-cadence settle run --ac AC-1=pass
+cadence settle run --ac AC-1=pass --evidence-floor-bypass "AC-1:demo has no test, checked by hand"
 ```
+
+The demo has no test, so the last command accepts AC-1 by hand: a bypass,
+recorded in the SUMMARY. In real work, a test proves each criterion.
 
 ## Full user guide
 

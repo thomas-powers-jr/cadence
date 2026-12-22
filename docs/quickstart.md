@@ -60,6 +60,7 @@ npx -y @thomas-powers-jr/cadence-core
 ## Prerequisites
 
 - **Node.js ≥ 22**
+- **Git**, with `user.name` and `user.email` set (the walkthrough makes two commits)
 - For daily use, install the CADENCE CLI globally:
 
 ```sh
@@ -107,6 +108,11 @@ cadence done T1        # repeat for each task you complete
 cadence settle run --auto
 ```
 
+Before you settle, put each criterion's id, such as `01-01/AC-1`, in the title of a
+test that checks it. Settle needs a test command too: `cadence init` picks one up
+from your project (for example `scripts.test` in `package.json`), or you can pass
+it with `cadence init --test-command`.
+
 If you are unsure what state you are in, run `cadence start` for a guided menu
 or `cadence progress` for the next exact command.
 
@@ -130,16 +136,19 @@ path writes a real `.cadence/` scaffold and a ready-to-approve demo phase in a
 scratch repo — there is no DRAFT hand-editing cliff:
 
 ```sh
-mkdir ~/projects/my-toy-app
+mkdir -p ~/projects/my-toy-app
 cd ~/projects/my-toy-app
 
 cadence init --demo
 cadence draft approve 01-demo 01
+echo "Hello, loop" > cadence-demo.txt
 cadence done T1
-cadence settle run --ac AC-1=pass
+cadence settle run --ac AC-1=pass --evidence-floor-bypass "AC-1:demo has no test, checked by hand"
 ```
 
-That is the whole loop: DRAFT → BUILD → SETTLE → IDLE.
+That is the whole loop: DRAFT → BUILD → SETTLE → IDLE. The demo has no test, so
+the last command accepts AC-1 by hand: a bypass, recorded in the SUMMARY. In
+real work, a test proves each criterion, as the walkthrough below shows.
 
 `cadence init --demo` derives the project name and gate profile, then seeds
 `.cadence/phases/01-demo/01-01-DRAFT.md` with an Objective, AC-1, and T1
@@ -150,32 +159,56 @@ before designing your own phase.
 
 ## Step 1 — Set up a toy project manually
 
-Create a scratch directory **outside** the cadence repo and initialise CADENCE
-inside it:
+Create a scratch directory **outside** the cadence repo. Make it a git
+repository, and give it a `package.json` whose `test` script runs Node's
+built-in test runner, so there is nothing to install:
 
 ```sh
-mkdir ~/projects/my-toy-app
-cd ~/projects/my-toy-app
+mkdir -p ~/projects/hello-cadence
+cd ~/projects/hello-cadence
+git init
 
-cadence init --name "hello-cadence"
+cat > package.json << 'EOF'
+{
+  "name": "hello-cadence",
+  "version": "1.0.0",
+  "scripts": { "test": "node --test" }
+}
+EOF
 ```
+
+> The `cat > … << 'EOF'` commands in this guide need a POSIX shell: macOS, Linux,
+> or Git Bash on Windows. In another shell, create the file in your editor with the
+> lines between the two `EOF` markers.
+
+Initialise CADENCE:
+
+```sh
+cadence init
+```
+
+In a terminal, `cadence init` asks which verifier provider to use, then whether
+to enable the other verifier gates. Press Enter at both to keep `mock`, the
+offline default.
 
 Output:
 
 ```
-Initialized CADENCE in /home/you/projects/my-toy-app/.cadence (profile=team)
+Initialized CADENCE in …/hello-cadence/.cadence (profile=team)
 
   CADENCE initialized
   ───────────────────
   project       hello-cadence
-  location      …/my-toy-app/.cadence
+  location      …/hello-cadence/.cadence
   preset        team  (config preset — workflow defaults: solo|team|production)
   gate profile  auto  (gate strictness: strict|standard|auto)
   layout        single-package
   test globs    **/*.test.ts, **/*.test.tsx, **/*.test.js, **/*.test.jsx, **/*.test.mjs, **/*.test.cjs
+  test command  npm test
   scaffolded    config.json, state.json, PROJECT.md,
                 ROADMAP.md, MILESTONES.md,
-                SPECIAL-FLOWS.md, STATE.md, CLAUDE.md
+                SPECIAL-FLOWS.md, STATE.md, CLAUDE.md,
+                CONTRIBUTING.md
                 phases/ handoff/ research/ archive/
 
   Your first loop
@@ -185,16 +218,26 @@ Initialized CADENCE in /home/you/projects/my-toy-app/.cadence (profile=team)
   3. cadence draft approve 01-fix-login-timeout 01
   4. cadence done T1  (repeat for each task you complete)
   5. cadence settle run --auto
+  …
 ```
 
-The gate profile is `auto` because the directory has no git history (fewer than
-20 commits). `auto` is the hands-off profile — CADENCE drives; anomalies surface
+`test command  npm test` comes from the `package.json` you just wrote. Settle runs
+that command in [Step 7](#step-7--settle-the-phase); without one it has no
+executed test to rely on, and refuses.
+
+The gate profile is `auto` because the repository has fewer than 20 commits.
+`auto` is the hands-off profile — CADENCE drives; anomalies surface
 automatically with no interactive prompts. This keeps the quickstart clean.
 For stricter profiles (`standard`, `strict`), see
 [docs/concepts.md — Profiles × tiers](concepts.md#profiles--tiers).
 
-> **After `init`, commit `.cadence/` before starting real phase work.** The toy
-> repo in this guide skips git for brevity.
+Commit the setup before starting phase work, so the phase's own changes stand
+apart from it:
+
+```sh
+git add .
+git commit -m "chore: set up CADENCE"
+```
 
 ---
 
@@ -207,25 +250,15 @@ A *phase* is one named unit of work. Create a DRAFT scaffold for a phase called
 cadence draft new 01-add-greeting 01 --title "Add greeting module"
 ```
 
-For your first real bugfix, feature, or refactor, you can start from a richer
-template instead of a blank scaffold:
-
-```sh
-cadence draft new --title "Fix login timeout" --template bugfix
-cadence draft new --title "Add CSV export" --template feature
-cadence draft new --title "Split billing service" --template refactor
-```
-
-Templates are editable scaffolds. They help you start with useful ACs, tasks,
-and boundaries; they do not prove the work is correct.
-
 Output:
 
 ```
 Created …/.cadence/phases/01-add-greeting/01-01-DRAFT.md
 ```
 
-The file contains a template you fill in. Open it now.
+The file contains a template you fill in. Open it now. (For your own work, the
+`--template` flag in [First real phase](#first-real-phase) starts you from a
+fuller scaffold.)
 
 ---
 
@@ -246,34 +279,35 @@ status: PENDING
 
 ## Objective
 
-Add a `greet()` function that returns a personalised greeting string, with a
-test that covers it.
+Add a `greet()` function that returns a greeting, with a test for each behavior.
 
 ## Acceptance Criteria
 
-### AC-1: greet() returns the expected string
-Given a name string passed to `greet(name)`
-When the function is called
-Then it returns `"Hello, <name>!"`
+### AC-1: greet() greets by name
+Given the name `World`
+When `greet('World')` is called
+Then it returns `Hello, World!`
 
-### AC-2: test suite passes
-Given the implementation exists
-When the test runner executes
-Then all tests pass with zero failures
+### AC-2: greet() has a friendly default
+Given no name
+When `greet()` is called
+Then it returns `Hello, friend!`
 
 ## Tasks
 
 ### T1: Add src/greet.js
 - files: `src/greet.js`
-- action: export `greet(name)` returning `` `Hello, ${name}!` ``
-- verify: function exists and returns correct string
+- action: export `greet(name)`, with `friend` as the default name
+- verify: `greet('World')` returns `Hello, World!`
 - done: AC-1
+- stop: halt and ask if another module already exports `greet`
 
 ### T2: Add src/greet.test.js
 - files: `src/greet.test.js`
-- action: write a test that calls `greet("World")` and asserts `"Hello, World!"`
-- verify: test file exists and passes
+- action: write one test per acceptance criterion, with its id in the title
+- verify: `npm test` passes
 - done: AC-2
+- stop: halt and ask if a test passes without `src/greet.js`
 
 ## Boundaries
 
@@ -281,10 +315,11 @@ Then all tests pass with zero failures
 ```
 
 Key fields:
-- `tier: quick-fix` — one or two tasks touching one or two files
+- `tier: quick-fix` — the lightest tier, for a small change like this one
 - `AC-N` — structured acceptance criteria (`Given / When / Then`)
 - `tasks` — what the AI executes, what it verifies, which AC it closes
 - `done: AC-N` — the mapping from task completion to AC satisfaction
+- `stop:` — when whoever is doing the task should halt and ask instead of guessing
 
 For the full field reference, see
 [docs/reference/commands.md — draft new](reference/commands.md).
@@ -305,12 +340,15 @@ Output (clean DRAFT):
 coherence: OK
 ```
 
-The check validates:
-- At least one AC is present and well-formed
-- Task count is consistent with the declared tier
-- The loop is in IDLE (so approve is possible)
+The check reads the DRAFT's structure. Among other things, it reports:
+- A task that lists `files:` but has no `stop:` condition
+- Text on a `files:` line that is not a path
+- An AC whose `Then` promises something unbounded, such as `every` or `any`
+- A file that `PROJECT.md` marks as `DO NOT edit`, which blocks approval
 
-Fix any reported issues before continuing.
+It does not judge whether the ACs are the right ones, and it does not report a
+missing AC, so read the DRAFT yourself. Fix any reported issues before
+continuing.
 
 ---
 
@@ -348,6 +386,7 @@ CADENCE — hello-cadence
   draft: 01-01 — Add greeting module
   tier:  quick-fix
   profile: auto
+  …
 
   TASKS
   ────────────────────────────────────
@@ -363,34 +402,30 @@ NEXT: cadence build task <id> --status=<DONE|...>  OR  cadence settle run --ac A
   In BUILD phase. Record task outcomes, then settle.
 ```
 
+The `NEXT:` line lists the general forms. This guide records both tasks, then
+settles with `--auto`.
+
 ---
 
 ## Step 6 — Implement and record tasks
 
-Write the actual code (you or the AI):
+Write the code for T1 (you or the AI):
 
 ```sh
 mkdir -p src
 
 cat > src/greet.js << 'EOF'
-/** Returns a personalised greeting. */
-function greet(name) {
+/** Returns a greeting. */
+function greet(name = 'friend') {
   return `Hello, ${name}!`;
 }
 
 module.exports = { greet };
 EOF
-
-cat > src/greet.test.js << 'EOF'
-const { greet } = require('./greet');
-
-test('greet returns the expected string', () => {
-  expect(greet('World')).toBe('Hello, World!');
-});
-EOF
 ```
 
-Then record each task outcome with CADENCE:
+Record the outcome as soon as the task is finished, so CADENCE can tell which
+files it touched:
 
 ```sh
 cadence build task T1 --status=DONE
@@ -400,8 +435,33 @@ cadence build task T1 --status=DONE
 Recorded T1: DONE
 ```
 
+Now T2, the tests:
+
 ```sh
-cadence build task T2 --status=DONE --notes "test asserts greet('World') === 'Hello, World!'"
+cat > src/greet.test.js << 'EOF'
+const { test } = require('node:test');
+const assert = require('node:assert');
+const { greet } = require('./greet.js');
+
+test('01-01/AC-1 greets by name', () => {
+  assert.strictEqual(greet('World'), 'Hello, World!');
+});
+
+test('01-01/AC-2 greets a friend by default', () => {
+  assert.strictEqual(greet(), 'Hello, friend!');
+});
+EOF
+```
+
+The ids in the titles matter. Settle looks for `01-01/AC-1` and `01-01/AC-2` in
+the test titles to link each acceptance criterion to a test that asserts
+something. The `01-01/` part is this DRAFT's id, so a later phase's `AC-1` cannot
+borrow this test.
+
+Record T2:
+
+```sh
+cadence build task T2 --status=DONE --notes "one test per acceptance criterion"
 ```
 
 ```
@@ -412,7 +472,8 @@ Valid `--status` values: `DONE` | `DONE_WITH_CONCERNS` | `NEEDS_CONTEXT` |
 `BLOCKED`. Use `cadence done T1` as a shortcut for `build task T1
 --status=DONE`.
 
-After both tasks are recorded, `status` shows the ACs satisfied:
+After both tasks are recorded, `status` shows the ACs as passing. That view
+reflects your task records only; settle checks the tests:
 
 ```sh
 cadence status
@@ -438,7 +499,8 @@ CADENCE — hello-cadence
 ## Step 7 — Settle the phase
 
 Close the loop. `--auto` derives AC verdicts from task statuses (both `DONE` →
-both ACs pass):
+both ACs pass), then checks them against evidence: a test for each AC, and a
+passing `npm test`.
 
 ```sh
 cadence settle run --auto
@@ -448,13 +510,23 @@ cadence settle run --auto
 Settled 01-01
 ```
 
-`settle` writes three phase artifacts:
+If settle refuses, its message says which check failed. Make sure `npm test`
+passes and that the test titles carry the full ids, then run the command again.
+
+What this proves: each AC has a test that names it, and the test suite passed.
+The default `mock` verifier is an offline placeholder, not real verification — no
+AI has judged whether the tests are good ones. `cadence activate` turns on a real
+verifier; see [docs/providers.md](providers.md).
+
+`settle` writes four phase artifacts, next to the DRAFT and the
+`01-01-PROGRESS.json` task log that `build task` has been filling in:
 
 | Artifact | Purpose |
 |---|---|
 | `01-01-SUMMARY.md` | Human-readable record of AC verdicts, task outcomes, decisions |
 | `01-01-SUMMARY.json` | Machine-readable full record |
-| `01-01-PROGRESS.json` | Task progress log |
+| `01-01-RETRO.md` | Short retrospective: what was bypassed, blocked or left open |
+| `01-01-RETRO.json` | The same retrospective, machine-readable |
 
 The loop is now IDLE:
 
@@ -467,8 +539,9 @@ CADENCE — hello-cadence
   loop:  IDLE
   last settled: 01-add-greeting
   profile: auto
+  …
 
-NEXT: cadence draft new <phase> <num> --title=…
+NEXT: cadence draft new --title "..."
   No active draft. Start the loop by drafting a new unit of work.
 ```
 
@@ -485,7 +558,7 @@ git commit -m "feat: add greeting module (01-01)"
 ```
 
 Why one commit? The gates already re-verified the work before this point —
-source, tests, and settle artifacts (SUMMARY, PROGRESS) land together in a
+source, tests, and settle artifacts (SUMMARY, RETRO, PROGRESS) land together in a
 single, atomic record. See
 [docs/concepts.md — Single-commit convention](concepts.md#single-commit-convention)
 for the full rationale.
@@ -506,8 +579,8 @@ cadence-host-claude-code install --local
 Output:
 
 ```
-Installed CADENCE hooks → …/my-toy-app/.claude/settings.json
-Installed CADENCE slash commands → …/my-toy-app/.claude/commands/
+Installed CADENCE hooks → …/hello-cadence/.claude/settings.json
+Installed CADENCE slash commands → …/hello-cadence/.claude/commands/
 Start a new Claude Code session to activate.
 warning: --local wrote machine-absolute paths into .claude/settings.json.
 Do NOT commit it — add it to .gitignore; other clones/machines cannot
@@ -544,7 +617,7 @@ Start a new Claude Code session after `install`. The agent sees the same loop
 state the CLI sees — both talk to the same `.cadence/` directory:
 
 1. At session start, CADENCE hooks surface the current phase and next action.
-2. Type `/cadence-draft 01-add-greeting 01 --title "Add greeting module"` to
+2. Type `/cadence-draft 02-add-farewell 01 --title "Add farewell module"` to
    scaffold a DRAFT (same as `cadence draft new …` on the CLI).
 3. The agent fills the DRAFT, runs `/cadence-check`, and calls
    `/cadence-approve` when ready.

@@ -1,0 +1,38 @@
+{
+  "draftId": "391-01",
+  "tasks": {
+    "T1": {
+      "status": "DONE",
+      "notes": "",
+      "touchedFiles": [
+        ".changeset/391-first-loops-finish.md",
+        "README.md",
+        "docs/quickstart.md",
+        "docs/reference/commands.md",
+        "packages/core/README.md",
+        "packages/core/src/cli/commands/init.ts",
+        "packages/core/src/init/demo-draft.ts",
+        "packages/core/tests/cli/init-demo.test.ts",
+        "packages/core/tests/docs/phase391-first-loop-docs.test.ts",
+        "packages/core/tests/docs/phase391-quickstart-walkthrough.test.ts",
+        "packages/core/tests/support/doc-blocks.ts"
+      ],
+      "updatedAt": "2026-12-22T19:34:20.434Z",
+      "hooksObserved": true
+    },
+    "T2": {
+      "status": "DONE",
+      "notes": "",
+      "touchedFiles": [],
+      "updatedAt": "2026-12-22T19:34:21.535Z",
+      "hooksObserved": true
+    },
+    "T3": {
+      "status": "DONE",
+      "notes": "",
+      "touchedFiles": [],
+      "updatedAt": "2026-12-22T19:34:22.624Z",
+      "hooksObserved": true
+    }
+  }
+}

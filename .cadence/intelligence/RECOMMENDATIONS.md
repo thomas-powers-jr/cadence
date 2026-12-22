@@ -1984,22 +1984,6 @@ globToRegExp supports only * and ** and escapes braces, so a glob such as src/**
 
 The done: and stop: patterns in draft-parser.ts are not anchored to a line start, so a task whose action text quotes a hyphen followed by done: or stop: has its real done/stop lines replaced by the quoted text. The AC then has no task, coherenceCheck reports nothing, and settle run --auto leaves the AC pending. Anchor the fields the way phase 375 anchored files:.
 
-## rec-20261221-008 — docs/quickstart.md's walkthrough does not match the CLI at draft check and settle
-
-- status: candidate
-- ready: ready-for-cadence-spec
-- priority: high
-- leverage: 5/10
-- risk: 5/10
-- confidence: 70%
-- decay: fresh
-- areas: docs, onboarding
-- files: docs/quickstart.md
-- evidence: Reported by the literal DRAFT review of 390-01, which ran the walkthrough in a temp repo; the evidence-floor refusal without scripts.test was reproduced separately
-- next: cadence milestone propose
-
-Following Steps 1-7 with the guide's own DRAFT and files, draft check prints two STOP_CONDITION_MISSING warnings instead of coherence: OK, and the final settle is refused by evidence-floor (ACs unverified) instead of printing Settled 01-01. The team preset's executed evidence floor needs a test command the walkthrough never sets up. A new user following the guide cannot finish it.
-
 ## rec-20261221-009 — npm init -y's placeholder test script makes init derive a test command that always fails
 
 - status: candidate
@@ -2031,3 +2015,35 @@ npm init -y writes a scripts.test that prints 'no test specified' and exits 1. d
 - next: cadence milestone propose
 
 The scanner skips node_modules, dist, .git and .turbo only. Since phase 390 the default globs match .test.js, so a stale compiled copy such as build/greet.test.js can count as qualifying evidence after the TypeScript source test is gutted. Decide between skipping more folders, honouring .gitignore, or warning. Touches packages/core/src/verify/, a gate-changing path.
+
+## rec-20261222-001 — CLI hints and the agent prompt do not say what a default settle needs
+
+- status: candidate
+- ready: ready-for-cadence-spec
+- priority: medium
+- leverage: 5/10
+- risk: 5/10
+- confidence: 70%
+- decay: fresh
+- areas: docs, onboarding, init
+- files: packages/core/src/agent-prompt/render.ts, packages/core/src/cli/commands/init.ts, packages/core/src/progress.ts, packages/host-toolkit/src/routing.ts, docs/cli.md
+- evidence: Found by the literal review of DRAFT 391-01 on 2026-12-21 and confirmed by reading the sources
+- next: cadence milestone propose
+
+init's Your first loop block and the agent prompt (agent-prompt/render.ts) never say a test title must carry the phase-qualified id such as 01-01/AC-1; the agent prompt says only that a test must reference the tag AC-1. The status NEXT line, the /cadence-settle argument hint and docs/cli.md show settle run --ac AC-1=pass, which init's default executed evidence floor refuses when the AC has no executed test. Update the texts and pin them with tests. routing.ts changes need host package changesets.
+
+## rec-20261222-002 — draft check prints coherence: OK for a DRAFT with no acceptance criteria
+
+- status: candidate
+- ready: needs-decision
+- priority: medium
+- leverage: 5/10
+- risk: 5/10
+- confidence: 70%
+- decay: fresh
+- areas: coherence, docs
+- files: packages/core/src/coherence/check.ts, docs/cli.md
+- evidence: Reproduced on 2026-12-22 while reviewing phase 391's quickstart text
+- next: cadence milestone propose
+
+coherenceCheck has no rule for a missing or malformed AC heading: a DRAFT with its AC section emptied, and one whose heading reads AC 1 instead of AC-1:, both print coherence: OK and exit 0. docs/cli.md still says the check validates tier vs task/file counts, AC format and loop position; it checks none of the three. Decide whether to add the checks (block or warn) and correct cli.md either way.
