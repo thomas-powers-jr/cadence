@@ -43,9 +43,9 @@ function renderBugfixTemplate(phase: string, id: string, tier: string, title: st
     `### AC-2: defect is fixed without broad behavior drift\nGiven the regression coverage exists\nWhen the implementation changes are applied\nThen the regression test passes and the existing tests covering the changed code still pass\n\n` +
     `### AC-3: test suite passes\nGiven the fix and regression test are in place\nWhen the relevant test command runs\nThen it exits successfully with no failing tests\n\n` +
     `## Tasks\n\n` +
-    `### T1: Reproduce the defect\n- files: \`test-or-spec-file\`\n- action: add a focused failing regression test for "${title}"\n- verify: the test fails before the implementation change for the expected reason\n- done: AC-1\n\n` +
-    `### T2: Implement the fix\n- files: \`source-file\`\n- action: make the smallest implementation change that fixes "${title}"\n- verify: the regression test passes and nearby behavior remains intact\n- done: AC-2\n\n` +
-    `### T3: Run verification\n- files: \`package/test config\`\n- action: run the relevant automated tests\n- verify: test command exits successfully\n- done: AC-3\n\n` +
+    `### T1: Reproduce the defect\n- files: \`test-or-spec-file\`\n- action: add a focused failing regression test for "${title}"\n- verify: the test fails before the implementation change for the expected reason\n- done: AC-1\n- stop: halt and ask if no test can be made to fail because of this defect\n\n` +
+    `### T2: Implement the fix\n- files: \`source-file\`\n- action: make the smallest implementation change that fixes "${title}"\n- verify: the regression test passes and nearby behavior remains intact\n- done: AC-2\n- stop: halt and ask if the fix needs a file this task does not list\n\n` +
+    `### T3: Run verification\n- files: \`package/test config\`\n- action: run the relevant automated tests\n- verify: test command exits successfully\n- done: AC-3\n- stop: halt and ask if a test unrelated to the defect fails\n\n` +
     `## Boundaries\n\n` +
     `- DO NOT broaden the fix beyond "${title}" without adding explicit ACs.\n` +
     `- DO NOT remove or weaken existing tests to make the regression pass.\n` +
@@ -62,9 +62,9 @@ function renderFeatureTemplate(phase: string, id: string, tier: string, title: s
     `### AC-2: edge case is handled deliberately\nGiven invalid, empty, or boundary input for "${title}"\nWhen the capability runs\nThen it responds with the documented safe behavior\n\n` +
     `### AC-3: implementation is covered by tests\nGiven the feature implementation is complete\nWhen the relevant tests run\nThen the primary path and chosen edge case are covered and passing\n\n` +
     `## Tasks\n\n` +
-    `### T1: Add the primary feature path\n- files: \`source-file\`\n- action: implement the smallest usable slice of "${title}"\n- verify: the capability can be exercised through the intended surface\n- done: AC-1\n\n` +
-    `### T2: Handle the chosen edge case\n- files: \`source-file\`, \`test-file\`\n- action: define and implement safe behavior for one important edge case\n- verify: edge-case coverage passes\n- done: AC-2\n\n` +
-    `### T3: Add focused tests\n- files: \`test-file\`\n- action: cover the primary path and edge case for "${title}"\n- verify: relevant tests pass locally\n- done: AC-3\n\n` +
+    `### T1: Add the primary feature path\n- files: \`source-file\`\n- action: implement the smallest usable slice of "${title}"\n- verify: the capability can be exercised through the intended surface\n- done: AC-1\n- stop: halt and ask if the primary path needs a public API the acceptance criteria do not describe\n\n` +
+    `### T2: Handle the chosen edge case\n- files: \`source-file\`, \`test-file\`\n- action: define and implement safe behavior for one important edge case\n- verify: edge-case coverage passes\n- done: AC-2\n- stop: halt and ask if the safe behavior for the edge case is unclear\n\n` +
+    `### T3: Add focused tests\n- files: \`test-file\`\n- action: cover the primary path and edge case for "${title}"\n- verify: relevant tests pass locally\n- done: AC-3\n- stop: halt and ask if a test passes only after an acceptance criterion is weakened\n\n` +
     `## Boundaries\n\n` +
     `- DO NOT expand beyond the first useful slice of "${title}".\n` +
     `- DO NOT introduce a new public API shape without documenting it in the ACs.\n` +
@@ -81,9 +81,9 @@ function renderRefactorTemplate(phase: string, id: string, tier: string, title: 
     `### AC-2: structure is improved for the stated purpose\nGiven the refactor target\nWhen the changed code is inspected\nThen responsibilities are clearer or duplication/coupling is reduced in service of "${title}"\n\n` +
     `### AC-3: verification covers the preserved behavior\nGiven the refactor has no intended behavior change\nWhen the relevant verification command runs\nThen it passes and protects the behavior most likely to regress\n\n` +
     `## Tasks\n\n` +
-    `### T1: Characterize current behavior\n- files: \`test-file\`, \`source-file\`\n- action: identify or add coverage for behavior that must survive "${title}"\n- verify: characterization coverage passes before restructuring\n- done: AC-1\n\n` +
-    `### T2: Apply the refactor\n- files: \`source-file\`\n- action: restructure the code for "${title}" without changing behavior\n- verify: review the diff for smaller responsibilities or reduced duplication/coupling\n- done: AC-2\n\n` +
-    `### T3: Run regression verification\n- files: \`package/test config\`\n- action: run the relevant verification command\n- verify: tests pass and no unintended behavior change is introduced\n- done: AC-3\n\n` +
+    `### T1: Characterize current behavior\n- files: \`test-file\`, \`source-file\`\n- action: identify or add coverage for behavior that must survive "${title}"\n- verify: characterization coverage passes before restructuring\n- done: AC-1\n- stop: halt and ask if the current behavior is unclear or already broken\n\n` +
+    `### T2: Apply the refactor\n- files: \`source-file\`\n- action: restructure the code for "${title}" without changing behavior\n- verify: review the diff for smaller responsibilities or reduced duplication/coupling\n- done: AC-2\n- stop: halt and ask if the refactor would change observable behavior\n\n` +
+    `### T3: Run regression verification\n- files: \`package/test config\`\n- action: run the relevant verification command\n- verify: tests pass and no unintended behavior change is introduced\n- done: AC-3\n- stop: halt and ask if a test that passed before the refactor now fails\n\n` +
     `## Boundaries\n\n` +
     `- DO NOT change public behavior unless this DRAFT is updated with explicit behavior-change ACs.\n` +
     `- DO NOT mix unrelated cleanup into the refactor.\n` +

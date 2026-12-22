@@ -12,7 +12,7 @@ const ledger = readFileSync(
 );
 
 describe('29.1 shakedown doc guards', () => {
-  it('AC-4: README warns F6 — standard profile makes non-TTY draft approve refuse', () => {
+  it('AC-4: README covers F6 — how draft approve behaves per profile, and --no-approve', () => {
     expect(readme).toMatch(/≥20 commits/);
     expect(readme).toMatch(/draft approve/);
     expect(readme).toMatch(/--no-approve/);

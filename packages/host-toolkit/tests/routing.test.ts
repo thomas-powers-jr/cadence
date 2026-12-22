@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { COMMAND_GUIDANCE, DISPATCH_DIALOGUE, SCOUT_DIALOGUE } from '@thomas-powers-jr/cadence-types';
+import { COMMAND_GUIDANCE, DISPATCH_DIALOGUE, SCOUT_DIALOGUE, TaskStatusZ } from '@thomas-powers-jr/cadence-types';
 import {
   mapEvent,
   extractPayload,
@@ -501,6 +501,21 @@ describe('planCoreSpawn (345-01/AC-6)', () => {
     expect(plan).toEqual({ command: 'node', args, shell: false });
     expect(plan.args).not.toBe(args);
     expect(planCoreSpawn('node', args, 'darwin').shell).toBe(false);
+  });
+});
+
+describe('slash-command argument hints (390-01)', () => {
+  const hint = (name: string): string | undefined => COMMANDS.find((c) => c.name === name)?.argumentHint;
+
+  it('390-01/AC-3: cadence-build offers exactly the statuses `build task` records', () => {
+    expect(hint('cadence-build')).toBe('<task-id> --status=<DONE|DONE_WITH_CONCERNS|NEEDS_CONTEXT|BLOCKED>');
+    const offered = /--status=<([^>]+)>/.exec(hint('cadence-build') ?? '')?.[1]?.split('|');
+    const recordable = TaskStatusZ.options.filter((s) => s !== 'PENDING' && s !== 'IN_PROGRESS');
+    expect(offered).toEqual(recordable);
+  });
+
+  it('390-01/AC-3: cadence-check asks for the one path `draft check` takes', () => {
+    expect(hint('cadence-check')).toBe('<path-to-DRAFT.md>');
   });
 });
 

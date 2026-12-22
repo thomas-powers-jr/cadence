@@ -111,7 +111,7 @@ This package is the engine — the `cadence` CLI implements the DRAFT→BUILD→
 `cadence init` suggests a gate profile from repo maturity — a repo with **≥20 commits** gets `standard`, a younger repo gets `auto` (override with `--gate-profile`). The profile sets how strict `draft approve` is:
 
 - **`auto`** — `approve` runs non-interactively (good for solo and agent loops).
-- **`standard` / `strict`** — `approve` is gated behind an **interactive prompt**. In non-TTY contexts (CI, agents) it **refuses** unless you pass `--no-approve`.
+- **`standard` / `strict`** — `approve` is gated behind an **interactive prompt**. In a non-TTY run (CI, agents) it **auto-passes** with a stderr notice, unless `CADENCE_REQUIRE_TTY=1` is set, which makes it refuse. `--no-approve` skips the gate.
 
 ## Full user guide
 

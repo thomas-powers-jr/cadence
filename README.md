@@ -125,7 +125,7 @@ cadence init
 cadence draft new --title "Fix login timeout" --template bugfix
 # edit the generated DRAFT: templates are scaffolds, not proof
 cadence draft approve 01-fix-login-timeout 01
-# ^ non-TTY (CI/agents)? add --no-approve — see the gate-profiles note below
+# ^ standard/strict in a non-TTY (CI/agents)? the gate auto-passes with a notice; --no-approve skips it
 cadence build task T1 --status=DONE
 cadence settle run --auto
 # ^ Cadence refuses: AC-1 has no test. That's the point — it won't settle
@@ -156,7 +156,7 @@ Driving it from **another MCP host** (Claude Desktop, Cursor, an agent)? Point t
 
 > **Heads-up — gate profiles and `approve`:** `cadence init` suggests a gate profile from repo maturity — a repo with **≥20 commits** gets `standard`, a younger repo gets `auto` (override with `--gate-profile`). The profile sets how strict `draft approve` is:
 > - **`auto`** — `approve` runs non-interactively (good for solo and agent loops).
-> - **`standard` / `strict`** — `approve` is gated behind an **interactive prompt**. In non-TTY contexts (CI, agents) it **refuses** unless you pass `--no-approve`.
+> - **`standard` / `strict`** — `approve` is gated behind an **interactive prompt**. In a non-TTY run (CI, agents) it **auto-passes** with a stderr notice, unless `CADENCE_REQUIRE_TTY=1` is set, which makes it refuse. `--no-approve` skips the gate.
 
 > **`--local` writes machine-absolute paths — do not commit it.** `cadence-host-claude-code install --local` bakes absolute paths to *this machine's* workspace into the settings file. Add the settings file (e.g. `.claude/settings.local.json`) to `.gitignore`; other clones/machines cannot resolve those paths.
 

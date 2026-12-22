@@ -20,6 +20,22 @@ async function tempDir(): Promise<string> {
 }
 
 describe('installCommands', () => {
+  it('390-01/AC-3: installed and committed build/check commands carry the hints the CLI accepts', async () => {
+    const root = await tempDir();
+    await installCommands(root);
+    const repoRoot = join(__dirname, '..', '..', '..');
+    const hints = {
+      'cadence-build.md': 'argument-hint: <task-id> --status=<DONE|DONE_WITH_CONCERNS|NEEDS_CONTEXT|BLOCKED>',
+      'cadence-check.md': 'argument-hint: <path-to-DRAFT.md>',
+    };
+    for (const [file, line] of Object.entries(hints)) {
+      for (const base of [root, repoRoot]) {
+        const lines = (await readFile(join(base, '.claude/commands', file), 'utf8')).split(/\r?\n/);
+        expect(lines.filter((l) => l.startsWith('argument-hint:')), join(base, file)).toEqual([line]);
+      }
+    }
+  });
+
   it('AC-1: writes 15 cadence-*.md files under .claude/commands/', async () => {
     const root = await tempDir();
     await installCommands(root);

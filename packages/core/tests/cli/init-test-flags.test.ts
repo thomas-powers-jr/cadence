@@ -91,7 +91,14 @@ describe('cadence init --test-command / --test-glob (phase 385)', () => {
     expect(r.code).toBe(0);
     const v = readVerification(active.root);
     expect(v.testCommand).toBe('npm test');
-    expect(v.testGlobs).toEqual(['**/*.test.ts', '**/*.test.tsx']);
+    expect(v.testGlobs).toEqual([
+      '**/*.test.ts',
+      '**/*.test.tsx',
+      '**/*.test.js',
+      '**/*.test.jsx',
+      '**/*.test.mjs',
+      '**/*.test.cjs',
+    ]);
   });
 
   it('385-01/AC-4: a blank flag value is refused (exit 2, flag named) before anything is written', async () => {

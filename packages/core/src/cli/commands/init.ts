@@ -860,7 +860,10 @@ export function registerInitCommand(program: Command): void {
             `  Note: under the \`${gateProfile}\` gate profile \`cadence draft approve\` is`,
           );
           console.log(
-            `  interactive — pass \`--no-approve\` for non-TTY runs (CI, scripts, agents).`,
+            `  interactive; a non-TTY run (CI, scripts, agents) auto-passes it with a notice.`,
+          );
+          console.log(
+            `  Set CADENCE_REQUIRE_TTY=1 to make that refuse; \`--no-approve\` skips the gate.`,
           );
         }
         const flipNotice = autoFlipNotice(opts.gateProfile, gateProfile);

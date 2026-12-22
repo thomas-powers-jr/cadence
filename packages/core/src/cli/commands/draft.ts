@@ -41,7 +41,7 @@ export function registerDraftCommand(program: Command): void {
     .command('approve <phase> <num>')
     .description('Approve a draft and enter BUILD phase')
     .option('--allow-auto-complex', 'override DESIGN.md §4 M2 soft cap: approve an auto × complex draft anyway')
-    .option('--no-approve', "bypass the manual approve gate (Phase 24.1) per invocation; required for non-TTY runs when the 'approve' gate is in the effective set")
+    .option('--no-approve', "skip the manual approve gate (Phase 24.1) for this invocation; a non-TTY run auto-passes the gate by default, so this is needed there only with CADENCE_REQUIRE_TTY=1")
     .option('--allow-plan-review-failure', 'proceed past a failing plan-review gate (Phase 25.1) instead of refusing approve; findings are still printed')
     .option('--json', JSON_OPTION_HELP)
     .action(

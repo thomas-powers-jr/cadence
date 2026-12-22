@@ -172,7 +172,7 @@ Initialized CADENCE in /home/you/projects/my-toy-app/.cadence (profile=team)
   preset        team  (config preset — workflow defaults: solo|team|production)
   gate profile  auto  (gate strictness: strict|standard|auto)
   layout        single-package
-  test globs    **/*.test.ts, **/*.test.tsx
+  test globs    **/*.test.ts, **/*.test.tsx, **/*.test.js, **/*.test.jsx, **/*.test.mjs, **/*.test.cjs
   scaffolded    config.json, state.json, PROJECT.md,
                 ROADMAP.md, MILESTONES.md,
                 SPECIAL-FLOWS.md, STATE.md, CLAUDE.md
@@ -327,9 +327,11 @@ Approved 01-01; loopPosition=BUILD
 ```
 
 Because the gate profile is `auto` and the tier is `quick-fix`, no interactive
-`approve` gate fires — the command exits immediately. For `strict` or `standard`
-profiles you would see a Y/N prompt (or need `--no-approve` in non-TTY
-environments).
+`approve` gate fires — the command exits immediately. Under the `strict`
+profile, or the `standard` profile above the `quick-fix` tier, you would see a
+Y/N prompt. A non-TTY run (CI, agents) auto-passes
+that gate with a stderr notice, unless `CADENCE_REQUIRE_TTY=1` is set, which
+makes it refuse.
 
 Check the current state:
 
