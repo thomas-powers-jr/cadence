@@ -136,10 +136,12 @@ cadence draft approve 01-retry 1
 ```
 
 What happens at approve (depending on the gate set):
-- `approve` gate: interactive Y/N prompt (TTY) or requires `--no-approve` flag
+- `approve` gate: interactive Y/N prompt in a TTY; auto-passes with a stderr notice in a non-TTY
 - `plan-review` gate: AI plan-review agent runs; `pass=false` refuses approve
 
-For non-TTY environments (CI, hooks) when the `approve` gate is active:
+A non-TTY run (CI, hooks, agents) auto-passes the `approve` gate, unless
+`CADENCE_REQUIRE_TTY=1` is set, which makes it refuse. To skip the gate in
+either case:
 
 ```sh
 cadence draft approve 01-retry 1 --no-approve

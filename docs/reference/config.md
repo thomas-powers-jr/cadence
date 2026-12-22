@@ -986,15 +986,15 @@ Detected from the repo layout and the detected project language at init time, un
 
 | Language / layout condition | Written value |
 |---|---|
-| `js` + `packages/` directory exists at init cwd (monorepo) | `["packages/**/*.test.ts", "packages/**/*.test.tsx"]` |
-| `js` + no `packages/` directory (single-package) | `["**/*.test.ts", "**/*.test.tsx"]` |
+| `js` + `packages/` directory exists at init cwd (monorepo) | `["packages/**/*.test.ts", "packages/**/*.test.tsx", "packages/**/*.test.js", "packages/**/*.test.jsx", "packages/**/*.test.mjs", "packages/**/*.test.cjs"]` |
+| `js` + no `packages/` directory (single-package) | `["**/*.test.ts", "**/*.test.tsx", "**/*.test.js", "**/*.test.jsx", "**/*.test.mjs", "**/*.test.cjs"]` |
 | `python` | `["**/test_*.py", "**/*_test.py"]` |
 | `go` | `["**/*_test.go"]` |
 | `rust` | `["tests/**/*.rs", "**/*_test.rs", "src/**/*.rs"]` |
 | `php` | `["**/*Test.php", "tests/**/*.php"]` |
 | `unknown` | same layout-based fallback as `js` (monorepo vs. single-package glob above) |
 
-The scanner prunes `node_modules/`, `dist/`, `.git/`, and `.turbo/`, so the broad single-package glob is safe. Rust's `src/**/*.rs` entry was added in Phase 167 (AC-10): idiomatic Rust unit tests commonly live inline in a `#[cfg(test)] mod tests { ... }` block within the same file as the code under test, rather than only under `tests/` or in a `*_test.rs`-suffixed file — safe to widen because the attribute-aware rust coverage profile only ever yields spans for genuine `#[test]` functions, never from ordinary source.
+The scanner skips only `node_modules/`, `dist/`, `.git/`, and `.turbo/`. A project that compiles its tests into another folder (such as `build/` or `lib/`) should pass `--test-glob`, or edit `verification.testGlobs`, so that old compiled copies do not count as tests. Rust's `src/**/*.rs` entry was added in Phase 167 (AC-10): idiomatic Rust unit tests commonly live inline in a `#[cfg(test)] mod tests { ... }` block within the same file as the code under test, rather than only under `tests/` or in a `*_test.rs`-suffixed file — safe to widen because the attribute-aware rust coverage profile only ever yields spans for genuine `#[test]` functions, never from ordinary source.
 
 ### `verification.testCommand` (Phase 139)
 

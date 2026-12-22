@@ -24,7 +24,7 @@ function run(
     let stderr = '';
     p.stdout.on('data', (d) => (stdout += d.toString()));
     p.stderr.on('data', (d) => (stderr += d.toString()));
-    p.on('exit', (code) => resolve({ stdout, stderr, code: code ?? 0 }));
+    p.on('close', (code) => resolve({ stdout, stderr, code: code ?? 0 }));
   });
 }
 
@@ -254,6 +254,10 @@ describe('cadence init — F2 layout-detected testGlobs', () => {
     expect(cfg.verification.testGlobs).toEqual([
       'packages/**/*.test.ts',
       'packages/**/*.test.tsx',
+      'packages/**/*.test.js',
+      'packages/**/*.test.jsx',
+      'packages/**/*.test.mjs',
+      'packages/**/*.test.cjs',
     ]);
     expect(r.stdout).toMatch(/layout {2,}monorepo/);
   });
@@ -276,6 +280,10 @@ describe('cadence init — F2 layout-detected testGlobs', () => {
     expect(cfg.verification.testGlobs).toEqual([
       '**/*.test.ts',
       '**/*.test.tsx',
+      '**/*.test.js',
+      '**/*.test.jsx',
+      '**/*.test.mjs',
+      '**/*.test.cjs',
     ]);
     // F2 runtime proof: the written glob actually links the AC.
     const cov = await scanTestCoverage(active.root, {
@@ -355,14 +363,34 @@ describe('cadence init — F1/F4/F6 remediation', () => {
     expect(r.stdout).toMatch(/non-TTY/);
   });
 
-  it('AC-2: auto gate profile omits the approve hint', async () => {
+  it('390-01/AC-6: the standard-profile note says non-TTY auto-passes and names both switches', async () => {
+    active = await tempRepo();
+    const r = await run(['init', '--name=demo', '--gate-profile=standard'], active.root);
+    expect(r.code).toBe(0);
+    const out = r.stdout.replace(/\s+/g, ' ');
+    expect(out).toMatch(/cadence draft approve[^.]*non-TTY[^.]*auto-pass/);
+    expect(out).toContain('CADENCE_REQUIRE_TTY=1');
+    expect(out).toContain('--no-approve');
+    expect(out).not.toContain('pass `--no-approve` for non-TTY runs');
+  });
+
+  it('AC-2, 390-01/AC-6: auto gate profile omits the approve hint', async () => {
     active = await tempRepo();
     const r = await run(
       ['init', '--name=demo', '--gate-profile=auto'],
       active.root,
     );
     expect(r.code).toBe(0);
-    expect(r.stdout).not.toMatch(/--no-approve/);
+    expect(r.stdout + r.stderr).not.toMatch(/--no-approve|CADENCE_REQUIRE_TTY/);
+  });
+
+  it('390-01/AC-6: the built CLI\'s draft approve --help says a non-TTY run auto-passes the gate', async () => {
+    active = await tempRepo();
+    const r = await run(['draft', 'approve', '--help'], active.root);
+    expect(r.code).toBe(0);
+    const help = r.stdout.replace(/\s+/g, ' ');
+    expect(help).toMatch(/--no-approve .*non-TTY run auto-passes the gate by default/);
+    expect(help).not.toContain('required for non-TTY runs');
   });
 
   it('AC-3: summary disambiguates config preset vs gate profile', async () => {

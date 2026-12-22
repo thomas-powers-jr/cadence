@@ -1,6 +1,6 @@
 ---
 description: Run structural coherence check on a draft
-argument-hint: <phase-id> <task-num>
+argument-hint: <path-to-DRAFT.md>
 allowed-tools: Bash(cadence:*), Read
 ---
 

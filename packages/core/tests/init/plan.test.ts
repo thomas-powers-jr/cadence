@@ -81,7 +81,7 @@ describe('detectProjectLanguage (phase 166, AC-1)', () => {
 });
 
 describe('detectTestGlobs language-aware defaults (phase 166, AC-2)', () => {
-  it('returns python defaults when a python marker is present', async () => {
+  it('390-01/AC-1: returns python defaults when a python marker is present', async () => {
     active = await tempRepo();
     await writeFile(join(active.root, 'pyproject.toml'), '[project]\nname = "widget"\n');
     expect(detectTestGlobs(active.root)).toEqual(['**/test_*.py', '**/*_test.py']);
@@ -105,25 +105,43 @@ describe('detectTestGlobs language-aware defaults (phase 166, AC-2)', () => {
     expect(detectTestGlobs(active.root)).toEqual(['**/*Test.php', 'tests/**/*.php']);
   });
 
-  it('regression: single-package js/ts layout is unchanged', async () => {
+  it('390-01/AC-1: a single-package js/ts layout matches TypeScript and JavaScript test files', async () => {
     active = await tempRepo();
     await writeFile(join(active.root, 'package.json'), JSON.stringify({ name: 'widget' }));
-    expect(detectTestGlobs(active.root)).toEqual(['**/*.test.ts', '**/*.test.tsx']);
+    expect(detectTestGlobs(active.root)).toEqual([
+      '**/*.test.ts',
+      '**/*.test.tsx',
+      '**/*.test.js',
+      '**/*.test.jsx',
+      '**/*.test.mjs',
+      '**/*.test.cjs',
+    ]);
   });
 
-  it('regression: monorepo js/ts layout (packages/ present) is unchanged', async () => {
+  it('390-01/AC-1: a monorepo js/ts layout (packages/ present) gets the six globs under packages/', async () => {
     active = await tempRepo();
     await writeFile(join(active.root, 'package.json'), JSON.stringify({ name: 'widget' }));
     await mkdir(join(active.root, 'packages'));
     expect(detectTestGlobs(active.root)).toEqual([
       'packages/**/*.test.ts',
       'packages/**/*.test.tsx',
+      'packages/**/*.test.js',
+      'packages/**/*.test.jsx',
+      'packages/**/*.test.mjs',
+      'packages/**/*.test.cjs',
     ]);
   });
 
-  it('regression: unknown language with no markers keeps the js/ts fallback globs', async () => {
+  it('390-01/AC-1: an unknown language with no markers gets the six single-package globs', async () => {
     active = await tempRepo();
-    expect(detectTestGlobs(active.root)).toEqual(['**/*.test.ts', '**/*.test.tsx']);
+    expect(detectTestGlobs(active.root)).toEqual([
+      '**/*.test.ts',
+      '**/*.test.tsx',
+      '**/*.test.js',
+      '**/*.test.jsx',
+      '**/*.test.mjs',
+      '**/*.test.cjs',
+    ]);
   });
 
   it('accepts an explicit lang override so callers can avoid a second detection pass', async () => {

@@ -1919,3 +1919,115 @@ handoff/precompact.ts writes 'active_phase: <state.activePhase>' into .cadence/l
 - next: cadence milestone propose
 
 runMilestoneStatus (intelligence/milestone.ts) maps phases to owning worktrees through gatherHandoffCandidates, keyed on each handoff doc's active_phase front-matter value, and reports settled = liveLoopPosition === IDLE. An IDLE primary checkout's handoff keeps the last phase settled locally in active_phase (kept raw by phase 388 on purpose), so that checkout can look like the owner of an old phase. Needs a decision: key ownership on something other than active_phase, or ignore IDLE candidates whose active_phase is not the latest settled phase.
+
+## rec-20261221-004 — Built-in model defaults still name Sonnet 4.6, Opus 4.7 and Haiku 4.5
+
+- status: candidate
+- ready: needs-decision
+- priority: medium
+- leverage: 5/10
+- risk: 5/10
+- confidence: 70%
+- decay: fresh
+- areas: verify, config, activate
+- files: packages/core/src/verify/anthropic-verifier.ts, packages/core/src/verify/code-review.ts, packages/core/src/verify/per-task.ts, packages/core/src/verify/plan-review.ts, packages/core/src/verify/security-audit.ts, packages/core/src/verify/spec-review.ts, packages/core/src/verify/ui-spec-review.ts, packages/types/src/config.ts, packages/core/src/activate/ping.ts
+- evidence: git grep of claude-(sonnet|opus|haiku) model ids under packages/*/src at d9ce1fab: 12 hits, none newer than Opus 4.7
+- next: cadence milestone propose
+
+Seven review modules hardcode DEFAULT_MODEL = claude-sonnet-4-6; modelPerClass in packages/types/src/config.ts defaults to claude-haiku-4-5-20251001, claude-sonnet-4-6 and claude-opus-4-7; activate/ping.ts pings claude-haiku-4-5-20251001. Newer models are available. The change touches packages/core/src/verify/, a gate-changing path, so it is a tier-complex phase settled with Codex. The 2026-12-21 handoff lists request changes to verify against the current API docs first: thinking cannot be disabled, forced tool_choice returns 400, and Opus defaults to medium effort. The operator put onboarding step 1 (phase 390) ahead of this on 2026-12-21.
+
+## rec-20261221-005 — init's default test globs do not match .spec. files or __tests__ directories
+
+- status: candidate
+- ready: needs-decision
+- priority: low
+- leverage: 5/10
+- risk: 5/10
+- confidence: 70%
+- decay: fresh
+- areas: init
+- files: packages/core/src/init/plan.ts
+- evidence: detectTestGlobs in packages/core/src/init/plan.ts lists only .test. names
+- next: cadence milestone propose
+
+After phase 390 the js/unknown default globs match <name>.test.{ts,tsx,js,jsx,mjs,cjs}. A project whose tests are named <name>.spec.ts (the NestJS and Angular scaffolds) or live under __tests__/ without a .test. suffix still gets the 'no test files matched configured globs' refusal at settle until it passes --test-glob or edits verification.testGlobs. Decide between more static globs and detecting the layout, weighing that .spec. files are often browser end-to-end tests and that init prints the globs on one line.
+
+## rec-20261221-006 — Brace patterns in verification.testGlobs and --test-glob never match and nothing warns
+
+- status: candidate
+- ready: ready-for-cadence-spec
+- priority: medium
+- leverage: 5/10
+- risk: 5/10
+- confidence: 70%
+- decay: fresh
+- areas: init, verify
+- files: packages/core/src/util/glob.ts, packages/core/src/cli/commands/init.ts
+- evidence: packages/core/src/util/glob.ts escapes {} in globToRegExp; packages/core/tests/cli/init-test-flags.test.ts passes a brace glob to init and asserts it is stored as typed
+- next: cadence milestone propose
+
+globToRegExp supports only * and ** and escapes braces, so a glob such as src/**/*.{test,spec}.ts is accepted by cadence init --test-glob, written to verification.testGlobs and then matches no file; settle refuses with 'no test files matched configured globs'. Either support brace alternation or refuse/warn when a glob contains { or }. docs/reference/config.md says only ** and * are supported.
+
+## rec-20261221-007 — Draft parser reads done: and stop: from inside a task's prose
+
+- status: candidate
+- ready: ready-for-cadence-spec
+- priority: medium
+- leverage: 5/10
+- risk: 5/10
+- confidence: 70%
+- decay: fresh
+- areas: parse
+- files: packages/core/src/parse/draft-parser.ts
+- evidence: Parsing the first 390-01 DRAFT gave T3 a done value of prose with no AC in it while draft check printed coherence: OK
+- next: cadence milestone propose
+
+The done: and stop: patterns in draft-parser.ts are not anchored to a line start, so a task whose action text quotes a hyphen followed by done: or stop: has its real done/stop lines replaced by the quoted text. The AC then has no task, coherenceCheck reports nothing, and settle run --auto leaves the AC pending. Anchor the fields the way phase 375 anchored files:.
+
+## rec-20261221-008 — docs/quickstart.md's walkthrough does not match the CLI at draft check and settle
+
+- status: candidate
+- ready: ready-for-cadence-spec
+- priority: high
+- leverage: 5/10
+- risk: 5/10
+- confidence: 70%
+- decay: fresh
+- areas: docs, onboarding
+- files: docs/quickstart.md
+- evidence: Reported by the literal DRAFT review of 390-01, which ran the walkthrough in a temp repo; the evidence-floor refusal without scripts.test was reproduced separately
+- next: cadence milestone propose
+
+Following Steps 1-7 with the guide's own DRAFT and files, draft check prints two STOP_CONDITION_MISSING warnings instead of coherence: OK, and the final settle is refused by evidence-floor (ACs unverified) instead of printing Settled 01-01. The team preset's executed evidence floor needs a test command the walkthrough never sets up. A new user following the guide cannot finish it.
+
+## rec-20261221-009 — npm init -y's placeholder test script makes init derive a test command that always fails
+
+- status: candidate
+- ready: ready-for-cadence-spec
+- priority: medium
+- leverage: 5/10
+- risk: 5/10
+- confidence: 70%
+- decay: fresh
+- areas: init
+- files: packages/core/src/init/plan.ts
+- evidence: Reproduced 2026-12-21 in a temp repo: npm init -y, cadence init, settle run --auto gives 'the test suite must pass before settle'
+- next: cadence milestone propose
+
+npm init -y writes a scripts.test that prints 'no test specified' and exits 1. detectTestCommand sees the entry and writes testCommand: npm test, so settle is refused by build-test-must-pass even when the AC has a qualifying test. Treat the npm placeholder as no test script, and say so in init's output.
+
+## rec-20261221-010 — Coverage scanner reads compiled test copies in build/, lib/ and out/
+
+- status: candidate
+- ready: needs-decision
+- priority: medium
+- leverage: 5/10
+- risk: 5/10
+- confidence: 70%
+- decay: fresh
+- areas: verify
+- files: packages/core/src/verify/coverage.ts
+- evidence: The literal DRAFT review of 390-01 scanned a repo with a gutted src/greet.test.ts and an old build/greet.test.js: two globs found nothing, six globs returned the build copy as qualifying
+- next: cadence milestone propose
+
+The scanner skips node_modules, dist, .git and .turbo only. Since phase 390 the default globs match .test.js, so a stale compiled copy such as build/greet.test.js can count as qualifying evidence after the TypeScript source test is gutted. Decide between skipping more folders, honouring .gitignore, or warning. Touches packages/core/src/verify/, a gate-changing path.

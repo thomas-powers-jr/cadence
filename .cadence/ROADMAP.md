@@ -5800,6 +5800,45 @@ and `hast-util-raw` 9.1.0.
   versions. No published package changes, so no changeset (as in phases 377
   and 379).
 
+### Phase 390 — Fix the beginner traps (AI-first onboarding, step 1)
+
+**Objective.** The first step of the AI-first onboarding work the operator
+approved on 2026-12-21: fix four things that trip a new user today, without
+changing what a gate checks.
+
+**As built.**
+- `detectTestGlobs` writes one `*.test.<ext>` glob each for ts, tsx, js, jsx,
+  mjs and cjs in its js/unknown fallback (rooted at `packages/` in a
+  monorepo). Before, a project with `greet.test.js` was refused at settle
+  with "no test files matched configured globs". The schema default and the
+  scanner's own fallback globs are unchanged, and existing configs are not
+  rewritten.
+- The `/cadence-build` hint lists the four statuses `cadence build task`
+  records (a test derives them from `TaskStatusZ`); it used to offer
+  `PASS|FAIL|BLOCKED|ESCALATED`. The `/cadence-check` hint asks for the DRAFT
+  path, the one argument `cadence draft check` takes; it used to offer a
+  phase id and a task number.
+- The nine tasks in the `bugfix`, `feature` and `refactor` templates carry a
+  `stop:` condition, so approving an unedited template prints no
+  `coherence-warn`. The `STOP_CONDITION_MISSING` warning itself is unchanged,
+  and the plain skeleton (no `--template`) still gets it.
+- The README, the core README, `docs/cli.md`, `docs/quickstart.md`,
+  `draft approve --help` and init's closing note say what phase 116 made
+  true: a non-TTY `draft approve` auto-passes with a stderr notice, and
+  `CADENCE_REQUIRE_TTY=1` makes it refuse.
+- Known cost: the scanner skips only `node_modules/`, `dist/`, `.git/` and
+  `.turbo/`, so the `.js` globs can match old compiled tests in `build/` or
+  `lib/`. `docs/reference/config.md` says so; the fix is filed as
+  rec-20261221-010.
+- Also filed while drafting: old model defaults (rec-20261221-004), `.spec.`
+  files (-005), brace globs that never match (-006), unanchored `done:` and
+  `stop:` parsing (-007), the quickstart walkthrough that cannot be finished
+  (-008) and the `npm init -y` placeholder test script (-009).
+- Changeset: `@thomas-powers-jr/cadence-core`,
+  `@thomas-powers-jr/cadence-host-toolkit`,
+  `@thomas-powers-jr/cadence-host-claude-code` and
+  `@thomas-powers-jr/cadence-host-codex` patch.
+
 ### Phase 237 — Invariant promotion from recurring findings *(sketch — contingent)*
 
 **Gate to entry.** Phase 236 settled and has produced enough routed findings for

@@ -17,7 +17,8 @@ function run(args: string[], cwd: string): Promise<{ stdout: string; stderr: str
     let stderr = '';
     p.stdout.on('data', (d) => (stdout += d.toString()));
     p.stderr.on('data', (d) => (stderr += d.toString()));
-    p.on('exit', (code) => resolve({ stdout, stderr, code: code ?? 0 }));
+    // `close`, not `exit`: stderr may still be draining at `exit`.
+    p.on('close', (code) => resolve({ stdout, stderr, code: code ?? 0 }));
   });
 }
 
@@ -168,6 +169,32 @@ describe('cadence draft new', () => {
     const r = await run(['draft', 'new', '01-foundation', '02', '--title=Other'], active.root);
     expect(r.code).not.toBe(0);
     expect(existsSync(join(active.root, '.cadence/phases/01-foundation/01-02-DRAFT.md'))).toBe(false);
+  });
+
+  it('390-01/AC-4: approving an unedited feature template under the standard profile prints no coherence-warn', async () => {
+    active = await tempRepo();
+    const init = await run(['init', '--name=demo', '--gate-profile=standard'], active.root);
+    expect(init.code).toBe(0);
+    const created = await run(['draft', 'new', '--title=widget', '--template=feature'], active.root);
+    expect(created.code).toBe(0);
+    const draft = await readFile(join(active.root, '.cadence/phases/01-widget/01-01-DRAFT.md'), 'utf8');
+    expect(draft).toContain('\ntier: standard\n');
+    const r = await run(['draft', 'approve', '01-widget', '01'], active.root);
+    expect(r.code).toBe(0);
+    expect(r.stdout).toContain('Approved 01-01');
+    expect(r.stderr).not.toContain('coherence-warn');
+  });
+
+  it('390-01/AC-4: approving the plain skeleton the same way still prints one coherence-warn', async () => {
+    active = await tempRepo();
+    const init = await run(['init', '--name=demo', '--gate-profile=standard'], active.root);
+    expect(init.code).toBe(0);
+    const created = await run(['draft', 'new', '--title=widget'], active.root);
+    expect(created.code).toBe(0);
+    const r = await run(['draft', 'approve', '01-widget', '01'], active.root);
+    expect(r.code).toBe(0);
+    expect(r.stderr.match(/coherence-warn/g)).toHaveLength(1);
+    expect(r.stderr).toContain('Task T1 declares files: but no stop: condition');
   });
 
   it('refuses when DRAFT already exists', async () => {

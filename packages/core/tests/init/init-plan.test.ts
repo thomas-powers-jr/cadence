@@ -98,7 +98,14 @@ describe('planInit layout + test globs (AC-1)', () => {
     active = await tempRepo();
     const plan = planInit(active.root, {}, {}, false);
     expect(plan.layout).toBe('single-package');
-    expect(plan.testGlobs).toEqual(['**/*.test.ts', '**/*.test.tsx']);
+    expect(plan.testGlobs).toEqual([
+      '**/*.test.ts',
+      '**/*.test.tsx',
+      '**/*.test.js',
+      '**/*.test.jsx',
+      '**/*.test.mjs',
+      '**/*.test.cjs',
+    ]);
   });
 
   it('detects a monorepo when packages/ exists', async () => {
@@ -109,6 +116,10 @@ describe('planInit layout + test globs (AC-1)', () => {
     expect(plan.testGlobs).toEqual([
       'packages/**/*.test.ts',
       'packages/**/*.test.tsx',
+      'packages/**/*.test.js',
+      'packages/**/*.test.jsx',
+      'packages/**/*.test.mjs',
+      'packages/**/*.test.cjs',
     ]);
   });
 });
@@ -202,7 +213,14 @@ describe('planInit --test-command / --test-glob (phase 385, AC-7)', () => {
     active = await monorepoFixture();
     const plan = planInit(active.root, {}, {}, false);
     expect(plan.layout).toBe('monorepo');
-    expect(plan.testGlobs).toEqual(['packages/**/*.test.ts', 'packages/**/*.test.tsx']);
+    expect(plan.testGlobs).toEqual([
+      'packages/**/*.test.ts',
+      'packages/**/*.test.tsx',
+      'packages/**/*.test.js',
+      'packages/**/*.test.jsx',
+      'packages/**/*.test.mjs',
+      'packages/**/*.test.cjs',
+    ]);
     expect(plan.testGlobsSource).toBe('derived');
     expect(plan.verification.testCommandSource).toBe('derived');
   });
@@ -225,7 +243,9 @@ describe('planInit --test-command / --test-glob (phase 385, AC-7)', () => {
     active = await monorepoFixture();
     const plan = planInit(active.root, {}, {}, false);
     const lines = renderInitPlan(plan).split('\n');
-    expect(lines).toContain('  test globs    packages/**/*.test.ts, packages/**/*.test.tsx');
+    expect(lines).toContain(
+      '  test globs    packages/**/*.test.ts, packages/**/*.test.tsx, packages/**/*.test.js, packages/**/*.test.jsx, packages/**/*.test.mjs, packages/**/*.test.cjs',
+    );
     expect(lines).toContain(
       '  test command  (none derived — build-test-must-pass will not run)',
     );

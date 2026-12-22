@@ -1581,6 +1581,12 @@ changeset (example/test-only change, no published-package surface).*
   dependent floors (`hast-util-raw` ^9.2.2, `hast-util-from-html` ^2.1.0),
   clearing GHSA-wp8c-jm64-5g84 (high), which had turned `security-success`
   red on every PR.
+- **Phase 390** — AI-first onboarding, step 1: `cadence init` writes test
+  globs that match JavaScript test files, the `/cadence-build` and
+  `/cadence-check` hints show arguments the CLI accepts, the draft templates
+  declare `stop:` conditions so CADENCE no longer warns about its own
+  template, and the docs and CLI text say that a non-TTY `draft approve`
+  auto-passes unless `CADENCE_REQUIRE_TTY=1` is set.
 
 
 

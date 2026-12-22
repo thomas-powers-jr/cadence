@@ -1,0 +1,67 @@
+{
+  "draftId": "390-01",
+  "tasks": {
+    "T1": {
+      "status": "DONE",
+      "notes": "",
+      "touchedFiles": [
+        ".changeset/390-onboarding-beginner-traps.md",
+        ".claude/commands/cadence-build.md",
+        ".claude/commands/cadence-check.md",
+        "README.md",
+        "docs/cli.md",
+        "docs/quickstart.md",
+        "docs/reference/config.md",
+        "packages/core/README.md",
+        "packages/core/src/cli/commands/draft.ts",
+        "packages/core/src/cli/commands/init.ts",
+        "packages/core/src/init/plan.ts",
+        "packages/core/src/parse/draft-templates.ts",
+        "packages/core/tests/cli/draft-new.test.ts",
+        "packages/core/tests/cli/init-js-project-settles.test.ts",
+        "packages/core/tests/cli/init-test-flags.test.ts",
+        "packages/core/tests/cli/init.test.ts",
+        "packages/core/tests/docs/phase390-beginner-traps-docs.test.ts",
+        "packages/core/tests/docs/readme-shakedown.test.ts",
+        "packages/core/tests/init/init-plan.test.ts",
+        "packages/core/tests/init/plan.test.ts",
+        "packages/core/tests/parse/draft-templates-stop.test.ts",
+        "packages/host-claude-code/tests/fixtures/golden-root/.claude/commands/cadence-build.md",
+        "packages/host-claude-code/tests/fixtures/golden-root/.claude/commands/cadence-check.md",
+        "packages/host-claude-code/tests/install-commands.test.ts",
+        "packages/host-toolkit/src/routing.ts",
+        "packages/host-toolkit/tests/routing.test.ts"
+      ],
+      "updatedAt": "2026-12-21T23:56:42.086Z",
+      "hooksObserved": true
+    },
+    "T2": {
+      "status": "DONE",
+      "notes": "",
+      "touchedFiles": [],
+      "updatedAt": "2026-12-21T23:56:42.644Z",
+      "hooksObserved": true
+    },
+    "T3": {
+      "status": "DONE",
+      "notes": "",
+      "touchedFiles": [],
+      "updatedAt": "2026-12-21T23:56:43.261Z",
+      "hooksObserved": true
+    },
+    "T4": {
+      "status": "DONE",
+      "notes": "",
+      "touchedFiles": [],
+      "updatedAt": "2026-12-21T23:56:43.814Z",
+      "hooksObserved": true
+    },
+    "T5": {
+      "status": "DONE",
+      "notes": "",
+      "touchedFiles": [],
+      "updatedAt": "2026-12-21T23:56:44.389Z",
+      "hooksObserved": true
+    }
+  }
+}

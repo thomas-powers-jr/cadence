@@ -388,14 +388,14 @@ export const COMMANDS: CommandSpec[] = [
   {
     name: 'cadence-check',
     description: g['cadence-check'].description,
-    argumentHint: '<phase-id> <task-num>',
+    argumentHint: '<path-to-DRAFT.md>',
     cli: 'draft check $ARGUMENTS',
     trailing: g['cadence-check'].trailing,
   },
   {
     name: 'cadence-build',
     description: g['cadence-build'].description,
-    argumentHint: '<task-id> --status=<PASS|FAIL|BLOCKED|ESCALATED>',
+    argumentHint: '<task-id> --status=<DONE|DONE_WITH_CONCERNS|NEEDS_CONTEXT|BLOCKED>',
     cli: 'build task $ARGUMENTS',
     trailing: g['cadence-build'].trailing,
   },

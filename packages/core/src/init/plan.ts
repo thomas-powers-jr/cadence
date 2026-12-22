@@ -90,13 +90,17 @@ const LANGUAGE_TEST_GLOBS: Partial<Record<ProjectLanguage, string[]>> = {
   php: ['**/*Test.php', 'tests/**/*.php'],
 };
 
+/** Extensions the js/ts fallback globs cover, in the order they are written
+ * (phase 390: `.test.js` files used to be invisible to the coverage scanner). */
+const JS_TEST_EXTENSIONS = ['ts', 'tsx', 'js', 'jsx', 'mjs', 'cjs'] as const;
+
 /**
  * Pick `verification.testGlobs` from the repo's layout and detected language
  * (F2, Phase 29.1 shakedown; language-aware defaults added Phase 166, AC-2).
- * For `'js'`/`'unknown'` the original behavior is unchanged: a `packages/`
- * directory at the init root means a monorepo — keep the workspace glob
- * (correct for cadence's own dogfood); any other shape is treated as
- * single-package, a depth-agnostic `**\/*.test.ts(x)` glob so the
+ * For `'js'`/`'unknown'`, one `*.test.<ext>` glob per `JS_TEST_EXTENSIONS`
+ * entry (`toMatcher` has no brace support): a `packages/` directory at the
+ * init root means a monorepo, so the globs are rooted at `packages/`; any
+ * other shape is treated as single-package, with depth-agnostic globs so the
  * test-coverage gate can match tests under `tests/`, `src/`, `__tests__/`,
  * etc. Other detected languages get sensible defaults for that language's
  * conventional test-file naming instead. `lang` defaults to
@@ -116,9 +120,8 @@ export function detectTestGlobs(
   } catch {
     monorepo = false;
   }
-  return monorepo
-    ? ['packages/**/*.test.ts', 'packages/**/*.test.tsx']
-    : ['**/*.test.ts', '**/*.test.tsx'];
+  const prefix = monorepo ? 'packages/**/' : '**/';
+  return JS_TEST_EXTENSIONS.map((ext) => `${prefix}*.test.${ext}`);
 }
 
 /** `verification.coverageMode` values the config schema admits. */

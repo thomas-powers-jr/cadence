@@ -3845,6 +3845,55 @@
       "kind": "note",
       "summary": "ev-20261004-009 (phase 322 T3 code read) first noted it; phase 388 kept active_phase raw because this logic reads it.",
       "createdAt": "2026-12-21T21:21:36.681Z"
+    },
+    {
+      "id": "ev-20261221-004",
+      "recommendationId": "rec-20261221-004",
+      "kind": "note",
+      "summary": "git grep of claude-(sonnet|opus|haiku) model ids under packages/*/src at d9ce1fab: 12 hits, none newer than Opus 4.7",
+      "createdAt": "2026-12-21T23:40:08.628Z"
+    },
+    {
+      "id": "ev-20261221-005",
+      "recommendationId": "rec-20261221-005",
+      "kind": "note",
+      "summary": "detectTestGlobs in packages/core/src/init/plan.ts lists only .test. names",
+      "createdAt": "2026-12-21T23:40:09.179Z"
+    },
+    {
+      "id": "ev-20261221-006",
+      "recommendationId": "rec-20261221-006",
+      "kind": "note",
+      "summary": "packages/core/src/util/glob.ts escapes {} in globToRegExp; packages/core/tests/cli/init-test-flags.test.ts passes a brace glob to init and asserts it is stored as typed",
+      "createdAt": "2026-12-21T23:40:09.771Z"
+    },
+    {
+      "id": "ev-20261221-007",
+      "recommendationId": "rec-20261221-007",
+      "kind": "note",
+      "summary": "Parsing the first 390-01 DRAFT gave T3 a done value of prose with no AC in it while draft check printed coherence: OK",
+      "createdAt": "2026-12-21T23:47:09.759Z"
+    },
+    {
+      "id": "ev-20261221-008",
+      "recommendationId": "rec-20261221-008",
+      "kind": "note",
+      "summary": "Reported by the literal DRAFT review of 390-01, which ran the walkthrough in a temp repo; the evidence-floor refusal without scripts.test was reproduced separately",
+      "createdAt": "2026-12-21T23:47:10.347Z"
+    },
+    {
+      "id": "ev-20261221-009",
+      "recommendationId": "rec-20261221-009",
+      "kind": "note",
+      "summary": "Reproduced 2026-12-21 in a temp repo: npm init -y, cadence init, settle run --auto gives 'the test suite must pass before settle'",
+      "createdAt": "2026-12-21T23:47:10.928Z"
+    },
+    {
+      "id": "ev-20261221-010",
+      "recommendationId": "rec-20261221-010",
+      "kind": "note",
+      "summary": "The literal DRAFT review of 390-01 scanned a repo with a gutted src/greet.test.ts and an old build/greet.test.js: two globs found nothing, six globs returned the build copy as qualifying",
+      "createdAt": "2026-12-21T23:47:11.555Z"
     }
   ]
 }
