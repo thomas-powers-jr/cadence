@@ -107,7 +107,7 @@ export const runBoundaryScanGate: GateImpl = async (ctx): Promise<GateResult> =>
             're-run settle, or pass --allow-boundary-scan-failure to scan only working-tree changes.'
           : `${what}. Re-run settle, or pass --allow-boundary-scan-failure to scan only working-tree changes.`;
       ctx.io.err(`${reason}\n`);
-      return { outcome: 'refuse', reason };
+      return { outcome: 'refuse', reason, causes: [{ kind: 'comparison-failed', shallowClone: shallow === true }] };
     }
     ctx.io.err(`boundary-scan: ${flag} set; scanning working-tree changes only.\n`);
     baseBypassed = true;
@@ -144,7 +144,7 @@ export const runBoundaryScanGate: GateImpl = async (ctx): Promise<GateResult> =>
       : 'settle run refused: boundary-scan found file(s) outside the declared boundary. ' +
           'Pass --allow-boundary-scan-failure to record them and settle anyway, or --force to bypass.';
     ctx.io.err(`${reason}\n`);
-    return { outcome: 'refuse', reason };
+    return { outcome: 'refuse', reason, causes: [{ kind: 'files-outside-plan', files: offenders }] };
   }
 
   ctx.io.err(`boundary-scan: ${flag} set; proceeding past ${offenders.length} offending file(s).\n`);

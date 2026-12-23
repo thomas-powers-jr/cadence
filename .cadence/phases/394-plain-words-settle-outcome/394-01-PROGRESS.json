@@ -1,0 +1,95 @@
+{
+  "draftId": "394-01",
+  "tasks": {
+    "T1": {
+      "status": "DONE",
+      "notes": "",
+      "touchedFiles": [
+        "packages/core/src/gates/registry.ts",
+        "packages/core/src/gates/types.ts",
+        "packages/core/src/services/io.ts",
+        "packages/core/src/gates/refusal-cause.ts",
+        "packages/core/tests/gates/refusal-cause-registry.test.ts"
+      ],
+      "updatedAt": "2026-12-23T22:35:21.154Z",
+      "hooksObserved": true
+    },
+    "T2": {
+      "status": "DONE",
+      "notes": "",
+      "touchedFiles": [
+        "packages/core/src/checks/pack-resolution.ts",
+        "packages/core/src/checks/skill-audit.ts",
+        "packages/core/src/gates/boundary-scan.ts",
+        "packages/core/src/gates/build-test-must-pass.ts",
+        "packages/core/src/gates/code-review.ts",
+        "packages/core/src/gates/coverage.ts",
+        "packages/core/src/gates/deep-verify.ts",
+        "packages/core/src/gates/draft-read.ts",
+        "packages/core/src/gates/interactive.ts",
+        "packages/core/src/gates/security-audit.ts",
+        "packages/core/src/gates/structural-verifier.ts",
+        "packages/core/src/gates/task-verify-required.ts",
+        "packages/core/tests/gates/boundary-scan-diff-base.test.ts",
+        "packages/core/tests/gates/draft-read.test.ts",
+        "packages/core/tests/checks/refusal-causes.test.ts",
+        "packages/core/tests/gates/refusal-causes.test.ts"
+      ],
+      "updatedAt": "2026-12-23T22:37:39.654Z",
+      "hooksObserved": true
+    },
+    "T3": {
+      "status": "DONE",
+      "notes": "",
+      "touchedFiles": [
+        "packages/core/src/render/refusal-messages.ts",
+        "packages/core/tests/render/refusal-messages.test.ts"
+      ],
+      "updatedAt": "2026-12-23T22:40:53.191Z",
+      "hooksObserved": true
+    },
+    "T4": {
+      "status": "DONE",
+      "notes": "",
+      "touchedFiles": [
+        "packages/core/src/render/settled-messages.ts",
+        "packages/core/tests/render/settled-messages.test.ts"
+      ],
+      "updatedAt": "2026-12-23T22:43:22.958Z",
+      "hooksObserved": true
+    },
+    "T5": {
+      "status": "DONE",
+      "notes": "",
+      "touchedFiles": [
+        "packages/core/src/services/settle.ts",
+        "packages/core/tests/cli/settle-plain-words-json.test.ts",
+        "packages/core/tests/mcp/mcp-settle-messages.test.ts",
+        "packages/core/tests/services/__fixtures__/plain-words-repo.ts",
+        "packages/core/tests/services/settle-plain-words.test.ts"
+      ],
+      "updatedAt": "2026-12-23T22:47:00.916Z",
+      "hooksObserved": true
+    },
+    "T6": {
+      "status": "DONE",
+      "notes": "",
+      "touchedFiles": [
+        "CONTEXT.md",
+        "docs/mcp.md",
+        "docs/reference/commands.md",
+        ".changeset/394-plain-words-settle-outcome.md",
+        "packages/core/tests/docs/phase394-plain-words-docs.test.ts"
+      ],
+      "updatedAt": "2026-12-23T22:48:02.105Z",
+      "hooksObserved": true
+    },
+    "T7": {
+      "status": "DONE",
+      "notes": "",
+      "touchedFiles": [],
+      "updatedAt": "2026-12-23T22:48:02.692Z",
+      "hooksObserved": true
+    }
+  }
+}

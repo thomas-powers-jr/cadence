@@ -88,7 +88,18 @@ export const runBuildTestGate: GateImpl = async (ctx): Promise<GateResult> => {
     ctx.io.err(
       formatTailBlock(res.outputTail === undefined ? undefined : redactOutput(res.outputTail, secrets), hideTail),
     );
-    return { outcome: 'refuse', reason };
+    // Phase 394: the program and exit code only; the tail stays on stderr.
+    return {
+      outcome: 'refuse',
+      reason,
+      causes: [
+        {
+          kind: 'tests-failed',
+          ...(shown !== undefined ? { command: shown } : {}),
+          ...(res.exitCode !== undefined ? { exitCode: res.exitCode } : {}),
+        },
+      ],
+    };
   }
   if (!res.ok) {
     // Reaching here with a failing run means the refusal above did NOT fire —

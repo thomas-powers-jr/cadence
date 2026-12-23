@@ -172,7 +172,9 @@ describe('runBoundaryScanGate — diff base (phase 351)', () => {
       ctx({ cwd: root, boundaryEnforcement: 'block', declaredFiles: ['declared.ts'], errs }),
     );
 
-    expect(res).toEqual({ outcome: 'refuse', reason: NON_SHALLOW_REASON });
+    expect(res).toMatchObject({ outcome: 'refuse', reason: NON_SHALLOW_REASON });
+    // 394-01/AC-6: the facts beside the reason.
+    expect(res.causes).toEqual([{ kind: 'comparison-failed', shallowClone: false }]);
     expect(errs).toContain(`${NON_SHALLOW_REASON}\n`);
     expect(errs.some((e) => e.includes('could not resolve a base ref'))).toBe(false);
     expect(errs.some((e) => e.includes('did not resolve'))).toBe(false);
@@ -187,7 +189,8 @@ describe('runBoundaryScanGate — diff base (phase 351)', () => {
       ctx({ cwd: clone, boundaryEnforcement: 'block', declaredFiles: ['declared.ts'], errs }),
     );
 
-    expect(res).toEqual({ outcome: 'refuse', reason: SHALLOW_REASON });
+    expect(res).toMatchObject({ outcome: 'refuse', reason: SHALLOW_REASON });
+    expect(res.causes).toEqual([{ kind: 'comparison-failed', shallowClone: true }]);
     expect(errs).toContain(`${SHALLOW_REASON}\n`);
   });
 

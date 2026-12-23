@@ -86,6 +86,12 @@ notices (for example settle's "zero acceptance criteria" notice) follow as a
 second text item, so the first item is unchanged from before and a
 `json: true` report in it still parses *(phase 356)*.
 
+`cadence_settle` returns `refusal.causes` and `messages` in its structured
+content: why settle refused, as facts, and the outcome in plain words that a
+host AI can pass on as they are. See [The settle outcome in plain
+words](./reference/commands.md#the-settle-outcome-in-plain-words) *(phase
+394)*.
+
 | Tool | Wraps | Kind |
 |---|---|---|
 | `cadence_progress` | `cadence progress` | read — next suggested action |

@@ -1,3 +1,5 @@
+import type { RefusalCause } from '../gates/refusal-cause.js';
+
 /**
  * Command-service I/O seam (phase 58).
  *
@@ -36,10 +38,13 @@ export interface CommandResult {
  * - `at` is a stable identifier of the refusal site (closed list per command).
  * - `reason` is human text; omitted where a gate printed its own reason to
  *   stderr, in which case the `--json` envelope reads it from stderr.
+ * - `causes` (phase 394, `settle run` without `--dry-run`) holds the facts
+ *   behind the refusal.
  */
 export interface CommandRefusal {
   at: string;
   reason?: string;
+  causes?: readonly RefusalCause[];
 }
 
 /**

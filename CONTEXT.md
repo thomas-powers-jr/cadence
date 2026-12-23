@@ -163,6 +163,13 @@ A per-invocation CLI flag that skips one gate's refusal (`--allow-…`), or
 `--force` which bypasses several settle-time failures at once.
 _Avoid_: override (reserve "override" for the per-phase profile override).
 
+**Cause** (of a refusal):
+A fact about why settle refused: a `kind` (such as `test-missing`) with the
+criteria, tasks or files at fault. Listed in `data.refusal.causes` of the settle
+result and never persisted. Distinct from the refusal's `at` (where settle
+stopped) and `reason` (its text).
+_Avoid_: reason, error code.
+
 **Soft cap**:
 The `auto × complex` rule: CADENCE refuses to approve/settle by default
 (high blast-radius, zero supervision) unless `--allow-auto-complex` is passed.

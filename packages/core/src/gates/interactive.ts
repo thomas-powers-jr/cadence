@@ -43,7 +43,7 @@ export const runInteractiveGate: GateImpl = async (ctx): Promise<GateResult> => 
   } catch (err) {
     const reason = `interactive: ${err instanceof Error ? err.message : String(err)}`;
     ctx.io.err(`${reason}\n`);
-    return { outcome: 'refuse', reason };
+    return { outcome: 'refuse', reason, causes: [{ kind: 'person-not-asked' }] };
   }
 
   let interactiveVerify: Record<string, InteractiveVerdict>;
@@ -79,7 +79,12 @@ export const runInteractiveGate: GateImpl = async (ctx): Promise<GateResult> => 
     const reason =
       'settle run --interactive refused: one or more ACs verdicted as fail. Pass --force to settle anyway.';
     ctx.io.err(`${reason}\n`);
-    return { outcome: 'refuse', summaryPatch: { interactiveVerify }, reason };
+    return {
+      outcome: 'refuse',
+      summaryPatch: { interactiveVerify },
+      reason,
+      causes: [{ kind: 'person-said-no', acs: failing.map(([id]) => id) }],
+    };
   }
   return { outcome: 'pass', summaryPatch: { interactiveVerify } };
 };

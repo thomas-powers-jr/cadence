@@ -29,5 +29,5 @@ export const runTaskVerifyRequiredGate: GateImpl = async (ctx): Promise<GateResu
     'DRAFT task block is missing a `- verify:` line (or has one that is empty). ' +
     'Add a `- verify:` line describing how to check the task and re-settle.';
   ctx.io.err(`${reason}\n`);
-  return { outcome: 'refuse', reason };
+  return { outcome: 'refuse', reason, causes: [{ kind: 'task-check-missing', tasks: ids }] };
 };

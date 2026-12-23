@@ -27,7 +27,11 @@ export const runStructuralVerifierGate: GateImpl = async (ctx): Promise<GateResu
       'settle run refused: all tasks must be terminal (DONE / DONE_WITH_CONCERNS / NEEDS_CONTEXT / BLOCKED). ' +
       'Pass --allow-open-tasks to bypass, or --force to settle anyway.';
     ctx.io.err(`${reason}\n`);
-    return { outcome: 'refuse', reason };
+    return {
+      outcome: 'refuse',
+      reason,
+      causes: [{ kind: 'tasks-open', tasks: open.map(([id, t]) => ({ id, status: t.status })) }],
+    };
   }
   if (open.length > 0) {
     // Phase 386: a bypass is no longer silent — print one stderr line and
