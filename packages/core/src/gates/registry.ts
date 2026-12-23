@@ -2,6 +2,7 @@ import type { Gate, GateBypass, GateProvenance } from '@thomas-powers-jr/cadence
 import { NO_TEST_COMMAND_NOTICE } from '@thomas-powers-jr/cadence-types';
 import type { GateImpl, GateResult, SettleAccumulator, SettleContext } from './types.js';
 import { mergeInto } from './types.js';
+import type { RefusalCause } from './refusal-cause.js';
 import { runDraftReadGate } from './draft-read.js';
 import { runStructuralVerifierGate } from './structural-verifier.js';
 import { runBoundaryScanGate } from './boundary-scan.js';
@@ -92,6 +93,10 @@ export interface RunGatesResult {
    *  none); partial on refusal, like `gates`. That gate's `gates[]` entry stays `status: 'ran'` — the verifier
    *  did run; this is the separate record that it was overridden. */
   readonly findingsBypasses: readonly GateBypass[];
+  /** Phase 394 (394-01): the refusing gate's `causes`; empty when no gate
+   *  refused or the refusing gate named none. Kept beside `gates`, whose
+   *  entries are persisted, and never copied into them. */
+  readonly causes: readonly RefusalCause[];
 }
 
 /**
@@ -285,7 +290,7 @@ export async function runSettleGates(
       const reason = `${gate}: threw — ${message}`;
       log.warn('gate threw', { gate, error: message });
       gates.push({ gate, status: 'refused', reason });
-      return { acc, refused: true, gates, findingsBypasses };
+      return { acc, refused: true, gates, findingsBypasses, causes: [{ kind: 'check-crashed', gate }] };
     }
     mergeInto(acc, res);
     if (res.outcome === 'refuse') {
@@ -297,7 +302,7 @@ export async function runSettleGates(
         ...verifierIdentityProvenance(res),
         ...observedVerifierIdentityProvenance(res),
       });
-      return { acc, refused: true, gates, findingsBypasses };
+      return { acc, refused: true, gates, findingsBypasses, causes: res.causes ?? [] };
     }
     // Phase 241 (T1): every read below goes through `gateCtx`, the same
     // context the impl was handed, not the outer `ctx`. The two are
@@ -417,5 +422,5 @@ export async function runSettleGates(
     if (findingsBypass) findingsBypasses.push(findingsBypass);
     log.debug('gate passed', { gate, outcome: res.outcome });
   }
-  return { acc, refused: false, gates, findingsBypasses };
+  return { acc, refused: false, gates, findingsBypasses, causes: [] };
 }

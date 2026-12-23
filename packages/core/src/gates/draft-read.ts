@@ -39,7 +39,7 @@ export const runDraftReadGate: GateImpl = async (ctx): Promise<GateResult> => {
     if (!ctx.opts.allowStaleDraft) {
       const reason = `settle run refused: ${edited}. Re-read it then re-approve, or pass --allow-stale-draft to override.`;
       ctx.io.err(`${reason}\n`);
-      return { outcome: 'refuse', reason };
+      return { outcome: 'refuse', reason, causes: [{ kind: 'plan-changed' }] };
     }
     ctx.io.err(
       'settle: --allow-stale-draft set; proceeding past draft-read gate (DRAFT.md mtime newer than draftReadAt).\n',

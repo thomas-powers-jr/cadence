@@ -7,6 +7,7 @@ import {
 } from '../verify/coverage.js';
 import { isGateSealed } from './types.js';
 import type { GateImpl, GateResult } from './types.js';
+import type { RefusalCause } from './refusal-cause.js';
 
 /**
  * Phase 239 (T3): a well-formed draft id usable as a coverage qualifier.
@@ -149,7 +150,12 @@ export const runCoverageGate: GateImpl = async (ctx): Promise<GateResult> => {
         `switch verification.coverageScheme back to 'bare' via \`cadence config edit ` +
         `coverageScheme\`.${sealedNote}`;
       ctx.io.err(`${message}\n`);
-      return { outcome: 'refuse', flags: { coverageBypassed }, reason: message };
+      return {
+        outcome: 'refuse',
+        flags: { coverageBypassed },
+        reason: message,
+        causes: [{ kind: 'plan-id-unusable' }],
+      };
     }
     qualifier = activeDraft;
   }
@@ -205,6 +211,7 @@ export const runCoverageGate: GateImpl = async (ctx): Promise<GateResult> => {
             '--allow-missing-coverage.'
         : 'Pass --allow-missing-coverage to bypass, or --force to settle anyway.';
       const reasons: string[] = [];
+      const causes: RefusalCause[] = [];
       if (absent.length > 0) {
         // `absent` means zero refs anywhere in matched files — that's true
         // whether no file matched the globs at all, or files matched fine
@@ -225,6 +232,7 @@ export const runCoverageGate: GateImpl = async (ctx): Promise<GateResult> => {
               `${schemeHint} ${bypassHint}`;
         ctx.io.err(`${message}\n`);
         reasons.push(message);
+        causes.push({ kind: anyMatched ? 'test-missing' : 'test-files-not-found', acs: absent });
       }
       if (weak.length > 0) {
         const message =
@@ -238,6 +246,7 @@ export const runCoverageGate: GateImpl = async (ctx): Promise<GateResult> => {
           `${schemeHint} ${bypassHint}`;
         ctx.io.err(`${message}\n`);
         reasons.push(message);
+        causes.push({ kind: 'test-not-checking', acs: weak });
       }
       if (skippedOnly.length > 0) {
         const message =
@@ -246,8 +255,9 @@ export const runCoverageGate: GateImpl = async (ctx): Promise<GateResult> => {
           `block.${schemeHint} ${bypassHint}`;
         ctx.io.err(`${message}\n`);
         reasons.push(message);
+        causes.push({ kind: 'test-switched-off', acs: skippedOnly });
       }
-      return { outcome: 'refuse', flags: { coverageBypassed }, reason: reasons.join('\n') };
+      return { outcome: 'refuse', flags: { coverageBypassed }, reason: reasons.join('\n'), causes };
     }
     // Phase 346 (346-01, T5, AC-4): reaching here with a real gap means bare
     // --force let it through unsealed (--allow-missing-coverage returned
@@ -268,7 +278,12 @@ export const runCoverageGate: GateImpl = async (ctx): Promise<GateResult> => {
       : 'settle run refused: each AC needs at least one test that references its id (e.g. AC-1 in a describe/it).' +
           `${schemeHint} Pass --allow-missing-coverage to bypass, or --force to settle anyway.`;
     ctx.io.err(`${reason}\n`);
-    return { outcome: 'refuse', flags: { coverageBypassed }, reason };
+    return {
+      outcome: 'refuse',
+      flags: { coverageBypassed },
+      reason,
+      causes: [{ kind: 'test-missing', acs: absent }],
+    };
   }
   return { outcome: 'pass', flags: { coverageBypassed } };
 };

@@ -25,7 +25,7 @@ import { buildRetroDigest, writeRetroArtifacts, runRetroOffer } from './retro.js
 import { SimpleStateBackend } from '../state/simple.js';
 import { atomicWriteJSON, atomicWriteText } from '../state/atomic-write.js';
 import { LoopViolationError } from '../errors.js';
-import { deriveAcResults, type ProgressFile } from '../status.js';
+import { deriveAcResults, PASS_STATUSES, type DerivedAcResult, type ProgressFile } from '../status.js';
 import { loadConfig } from '../config/loader.js';
 import { effectiveGateSet } from '../gates/engine.js';
 import { tailLines } from '../gates/build-test-must-pass.js';
@@ -93,7 +93,10 @@ import { emitCodeReviewHigh, emitCodeReviewUnconverged } from '../notify/code-re
 import { emitSkillAuditMiss } from '../notify/skill-audit.js';
 import { selectSecurityAuditVerifier } from '../verify/security-audit-factory.js';
 import { formatCommandError } from './format-command-error.js';
-import type { CommandIO, CommandRefusal, CommandResult } from './io.js';
+import type { CommandIO, CommandResult } from './io.js';
+import type { IncompleteAc, RefusalCause } from '../gates/refusal-cause.js';
+import { renderRefusalMessages, type AcNames } from '../render/refusal-messages.js';
+import { hasRealReviewer, renderSettledMessages, type SettledFacts } from '../render/settled-messages.js';
 import { isInteractiveRequested } from '../gates/interactive.js';
 import { renderSettleDryRunReport, type DryRunRefusal } from './settle-dry-run-report.js';
 
@@ -109,6 +112,15 @@ function summarySkillAudit(state: CadenceState, stamps: SliceStamps): Summary['s
     invoked: sliceInvokedSkills(state, stamps),
     ...(state.skillAudit.provenance !== undefined ? { provenance: state.skillAudit.provenance } : {}),
   };
+}
+
+/**
+ * Phase 394 (394-01): a refusal inside settle. `causes` is required, so a new
+ * refusal site without one is a compile error. A dry run reports only `at` and
+ * `reason` (`renderSettleDryRunReport` copies those two).
+ */
+interface SettleRefusal extends DryRunRefusal {
+  readonly causes: readonly RefusalCause[];
 }
 
 export interface SettleArgs {
@@ -449,6 +461,60 @@ export function gateBypassesFromAnomalies(events: AnomalyEvent[]): GateBypass[] 
 }
 
 /**
+ * Phase 394 (394-01): the warnings a finished settle raised that no recorded
+ * bypass stands for. When files outside the plan were waved through, the
+ * `boundary-scan` bypass already tells of them.
+ */
+function countOtherWarnings(anomalies: AnomalyEvent[], outsideFilesBypassed: boolean): number {
+  return anomalies.filter(
+    (event) =>
+      gateBypassesFromAnomalies([event]).length === 0 &&
+      !(outsideFilesBypassed && event.type === 'files-outside-boundary'),
+  ).length;
+}
+
+type WordingFacts = Pick<
+  SettledFacts,
+  'verdicts' | 'openTasks' | 'concernTasks' | 'reviewDiffProvided' | 'deepVerifyFailed' | 'otherWarnings'
+>;
+
+/**
+ * Phase 394 (394-01): the facts for the plain wording that no SUMMARY field
+ * holds. The coverage scan and the diff are the ones the gates used (both are
+ * memoized on `ctx`); the diff is asked for only when a reviewer ran.
+ */
+async function gatherWordingFacts(
+  ctx: SettleContext,
+  acc: SettleAccumulator,
+  gates: readonly GateProvenance[],
+  acResults: readonly AcResult[],
+  anomalies: AnomalyEvent[],
+): Promise<WordingFacts> {
+  const coverage = await ctx.coverage();
+  const mode = ctx.config?.verification?.coverageMode ?? 'mention';
+  return {
+    // Evidence from the tests alone: a reviewer's pass would hide it, and does
+    // not count when the reviewer was given no changes.
+    verdicts: acResults.map((r) => {
+      const evidence = deriveAcEvidence(r.id, coverage, mode, acc.buildTestRan !== false, undefined);
+      return { ...r, ...(evidence !== undefined ? { evidence } : {}) };
+    }),
+    openTasks: ctx.draft.tasks
+      .filter((t) => !PASS_STATUSES.some((s) => s === ctx.progress.tasks[t.id]?.status))
+      .map((t) => t.id),
+    concernTasks: ctx.draft.tasks
+      .filter((t) => ctx.progress.tasks[t.id]?.status === 'DONE_WITH_CONCERNS')
+      .map((t) => t.id),
+    reviewDiffProvided: gates.some(hasRealReviewer) && ctx.diff().trim() !== '',
+    deepVerifyFailed: acc.flags.verifierFailure !== undefined,
+    otherWarnings: countOtherWarnings(
+      anomalies,
+      acc.flags.boundaryScanBypass?.causes.includes('offenders') === true,
+    ),
+  };
+}
+
+/**
  * Phase 170 (T4): `taskResults` derivation shared by both the normal settle
  * path and the refused-settle path — a BLOCKED-task falls back to 'BLOCKED'
  * for any task the PROGRESS file doesn't recognize as a valid TaskStatus.
@@ -534,7 +600,7 @@ interface SettlePreconditionData {
 
 type SettlePreconditionResult =
   | { ok: true; data: SettlePreconditionData }
-  | { ok: false; result: CommandResult; refusal: DryRunRefusal };
+  | { ok: false; result: CommandResult; refusal: SettleRefusal };
 
 async function loadSettlePreconditions(
   cwd: string,
@@ -558,7 +624,11 @@ async function loadSettlePreconditions(
     return {
       ok: false,
       result: { exitCode: 1 },
-      refusal: { at: 'loop-position', reason: `${violation.message} Next: ${action.command}` },
+      refusal: {
+        at: 'loop-position',
+        reason: `${violation.message} Next: ${action.command}`,
+        causes: [{ kind: 'nothing-to-finish' }],
+      },
     };
   }
   const activePhase = assertSafePhaseSlug(state.activePhase);
@@ -588,7 +658,7 @@ async function checkPhaseCollisionBackstop(
   cadenceConfig: CadenceConfig,
   opts: SettleArgs,
   io: CommandIO,
-): Promise<{ result: CommandResult; refusal: DryRunRefusal } | null> {
+): Promise<{ result: CommandResult; refusal: SettleRefusal } | null> {
   const verdict = await assertNoPhaseCollision(cwd, phaseNumber(activePhase), {
     config: cadenceConfig ?? defaultConfig,
     excludeSources: ['local'],
@@ -596,7 +666,10 @@ async function checkPhaseCollisionBackstop(
   });
   if (!verdict.ok) {
     io.err(verdict.message);
-    return { result: { exitCode: 1 }, refusal: { at: 'phase-collision', reason: verdict.message } };
+    return {
+      result: { exitCode: 1 },
+      refusal: { at: 'phase-collision', reason: verdict.message, causes: [{ kind: 'number-taken' }] },
+    };
   }
   return null;
 }
@@ -739,7 +812,7 @@ type GateSetResolutionResult =
       verifierOverride: { override: VerifierProvider } | Record<string, never>;
       foreignBinaryMismatch: { runningBinaryPath: string; repoToplevel: string } | null;
     }
-  | { ok: false; result: CommandResult; refusal: DryRunRefusal };
+  | { ok: false; result: CommandResult; refusal: SettleRefusal };
 
 /**
  * Concern 3 (phase 228 T1): gate-set resolution + mock-verifier banner +
@@ -816,7 +889,11 @@ function resolveSettleGateSet(
     const reason =
       'settle run refused: auto × complex is soft-capped (DESIGN.md §4 M2). Pass --allow-auto-complex to override.';
     io.err(`${reason}\n`);
-    return { ok: false, result: { exitCode: 1 }, refusal: { at: 'auto-complex-soft-cap', reason } };
+    return {
+      ok: false,
+      result: { exitCode: 1 },
+      refusal: { at: 'auto-complex-soft-cap', reason, causes: [{ kind: 'needs-person' }] },
+    };
   }
   if (gateSet.softCap && opts.allowAutoComplex) {
     io.err('settle: --allow-auto-complex set; proceeding past soft cap (auto × complex).\n');
@@ -1393,7 +1470,18 @@ interface AcDerivationData {
 
 type AcDerivationResult =
   | { ok: true; data: AcDerivationData }
-  | { ok: false; result: CommandResult; refusal: DryRunRefusal };
+  | { ok: false; result: CommandResult; refusal: SettleRefusal };
+
+/** Phase 394 (394-01): an unfinished criterion with the recorded status of the
+ *  tasks holding it up. */
+function incompleteAc(derived: DerivedAcResult, progress: ProgressJson): IncompleteAc {
+  return {
+    id: derived.id,
+    // The caller passes only criteria whose verdict is not `pass`.
+    verdict: derived.verdict === 'pass' ? 'pending' : derived.verdict,
+    tasks: derived.blockers.map((id) => ({ id, status: progress.tasks[id]?.status ?? 'PENDING' })),
+  };
+}
 
 /**
  * Concern 6 (phase 228 T3): AC-result derivation — the `--auto`/interactive
@@ -1464,7 +1552,11 @@ function deriveSettleAcResults(
       return {
         ok: false,
         result: { exitCode: 1 },
-        refusal: { at: 'ac-derivation', reason: [...lines, refusedLine].join('; ') },
+        refusal: {
+          at: 'ac-derivation',
+          reason: [...lines, refusedLine].join('; '),
+          causes: [{ kind: 'work-incomplete', acs: offenders.map((o) => incompleteAc(o, progress)) }],
+        },
       };
     }
     const merged: AcResult[] = [...acResults];
@@ -1516,7 +1608,7 @@ type AnomalyAndSkillAuditResult =
   | {
       ok: false;
       result: CommandResult;
-      refusal: DryRunRefusal;
+      refusal: SettleRefusal;
       /** Phase 363: present when the skill-audit check itself refused, so the
        *  refused SUMMARY records the read the audit counted. */
       skillStamps?: SliceStamps;
@@ -1730,6 +1822,7 @@ async function runAnomalyAndSkillAuditChecks(
             `settle run refused: ${resolvedPacks.filter((p) => 'error' in p).length} enabled pack(s) could not be resolved: ${packRes.reason ?? ''}. ` +
             `Fix the pack manifest(s) or remove the id(s) from config.packs.enabled, ` +
             `or pass --allow-unresolvable-pack to override.`,
+          causes: packRes.causes ?? [],
         },
       };
     }
@@ -1775,6 +1868,7 @@ async function runAnomalyAndSkillAuditChecks(
           // `refusalLine` is always set on the refuse path; the fallback is
           // unreachable and only satisfies the optional field's type.
           reason: res.refusalLine ?? 'settle run refused: required skill(s) not invoked',
+          causes: res.causes ?? [],
         },
       };
     }
@@ -1829,7 +1923,7 @@ interface EvidenceFloorData {
 
 type EvidenceFloorResult =
   | { ok: true; data: EvidenceFloorData }
-  | { ok: false; result: CommandResult; refusal: DryRunRefusal };
+  | { ok: false; result: CommandResult; refusal: SettleRefusal };
 
 /**
  * Concern 8 (phase 228 T3): evidence derivation + evidence-floor gate.
@@ -1978,7 +2072,25 @@ async function deriveEvidenceAndCheckFloor(
       // forever with no hint why.
       const reason = evidenceFloorRefusalReason(evidenceFloor, cadenceConfig, genericReason);
       io.err(`${reason}\n`);
-      return { ok: false, result: { exitCode: 1 }, refusal: { at: 'evidence-floor', reason } };
+      return {
+        ok: false,
+        result: { exitCode: 1 },
+        refusal: {
+          at: 'evidence-floor',
+          reason,
+          causes: [
+            {
+              kind: 'proof-too-weak',
+              // A criterion judged twice (`--ac` repeated) is one offender.
+              acs: [...new Map(remaining.map((o) => [o.id, o])).values()].map(({ id, actual, required }) => ({
+                id,
+                actual,
+                required,
+              })),
+            },
+          ],
+        },
+      };
     }
   }
 
@@ -2028,6 +2140,8 @@ async function finalizeAndCloseSettle(
   now: () => string,
   offLadderExcludedIds: ReadonlySet<string>,
   skillStamps: SliceStamps,
+  /** Phase 394 (394-01): facts only the plain wording needs. */
+  wordingFacts: WordingFacts,
 ): Promise<CommandResult> {
   // issue #177: snapshot loop state as it stands DURING settle, before the
   // reset-to-IDLE block below mutates it. This is the only place this data
@@ -2254,7 +2368,17 @@ async function finalizeAndCloseSettle(
     }
   }
 
-  return { exitCode: 0, data: { settled: draftId, acResults: acResultsWithEvidence } };
+  const messages = renderSettledMessages({
+    draftId,
+    criteria: draft.acceptanceCriteria,
+    gates,
+    bypasses: [...gateBypasses, ...evidenceFloorBypassesUsed],
+    ...(deepVerify ? { deepVerify } : {}),
+    ...(interactiveVerify ? { personVerdicts: interactiveVerify } : {}),
+    personSkipped: interactiveVerifySkipped !== undefined,
+    ...wordingFacts,
+  });
+  return { exitCode: 0, data: { settled: draftId, acResults: acResultsWithEvidence, messages } };
 }
 
 /**
@@ -2357,15 +2481,19 @@ export async function settleService(
   }
   const dryRun: DryRunSession | null =
     opts.dryRun === true ? { recorder: createDryRunRecorder(), io, draftId: null } : null;
+  // Phase 394 (394-01): criterion names for the plain wording; empty until the
+  // DRAFT is parsed.
+  let acNames: AcNames = {};
   try {
     const preconditionResult = await loadSettlePreconditions(cwd, io, dryRun?.recorder);
     if (!preconditionResult.ok) {
       return dryRun
         ? finishDryRun(dryRun, { refusal: preconditionResult.refusal })
-        : withRefusal(preconditionResult.result, preconditionResult.refusal);
+        : withRefusal(preconditionResult.result, preconditionResult.refusal, acNames);
     }
     const { backend, state, activePhase, draftPath, draft, draftRaw, progress } = preconditionResult.data;
     if (dryRun) dryRun.draftId = state.activeDraft;
+    acNames = Object.fromEntries(draft.acceptanceCriteria.map((ac) => [ac.id, ac.name]));
 
     // Phase 288 (288-01, T3): a genuinely-empty AC set (parses fine, no
     // malformed heading — that's a separate parse-time failure, T1) is
@@ -2409,7 +2537,7 @@ export async function settleService(
     if (collisionRefusal) {
       return dryRun
         ? finishDryRun(dryRun, { refusal: collisionRefusal.refusal })
-        : withRefusal(collisionRefusal.result, collisionRefusal.refusal);
+        : withRefusal(collisionRefusal.result, collisionRefusal.refusal, acNames);
     }
 
     // Phase 292 (Slice 3, T2): ONE pack resolution per settle run, hoisted
@@ -2432,7 +2560,7 @@ export async function settleService(
     if (!gateSetResult.ok) {
       return dryRun
         ? finishDryRun(dryRun, { refusal: gateSetResult.refusal })
-        : withRefusal(gateSetResult.result, gateSetResult.refusal);
+        : withRefusal(gateSetResult.result, gateSetResult.refusal, acNames);
     }
     const { gateSet, verifierOverride, foreignBinaryMismatch } = gateSetResult;
 
@@ -2487,7 +2615,7 @@ export async function settleService(
     // resolution rather than each independently re-deriving it.
     const now = opts.now ?? (() => new Date().toISOString());
 
-    const { acc, refused, gates: settleGates, findingsBypasses } = await runSettleGates(ctx);
+    const { acc, refused, gates: settleGates, findingsBypasses, causes } = await runSettleGates(ctx);
     // Phase 275 (275-01, T4; as-built): extended exactly once, before any
     // branch below, so all 5 downstream call sites (4
     // `writeRefusedSettleSummary` + the final `finalizeAndCloseSettle`) see
@@ -2521,7 +2649,7 @@ export async function settleService(
     }
     if (refused) {
       const last = gates[gates.length - 1];
-      const gateRefusal: DryRunRefusal = { at: last?.gate ?? 'gates', reason: last?.reason ?? '' };
+      const gateRefusal: SettleRefusal = { at: last?.gate ?? 'gates', reason: last?.reason ?? '', causes };
       if (dryRun) return finishDryRun(dryRun, { refusal: gateRefusal });
       return withRefusal(
         await writeRefusedSettleSummary(
@@ -2529,6 +2657,7 @@ export async function settleService(
           acc.codeReview, acc.securityAudit, cadenceConfig, foreignBinaryMismatch, now, io,
         ),
         gateRefusal,
+        acNames,
       );
     }
 
@@ -2541,6 +2670,7 @@ export async function settleService(
           acc.codeReview, acc.securityAudit, cadenceConfig, foreignBinaryMismatch, now, io,
         ),
         acDerivation.refusal,
+        acNames,
       );
     }
     const {
@@ -2587,6 +2717,7 @@ export async function settleService(
           anomalyResult.skillStamps,
         ),
         anomalyResult.refusal,
+        acNames,
       );
     }
     // Phase 332 (332-01, T3, D-CA dec-20261016-004): code-review/security-
@@ -2626,6 +2757,7 @@ export async function settleService(
           anomalyResult.skillStamps,
         ),
         evidenceResult.refusal,
+        acNames,
       );
     }
     const { acResultsWithEvidence, evidenceFloorBypassesUsed, offLadderExcludedIds } = evidenceResult.data;
@@ -2634,6 +2766,7 @@ export async function settleService(
     // RETRO, ledgers, state to IDLE, the retro offer) never runs.
     if (dryRun) return finishDryRun(dryRun, { refusal: null });
 
+    const wordingFacts = await gatherWordingFacts(ctx, acc, gates, acResults, anomalyResult.anomalies);
     return await finalizeAndCloseSettle(
       cwd,
       activePhase,
@@ -2660,6 +2793,7 @@ export async function settleService(
       now,
       offLadderExcludedIds,
       anomalyResult.skillStamps,
+      wordingFacts,
     );
   } catch (err) {
     const formatted = formatCommandError('settle run', err);
@@ -2671,20 +2805,22 @@ export async function settleService(
         await emitLoopViolation(cwd, err, 'settle.run');
       }
     }
-    const errorRefusal: DryRunRefusal = { at: 'error', reason: formatted };
+    const errorRefusal: SettleRefusal = { at: 'error', reason: formatted, causes: [{ kind: 'error' }] };
     if (dryRun) return finishDryRun(dryRun, { refusal: errorRefusal });
-    return withRefusal({ exitCode: 1 }, errorRefusal);
+    return withRefusal({ exitCode: 1 }, errorRefusal, acNames);
   }
 }
 
 /**
  * Phase 372 (372-01, T3): attach settle's own refusal to a non-dry-run
  * refusal result as `data.refusal`, keeping any data the result already has.
+ * Phase 394 (394-01): the refusal's `causes` ride along, and the same facts
+ * in plain words become `data.messages`.
  */
-function withRefusal(result: CommandResult, refusal: CommandRefusal): CommandResult {
+function withRefusal(result: CommandResult, refusal: SettleRefusal, acNames: AcNames): CommandResult {
   const existing =
     typeof result.data === 'object' && result.data !== null ? (result.data as Record<string, unknown>) : {};
-  return { ...result, data: { ...existing, refusal } };
+  return { ...result, data: { ...existing, refusal, messages: renderRefusalMessages({ ...refusal, acNames }) } };
 }
 
 /**

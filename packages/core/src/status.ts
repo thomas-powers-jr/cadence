@@ -100,7 +100,7 @@ export interface StatusReport {
   next: { command: string; reason: string };
 }
 
-const PASS_STATUSES: TaskStatus[] = ['DONE', 'DONE_WITH_CONCERNS'];
+export const PASS_STATUSES: TaskStatus[] = ['DONE', 'DONE_WITH_CONCERNS'];
 
 function taskStatusFromProgress(
   taskId: string,

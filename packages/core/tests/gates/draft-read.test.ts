@@ -131,7 +131,7 @@ describe('runDraftReadGate content check (phase 340)', () => {
       ctx({ draftReadAt: BASELINE, mtimeMs: NEWER, draftReadHash: HASH, contentHash: OTHER, errs }),
     );
     // 340-01/AC-3
-    expect(res).toEqual({ outcome: 'refuse', reason: REFUSAL });
+    expect(res).toMatchObject({ outcome: 'refuse', reason: REFUSAL });
     expect(errs.join('')).toBe(`${REFUSAL}\n`);
   });
 
@@ -167,7 +167,7 @@ describe('runDraftReadGate content check (phase 340)', () => {
       ctx({ draftReadAt: BASELINE, mtimeMs: NEWER, draftReadHash: null, contentHash: HASH, hashCalls, errs }),
     );
     // 340-01/AC-4
-    expect(res).toEqual({ outcome: 'refuse', reason: REFUSAL });
+    expect(res).toMatchObject({ outcome: 'refuse', reason: REFUSAL });
     expect(errs.join('')).toBe(`${REFUSAL}\n`);
     expect(hashCalls.n).toBe(0);
   });
@@ -179,7 +179,7 @@ describe('runDraftReadGate content check (phase 340)', () => {
       ctx({ draftReadAt: BASELINE, mtimeMs: NEWER, draftReadHash: HASH, contentHash: null, hashCalls, errs }),
     );
     // 340-01/AC-4
-    expect(res).toEqual({ outcome: 'refuse', reason: REFUSAL });
+    expect(res).toMatchObject({ outcome: 'refuse', reason: REFUSAL });
     expect(errs.join('')).toBe(`${REFUSAL}\n`);
     expect(hashCalls.n).toBe(1);
   });
@@ -194,7 +194,7 @@ describe('runDraftReadGate content check (phase 340)', () => {
       ctx({ draftReadAt: BASELINE, mtimeMs: NEWER, contentHash: HASH, hashCalls, errs }),
     );
     // 340-01/AC-4
-    expect(res).toEqual({ outcome: 'refuse', reason: REFUSAL });
+    expect(res).toMatchObject({ outcome: 'refuse', reason: REFUSAL });
     expect(errs.join('')).toBe(`${REFUSAL}\n`);
     expect(hashCalls.n).toBe(0);
   });

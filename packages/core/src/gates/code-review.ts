@@ -300,6 +300,16 @@ export const runCodeReviewGate: GateImpl = async (ctx): Promise<GateResult> => {
             flags: {
               verifierIdentity: buildVerifierIdentityFlag(verifyResult, touched, diff),
             },
+            causes: [
+              {
+                kind: 'review-findings',
+                provider: verifyResult.provider,
+                count: highs.length,
+                attempt: nv.attempt,
+                maxAttempts,
+                needsPerson: false,
+              },
+            ],
           };
         }
       } else {
@@ -333,6 +343,16 @@ export const runCodeReviewGate: GateImpl = async (ctx): Promise<GateResult> => {
             flags: {
               verifierIdentity: buildVerifierIdentityFlag(verifyResult, touched, diff),
             },
+            causes: [
+              {
+                kind: 'review-findings',
+                provider: verifyResult.provider,
+                count: highs.length,
+                attempt: nv.attempt,
+                maxAttempts,
+                needsPerson: true,
+              },
+            ],
           };
         }
       }
@@ -371,7 +391,7 @@ export const runCodeReviewGate: GateImpl = async (ctx): Promise<GateResult> => {
     const reason = `code-review: verifier failed — ${message}. Pass --allow-code-review-failure to continue.`;
     ctx.io.err(`${reason}\n`);
     if (ctx.opts.allowCodeReviewFailure !== true && ctx.opts.force !== true) {
-      return { outcome: 'refuse', reason };
+      return { outcome: 'refuse', reason, causes: [{ kind: 'review-could-not-run', gate: 'code-review' }] };
     }
     // Phase 248 (T2, AC-1/AC-3): the verifier call itself never returned —
     // report the bypass honestly via the distinct reviewVerifierFailure flag

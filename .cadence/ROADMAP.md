@@ -5917,6 +5917,31 @@ css-select 6.0.0.
   versions, because css-select 7's `domutils ^4.0.2` still admits the
   vulnerable 4.0.2. No published package changes, so no changeset.
 
+### Phase 394 — Settle says its outcome in plain words
+
+**Objective.** First half of step 2 of the AI-first onboarding work: the engine,
+not the AI's paraphrase, tells a person whether the work is finished and why
+not. A refused settle returned `{ at, reason }`, where `reason` uses CADENCE's
+terms and names bypass flags, and nothing structured said which criterion was at
+fault.
+
+**As built.**
+- A refusing settle returns `data.refusal.causes`, one of 26 kinds with its
+  facts (`gates/refusal-cause.ts`). Gates return causes beside their existing
+  `reason`; settle's own refusal sites must supply them to compile.
+- A settle that is not a dry run returns `data.messages` in three wordings,
+  `minimal`, `some` and `full`, from two pure renderers
+  (`render/refusal-messages.ts`, `render/settled-messages.ts`).
+- "Finished" is kept for a settle where each criterion is proven, each task is
+  done and no bypass or waved-through review failure is recorded. The `mock` provider is called the placeholder check
+  and never counts as a reviewer.
+- Verdicts, refusal conditions, stdout and stderr, the `--json` envelope's
+  top-level `refusal`, the dry run and the SUMMARY are unchanged.
+- Limits: a refused result does not say which bypasses were used before the
+  refusal (rec-20261203-008). The detail setting (`--detail`,
+  `CADENCE_DETAIL`) and plain wording for setup, "what done means" and progress
+  are left to a later phase.
+
 ### Phase 237 — Invariant promotion from recurring findings *(sketch — contingent)*
 
 **Gate to entry.** Phase 236 settled and has produced enough routed findings for

@@ -1,4 +1,5 @@
 import type { ResolvedPack } from '../packs/resolve.js';
+import type { RefusalCause } from '../gates/refusal-cause.js';
 import type { CommandIO } from '../services/io.js';
 
 /**
@@ -11,6 +12,8 @@ import type { CommandIO } from '../services/io.js';
  */
 export interface PackResolutionResult {
   readonly outcome: 'pass' | 'refuse';
+  /** Phase 394 (394-01): the packs that did not resolve, on the `refuse` path only. */
+  readonly causes?: readonly RefusalCause[];
   /**
    * Present (and always `true`) only when at least one enabled pack failed to
    * resolve AND `--allow-unresolvable-pack` turned that refusal into a pass.
@@ -73,7 +76,7 @@ export function checkUnresolvablePacks(
         `Fix the pack manifest(s) or remove the id(s) from config.packs.enabled, ` +
         `or pass --allow-unresolvable-pack to override.\n`,
     );
-    return { outcome: 'refuse', reason };
+    return { outcome: 'refuse', reason, causes: [{ kind: 'add-on-missing', addOns: broken.map((p) => p.id) }] };
   }
 
   io.err(

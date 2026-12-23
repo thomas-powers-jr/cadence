@@ -364,6 +364,74 @@ required option) print Commander's text and no envelope. Over MCP the same
 stderr fallback, so a gate refusal there carries `at` and no `reason` (the
 gate's text is in the tool result's `content`).
 
+##### The settle outcome in plain words
+
+*(phase 394)* A `settle run` that is not a dry run adds two fields, so a host
+AI can pass on the engine's own words about whether the work is finished. A dry
+run carries neither field. The envelope's top-level `refusal` stays
+`{ "at", "reason" }`, and nothing extra is printed without `--json`.
+
+- `data.refusal.causes` is a list of objects that say why settle refused, each
+  with a `kind` and that kind's facts. Settle stops at the first refusing
+  check, so the list says nothing about the checks after it.
+- `data.messages` holds the outcome in three wordings, on a refusal and on a
+  finished settle. `minimal` is the outcome and the notices a person must see;
+  `some` adds the criteria by name, the reasons and a next step for a refusal;
+  `full` is the text settle already had (the refusal's `reason`, or `Settled
+  <id>`). The first two avoid CADENCE's terms, write `AC-2` as `#2` and never
+  name a bypass flag.
+
+```json
+{"refusal":{"at":"test-coverage","reason":"…","causes":[{"kind":"test-missing","acs":["AC-2"]}]},"messages":{"minimal":"Not finished yet: nothing proves #2.","some":"Not finished yet: #2 \"You see a login page\" has no test linked to it.\nNext: add a test that checks it, then check again.","full":"…"}}
+```
+
+A finished settle's first line is `Finished: 2 of 2 proven.` only when each
+criterion is proven, each task of the plan is done, and no bypass or
+waved-through review failure is recorded. Otherwise it starts with `Closed`:
+`Closed, but not proven`, `Closed, but not fully proven`, `Closed, but nothing
+was proven` (the plan has no criteria) or `Closed with exceptions` (each
+criterion is proven, and the lines below say which task is not done or which
+check was passed over).
+
+A criterion is *proven* when its settle verdict is pass and either a deep-verify
+verdict from a provider other than `mock`, given the changes to read, passed
+it, or a qualifying test is linked to it and the configured test command passed
+in this settle. A criterion that such a provider rejected, that a person
+answered fail for, that is marked `unobservable` or that has no verdict is not
+proven; verdicts recorded because the deep-verify call failed are ignored. *Proven* does not mean that the linked test is a good one,
+or that the test command ran that test: settle knows only that a qualifying
+test exists and that the command exited 0. It is separate from
+`assurance.overall` in the SUMMARY.
+
+| Kind | Facts | Settle refused because |
+|---|---|---|
+| `test-missing` | `acs` | no test is linked to the criteria |
+| `test-files-not-found` | `acs` | no test file matched the configured globs |
+| `test-not-checking` | `acs` | a test names the criteria outside an asserting block |
+| `test-switched-off` | `acs` | the only linked tests are skipped |
+| `plan-id-unusable` | none | the draft id cannot be used to match tests |
+| `tests-failed` | `command`, `exitCode` | the test command failed; `command` is the program without its arguments |
+| `tasks-open` | `tasks` | tasks have no terminal status |
+| `work-incomplete` | `acs` (each with `verdict` and `tasks`) | criteria are blocked, need context, or are pending |
+| `task-check-missing` | `tasks` | tasks have no usable `verify:` |
+| `plan-changed` | none | the DRAFT changed after it was approved |
+| `files-outside-plan` | `files` | changed files are outside the declared boundary |
+| `comparison-failed` | `shallowClone` | the changes could not be compared with the integration branch |
+| `person-said-no` | `acs` | a person answered fail in the interactive walk |
+| `person-not-asked` | none | the interactive prompt could not open |
+| `review-rejected` | `provider`, `acs` (each with `reason`) | deep-verify rejected criteria |
+| `review-findings` | `provider`, `count`, `attempt`, `maxAttempts`, `needsPerson` | the code review has high findings |
+| `security-findings` | `provider`, `count` | the security review has critical findings |
+| `review-could-not-run` | `gate` | a reviewer call failed |
+| `nothing-to-finish` | none | the loop is not in BUILD with an active draft |
+| `number-taken` | none | the phase number is used elsewhere |
+| `needs-person` | none | the auto profile × complex tier soft cap applies |
+| `add-on-missing` | `addOns` | an enabled pack could not be resolved |
+| `skill-not-used` | `skills` | a required skill was not invoked |
+| `proof-too-weak` | `acs` (each with `actual` and `required`) | evidence is below the evidence floor |
+| `check-crashed` | `gate` | a gate stopped with an error |
+| `error` | none | settle itself failed |
+
 #### draft new
 
 ```

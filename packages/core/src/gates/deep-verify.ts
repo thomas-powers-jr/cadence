@@ -156,6 +156,13 @@ export const runDeepVerifyGate: GateImpl = async (ctx): Promise<GateResult> => {
         summaryPatch: { deepVerify, deepVerifyMeta: meta(result.provider, result.model, result.usage) },
         reason,
         flags: { observedVerifierIdentity },
+        causes: [
+          {
+            kind: 'review-rejected',
+            provider: result.provider,
+            acs: offenders.map((id) => ({ id, reason: deepVerify[id]!.reason })),
+          },
+        ],
       };
     }
     return {
@@ -195,6 +202,6 @@ export const runDeepVerifyGate: GateImpl = async (ctx): Promise<GateResult> => {
     }
     const reason = `deep-verify: verifier failed — ${message}. Pass --allow-verifier-failure to continue.`;
     ctx.io.err(`${reason}\n`);
-    return { outcome: 'refuse', reason };
+    return { outcome: 'refuse', reason, causes: [{ kind: 'review-could-not-run', gate: 'deep-verify' }] };
   }
 };

@@ -12,6 +12,7 @@ import type {
 } from '@thomas-powers-jr/cadence-types';
 import type { InteractiveVerdict } from '../verify/interactive.js';
 import type { Interactivity } from './interactivity.js';
+import type { RefusalCause } from './refusal-cause.js';
 import type { Prompter } from '../verify/prompter.js';
 import type { PerTaskVerifyRecord } from '../build/record.js';
 import type {
@@ -505,6 +506,9 @@ export interface GateResult<P = SettleAccumulator> {
   /** Phase 170: human-readable refusal reason a gate impl attaches when
    *  `outcome === 'refuse'`, surfaced onto the refusing gate's provenance entry. */
   readonly reason?: string;
+  /** Phase 394 (394-01): the facts behind a refusal, beside `reason`. Handed to
+   *  `RunGatesResult.causes`, never to the provenance entry. */
+  readonly causes?: readonly RefusalCause[];
 }
 
 export type GateImpl = (ctx: SettleContext) => Promise<GateResult>;

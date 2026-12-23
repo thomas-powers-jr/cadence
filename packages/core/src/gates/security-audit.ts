@@ -99,6 +99,7 @@ export const runSecurityAuditGate: GateImpl = async (ctx): Promise<GateResult> =
           flags: {
             verifierIdentity: buildVerifierIdentityFlag(result, touched, diff),
           },
+          causes: [{ kind: 'security-findings', provider: result.provider, count: criticals.length }],
         };
       }
       ctx.io.err(
@@ -141,7 +142,7 @@ export const runSecurityAuditGate: GateImpl = async (ctx): Promise<GateResult> =
     const reason = `security-audit: verifier failed — ${message}. Pass --allow-security-audit-failure to continue.`;
     ctx.io.err(`${reason}\n`);
     if (ctx.opts.allowSecurityAuditFailure !== true && ctx.opts.force !== true) {
-      return { outcome: 'refuse', reason };
+      return { outcome: 'refuse', reason, causes: [{ kind: 'review-could-not-run', gate: 'security-audit' }] };
     }
     // Phase 248 (T3): bypassed-throw branch only — the refuse branch above
     // stays byte-identical (res.flags remains undefined there, AC-2). Sets

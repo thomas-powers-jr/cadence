@@ -1,5 +1,6 @@
 import type { CadenceState } from '@thomas-powers-jr/cadence-types';
 import type { SettleContext } from '../gates/types.js';
+import type { RefusalCause } from '../gates/refusal-cause.js';
 import type { ResolvedPack } from '../packs/resolve.js';
 import { missingSkills, satisfies } from '../verify/skill-match.js';
 import { toSliceStamps, type SliceStamps } from '../state/skill-stamps.js';
@@ -104,6 +105,8 @@ export type SkillRequirementSource = 'config' | 'draft' | `pack:${string}`;
  */
 export interface SkillAuditResult {
   readonly outcome: 'pass' | 'refuse';
+  /** Phase 394 (394-01): the missing skills, on the `refuse` path only. */
+  readonly causes?: readonly RefusalCause[];
   /** config.skillAudit.required ∪ DRAFT requiredSkills ∪ each successfully
    *  resolved pack's manifest.skillAudit.required (phase 291), deduped,
    *  order-preserved (config → draft → packs in resolution order).
@@ -267,7 +270,13 @@ export const runSkillAuditCheck = async (
             `settle run refused: required skill(s) not invoked: ${missingList}${suffix}. ` +
             `Invoke them, or pass --allow-skill-audit-miss to override.`;
           ctx.io.err(`${refusalLine}\n`);
-          return { outcome: 'refuse', effectiveRequired, requiredWithProvenance, refusalLine };
+          return {
+            outcome: 'refuse',
+            effectiveRequired,
+            requiredWithProvenance,
+            refusalLine,
+            causes: [{ kind: 'skill-not-used', skills: missing }],
+          };
         }
         ctx.io.err(
           `skill-audit: --allow-skill-audit-miss set; proceeding past ${missing.length} missing skill(s).\n`,
