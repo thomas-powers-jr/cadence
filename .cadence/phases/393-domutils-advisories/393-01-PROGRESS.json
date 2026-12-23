@@ -1,0 +1,24 @@
+{
+  "draftId": "393-01",
+  "tasks": {
+    "T1": {
+      "status": "DONE",
+      "notes": "test written first; failed on AC-1, AC-2 and AC-3 before the fix; re-recorded so touchedFiles names only T1's file",
+      "touchedFiles": [
+        "packages/core/tests/docs/phase393-domutils-advisories.test.ts"
+      ],
+      "updatedAt": "2026-12-23T19:17:36.411Z",
+      "hooksObserved": true
+    },
+    "T2": {
+      "status": "DONE",
+      "notes": "lockfile regenerated with an empty pnpm cache; website build output identical to the pre-change build (519 files); audit 0 high, 0 critical; turbo --force 28/28",
+      "touchedFiles": [
+        "website/package.json",
+        "website/pnpm-lock.yaml"
+      ],
+      "updatedAt": "2026-12-23T19:17:37.658Z",
+      "hooksObserved": true
+    }
+  }
+}

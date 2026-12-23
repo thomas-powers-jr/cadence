@@ -1590,6 +1590,9 @@ changeset (example/test-only change, no published-package surface).*
 - **Phase 391** — the quickstart walkthrough, the `cadence init --demo` route
   and the README's first real phase settle under init's defaults instead of
   ending in a refusal, and tests run the docs' own commands.
+- **Phase 393** — the website lockfile resolves domutils 4.1.2 through a
+  css-select ^7.0.0 override, clearing GHSA-42h4-gpjh-8xhf and
+  GHSA-67qx-9g9r-35qr (both high), which had turned `security-success` red.
 
 
 

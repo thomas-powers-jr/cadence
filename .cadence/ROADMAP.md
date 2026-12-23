@@ -5871,6 +5871,30 @@ widened from the walkthrough to the other two routes.
   (rec-20261222-002).
 - Changeset: `@thomas-powers-jr/cadence-core` patch.
 
+### Phase 393 — Clear two domutils advisories from the website lockfile
+
+**Objective.** Two new high advisories, GHSA-42h4-gpjh-8xhf (excessive CPU use)
+and GHSA-67qx-9g9r-35qr (output growth), cover domutils up to 4.0.2 and are
+fixed in 4.1.0. They made the security workflow's `audit` job fail its website
+pass, so the required `security-success` check was red (first seen on PR #704).
+The website lockfile resolved domutils 3.2.2 through astro, svgo and
+css-select 6.0.0.
+
+**As built.**
+- One override in `website/package.json`'s `pnpm.overrides`,
+  `css-select@^6.0.0: ^7.0.0`. The newest svgo (4.1.0) still asks for
+  css-select ^6, so this crosses a major under it, as phase 377's css-what
+  override does. No domutils override (it would pair domutils 4 with
+  css-select 6's domhandler 5) and no audit-exceptions row.
+- The regenerated website lockfile moves css-select 6.0.0 → 7.0.0, domutils
+  3.2.2 → 4.1.2, domhandler 5.0.3 → 6.0.1, domelementtype 2.3.0 → 3.0.0 and
+  dom-serializer 2.0.0 → 3.2.0, and adds boolbase 2.0.0 and nth-check 3.0.1.
+  The site never loads svgo: astro imports it only in its opt-in
+  `svgoOptimizer`.
+- `phase393-domutils-advisories.test.ts` pins the override and the resolved
+  versions, because css-select 7's `domutils ^4.0.2` still admits the
+  vulnerable 4.0.2. No published package changes, so no changeset.
+
 ### Phase 237 — Invariant promotion from recurring findings *(sketch — contingent)*
 
 **Gate to entry.** Phase 236 settled and has produced enough routed findings for
