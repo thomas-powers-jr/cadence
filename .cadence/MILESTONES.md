@@ -1590,6 +1590,9 @@ changeset (example/test-only change, no published-package surface).*
 - **Phase 391** — the quickstart walkthrough, the `cadence init --demo` route
   and the README's first real phase settle under init's defaults instead of
   ending in a refusal, and tests run the docs' own commands.
+- **Phase 392** — a test's `git commit` no longer starts git's background
+  maintenance, the likely cause of a random macOS CI failure on
+  `.git/objects/maintenance.lock`.
 
 
 

@@ -2047,3 +2047,19 @@ init's Your first loop block and the agent prompt (agent-prompt/render.ts) never
 - next: cadence milestone propose
 
 coherenceCheck has no rule for a missing or malformed AC heading: a DRAFT with its AC section emptied, and one whose heading reads AC 1 instead of AC-1:, both print coherence: OK and exit 0. docs/cli.md still says the check validates tier vs task/file counts, AC format and loop position; it checks none of the three. Decide whether to add the checks (block or warn) and correct cli.md either way.
+
+## rec-20261222-004 — turbo does not hash vitest.shared.ts, so editing it replays cached test results
+
+- status: candidate
+- ready: ready-for-cadence-spec
+- priority: medium
+- leverage: 5/10
+- risk: 5/10
+- confidence: 70%
+- decay: fresh
+- areas: build, tests
+- files: turbo.json, vitest.shared.ts
+- evidence: Found by the literal review of DRAFT 392-01 and confirmed on 2026-12-22: the types#test hash from turbo --dry=json did not change after an edit to vitest.shared.ts
+- next: cadence milestone propose
+
+turbo.json has no globalDependencies and package test inputs stop at the package directory, so a change to the root vitest.shared.ts leaves the other packages' test hashes as they were and pnpm test can replay a pass from before the change. CI restores no turbo cache, so this affects local runs and settle's testCommand. Add vitest.shared.ts and tsconfig.base.json to globalDependencies, after checking which other root files matter.

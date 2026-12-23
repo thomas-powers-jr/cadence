@@ -3908,6 +3908,48 @@
       "kind": "note",
       "summary": "Reproduced on 2026-12-22 while reviewing phase 391's quickstart text",
       "createdAt": "2026-12-22T19:23:31.658Z"
+    },
+    {
+      "id": "ev-20261222-003",
+      "recommendationId": "rec-20261222-003",
+      "kind": "note",
+      "summary": "CI run 50938389846, macos-latest, git 2.56.1: ENOENT open .git/objects/maintenance.lock at settle-dry-run.test.ts:225; 1 failed, 6391 passed; Ubuntu and Windows legs passed",
+      "createdAt": "2026-12-22T20:11:40.507Z"
+    },
+    {
+      "id": "ev-20261222-004",
+      "recommendationId": "rec-20261222-003",
+      "kind": "note",
+      "summary": "as-20261222-001: git v2.56.1 source (the macOS runner's version). builtin/gc.c maintenance_run_tasks takes objects/maintenance.lock before it looks at a task, then calls daemonize(); setup.c daemonize() forks, hands the lock to the child and exits the parent; run-command.c prepare_auto_maintenance passes --auto --detach by default. So commit can return while the child holds the lock. The source could have contradicted the hypothesis and did not -> validated",
+      "createdAt": "2026-12-22T20:13:21.919Z"
+    },
+    {
+      "id": "ev-20261222-005",
+      "recommendationId": "rec-20261222-003",
+      "kind": "note",
+      "summary": "Limits: not reproduced live. Lock absent after 300 commits on Ubuntu git 2.43.0 (its trace of --detach not checked; the option is newer) and after 60 on Windows git 2.55.0, where daemonize() returns ENOSYS and maintenance runs in the foreground. No macOS or newer Linux git was available locally",
+      "createdAt": "2026-12-22T20:13:23.188Z"
+    },
+    {
+      "id": "ev-20261222-006",
+      "recommendationId": "rec-20261222-003",
+      "kind": "note",
+      "summary": "as-20261222-002: probe test in packages/types, git commit with GIT_TRACE=1. Shared env unset: trace shows 'maintenance run'. With test.env GIT_CONFIG_COUNT/KEY_0/VALUE_0 = 1/maintenance.auto/false in vitest.shared.ts: it does not, and removing GIT_CONFIG_COUNT from that child's env brings it back -> validated. Seven package configs merge vitest.shared.ts, not six as the assumption says; only types was probed",
+      "createdAt": "2026-12-22T20:14:36.732Z"
+    },
+    {
+      "id": "ev-20261222-007",
+      "recommendationId": "rec-20261222-003",
+      "kind": "note",
+      "summary": "Root cause: as-20261222-001 — git commit starts a detached maintenance run whose background process still holds .git/objects/maintenance.lock after commit returns; hashTree lists the lock, then fails to open it. Fix: maintenance.auto=false for test processes, in vitest.shared.ts.",
+      "createdAt": "2026-12-22T20:14:40.798Z"
+    },
+    {
+      "id": "ev-20261222-008",
+      "recommendationId": "rec-20261222-004",
+      "kind": "note",
+      "summary": "Found by the literal review of DRAFT 392-01 and confirmed on 2026-12-22: the types#test hash from turbo --dry=json did not change after an edit to vitest.shared.ts",
+      "createdAt": "2026-12-22T20:19:05.836Z"
     }
   ]
 }
