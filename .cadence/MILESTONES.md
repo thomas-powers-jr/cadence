@@ -1593,6 +1593,9 @@ changeset (example/test-only change, no published-package surface).*
 - **Phase 392** — a test's `git commit` no longer starts git's background
   maintenance, the likely cause of a random macOS CI failure on
   `.git/objects/maintenance.lock`.
+- **Phase 393** — the website lockfile resolves domutils 4.1.2 through a
+  css-select ^7.0.0 override, clearing GHSA-42h4-gpjh-8xhf and
+  GHSA-67qx-9g9r-35qr (both high), which had turned `security-success` red.
 
 
 
