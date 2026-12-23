@@ -23,6 +23,16 @@ _(none)_
 - recommendation: rec-20261004-002
 - recorded: 2026-10-04T14:54:04.821Z
 
+### as-20261222-001 — On macOS and Linux, git commit returns while a detached 'git maintenance run --auto' it started still holds .git/objects/maintenance.lock, so a reader that lists .git right after the commit can see a file that is gone when it opens it. Falsified if, after many commits, the lock is never present once commit has returned.
+
+- recommendation: rec-20261222-003
+- recorded: 2026-12-22T20:11:51.484Z
+
+### as-20261222-002 — Setting maintenance.auto=false through GIT_CONFIG_COUNT in vitest.shared.ts's test env stops the git commits a test runs from starting maintenance in all six packages. Falsified if a commit traced from inside a vitest test still shows 'maintenance run'.
+
+- recommendation: rec-20261222-003
+- recorded: 2026-12-22T20:13:25.768Z
+
 ## Rejected
 
 _(none)_

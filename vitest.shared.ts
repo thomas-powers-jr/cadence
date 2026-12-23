@@ -142,6 +142,23 @@ export default defineConfig({
     // save/restore pattern it was introduced to replace), so no test
     // anywhere relies on a stub persisting across tests within a file.
     unstubEnvs: true,
+    // Keep git's background maintenance out of tests (phase 392). A `git
+    // commit` starts `git maintenance run --auto --detach`, and that command's
+    // forked child can still hold `.git/objects/maintenance.lock` after the
+    // commit has returned. On macOS a test listed the lock and got ENOENT
+    // opening it (settle-dry-run.test.ts, CI run 50938389846). It belongs here,
+    // not in that test: other tests also commit and then read or delete the
+    // repo. Git reads these three variables as one `-c maintenance.auto=false`
+    // in the processes a test starts; the receiving side of a `git push` to a
+    // local remote drops them.
+    // Side effect: `GIT_CONFIG_KEY_0` looks like a secret's name to
+    // packages/core/src/verify/test-runner.ts, so the text `maintenance.auto`
+    // is redacted from command output captured inside tests.
+    env: {
+      GIT_CONFIG_COUNT: '1',
+      GIT_CONFIG_KEY_0: 'maintenance.auto',
+      GIT_CONFIG_VALUE_0: 'false',
+    },
     pool: 'forks',
     // Vitest 4's pool rework flattened per-pool min/max worker knobs
     // (poolOptions.<pool>.{minForks,maxForks}) into a single top-level cap:

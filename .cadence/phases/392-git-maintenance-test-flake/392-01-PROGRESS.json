@@ -1,0 +1,15 @@
+{
+  "draftId": "392-01",
+  "tasks": {
+    "T1": {
+      "status": "DONE",
+      "notes": "",
+      "touchedFiles": [
+        "packages/core/tests/docs/phase392-git-maintenance-off-in-tests.test.ts",
+        "vitest.shared.ts"
+      ],
+      "updatedAt": "2026-12-23T15:57:05.689Z",
+      "hooksObserved": true
+    }
+  }
+}

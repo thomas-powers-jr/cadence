@@ -5871,6 +5871,28 @@ widened from the walkthrough to the other two routes.
   (rec-20261222-002).
 - Changeset: `@thomas-powers-jr/cadence-core` patch.
 
+### Phase 392 — Tests do not start git's background maintenance
+
+**Objective.** Stop a random macOS CI failure at its cause. The `main` run for
+`dd576e14` (run 50938389846) went red when `settle-dry-run.test.ts`
+347-01/AC-1 listed `.git/objects/maintenance.lock` in its fixture and got
+`ENOENT` opening it. Source: rec-20261222-003.
+
+**As built.**
+- `vitest.shared.ts` sets `GIT_CONFIG_COUNT`, `GIT_CONFIG_KEY_0` and
+  `GIT_CONFIG_VALUE_0` in `test.env`, which git reads as
+  `maintenance.auto=false`. A `git commit` in a test no longer starts
+  `git maintenance run --auto --detach`, whose forked child can hold the lock
+  after the commit returns. The failing test is unchanged.
+- A test traces one commit with the setting and one without it, so it also
+  shows that it can see maintenance start, and checks that the seven package
+  configs carry the setting.
+- Limits: the race was read from git 2.56.1's source and the CI log, not
+  reproduced. The receiving side of a `git push` to a local remote drops the
+  setting. Turbo does not hash `vitest.shared.ts`, so a change to it needs
+  `turbo run test --force` (filed as rec-20261222-004).
+- No changeset (test-only).
+
 ### Phase 393 — Clear two domutils advisories from the website lockfile
 
 **Objective.** Two new high advisories, GHSA-42h4-gpjh-8xhf (excessive CPU use)

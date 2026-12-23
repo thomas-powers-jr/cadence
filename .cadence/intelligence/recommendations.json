@@ -3685,6 +3685,35 @@
       "decisionIds": [],
       "createdAt": "2026-12-22T19:23:31.658Z",
       "updatedAt": "2026-12-22T19:23:31.658Z"
+    },
+    {
+      "id": "rec-20261222-004",
+      "title": "turbo does not hash vitest.shared.ts, so editing it replays cached test results",
+      "summary": "turbo.json has no globalDependencies and package test inputs stop at the package directory, so a change to the root vitest.shared.ts leaves the other packages' test hashes as they were and pnpm test can replay a pass from before the change. CI restores no turbo cache, so this affects local runs and settle's testCommand. Add vitest.shared.ts and tsconfig.base.json to globalDependencies, after checking which other root files matter.",
+      "source": "manual",
+      "status": "candidate",
+      "readiness": "ready-for-cadence-spec",
+      "priority": "medium",
+      "leverageScore": 5,
+      "riskScore": 5,
+      "confidence": 0.7,
+      "decayState": "fresh",
+      "affectedAreas": [
+        "build",
+        "tests"
+      ],
+      "affectedFiles": [
+        "turbo.json",
+        "vitest.shared.ts"
+      ],
+      "suggestedBackendAction": "cadence milestone propose",
+      "evidenceIds": [
+        "ev-20261222-008"
+      ],
+      "assumptionIds": [],
+      "decisionIds": [],
+      "createdAt": "2026-12-22T20:19:05.836Z",
+      "updatedAt": "2026-12-22T20:19:05.836Z"
     }
   ],
   "archived": [
@@ -14570,10 +14599,50 @@
       "assumptionIds": [],
       "decisionIds": [],
       "convertedToPhaseId": "391-quickstart-walkthrough",
-      "createdAt": "2026-12-21T23:47:10.347Z",
-      "updatedAt": "2026-12-22T19:41:35.991Z",
       "shippedRef": "phase 391 (391-01)",
       "archivedAt": "2026-12-22T19:41:35.991Z",
+      "archiveReason": "shipped",
+      "createdAt": "2026-12-21T23:47:10.347Z",
+      "updatedAt": "2026-12-22T19:41:35.991Z"
+    },
+    {
+      "id": "rec-20261222-003",
+      "title": "bug: tests that read a fixture's .git race git's background maintenance",
+      "summary": "On macOS CI, tests/services/settle-dry-run.test.ts 347-01/AC-1 failed in its own hashTree helper with ENOENT opening .git/objects/maintenance.lock (run 50938389846, main at dd576e14). The helper lists and then hashes the files under the fixture, .git included, right after the fixture's git commit.",
+      "source": "manual",
+      "status": "shipped",
+      "readiness": "ready-for-cadence-spec",
+      "priority": "medium",
+      "leverageScore": 5,
+      "riskScore": 5,
+      "confidence": 0.7,
+      "decayState": "fresh",
+      "affectedAreas": [
+        "tests",
+        "ci"
+      ],
+      "affectedFiles": [
+        "packages/core/tests/services/settle-dry-run.test.ts",
+        "vitest.shared.ts"
+      ],
+      "suggestedBackendAction": "cadence milestone propose",
+      "evidenceIds": [
+        "ev-20261222-003",
+        "ev-20261222-004",
+        "ev-20261222-005",
+        "ev-20261222-006",
+        "ev-20261222-007"
+      ],
+      "assumptionIds": [
+        "as-20261222-001",
+        "as-20261222-002"
+      ],
+      "decisionIds": [],
+      "convertedToPhaseId": "392-git-maintenance-test-flake",
+      "createdAt": "2026-12-22T20:11:40.507Z",
+      "updatedAt": "2026-12-23T16:09:52.978Z",
+      "shippedRef": "phase 392 (392-01)",
+      "archivedAt": "2026-12-23T16:09:52.978Z",
       "archiveReason": "shipped"
     }
   ]
